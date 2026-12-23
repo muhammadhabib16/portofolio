@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="404 — Node Not Found | Muhammad Habib" routeMode="detail">
-  <section class="relative z-10 flex min-h-[65vh] items-center bg-transparent py-16">
-    <div class="layout-container">
-      <div class="aero-panel group mx-auto max-w-lg" data-reveal>
+  <section class="relative z-10 overflow-x-clip bg-transparent">
+    <div class="heisei-frame flex min-h-[65vh] items-center py-16">
+      <div class="aero-panel group mx-auto w-full max-w-lg" data-reveal>
         <div class="retro-window-bar">
           <span class="font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
             SYS://404_NODE_MISSING
@@ -21,7 +21,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <p class="font-mono text-xs tracking-[0.08em] text-cobalt">
             ERROR // UNREACHABLE ROUTE
           </p>
-          <h1 class="mt-3 text-5xl font-bold tracking-[-0.03em] text-ink-primary">404</h1>
+          <h1 class="mt-3 font-eva-display text-5xl">
+            <span class="font-eva-condensed" style="transform-origin: center center;">404</span>
+          </h1>
           <p class="mx-auto mt-3 max-w-[38ch] text-sm leading-[1.65] text-ink-secondary">
             Halaman yang diminta tidak ditemukan dalam indeks statis sistem ini.
           </p>

@@ -5,9 +5,58 @@ import { experiences } from '../data/profile';
 <section
   id="log"
   aria-labelledby="log-heading"
-  class="relative z-10 bg-transparent py-16 md:py-24"
+  data-scroll-section
+  class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="layout-container">
+  <div class="heisei-frame py-16 md:py-24">
+    <!-- Top Heisei Ink-Draw Hairline Rule -->
+    <svg
+      viewBox="0 0 1120 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+    >
+      <line
+        data-heisei-hairline
+        x1="0"
+        y1="1"
+        x2="1120"
+        y2="1"
+        stroke="rgba(29, 91, 255, 0.32)"
+        stroke-width="1"
+      ></line>
+    </svg>
+
+    <!-- Corner Registration Crosshairs (+) -->
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -left-[5px] -top-[4px] hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -right-[5px] -top-[4px] hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+
     <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between" data-reveal>
       <div>
         <p class="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-cobalt">
@@ -29,9 +78,9 @@ import { experiences } from '../data/profile';
         </p>
         <h2
           id="log-heading"
-          class="mt-2 text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl"
+          class="mt-2 font-eva-display text-2xl sm:text-[2.15rem]"
         >
-          Experience &amp; Community Log
+          <span class="font-eva-condensed">Experience &amp; Community Log</span>
         </h2>
       </div>
       <p class="font-mono text-xs tracking-[0.06em] text-ink-muted">
@@ -39,7 +88,7 @@ import { experiences } from '../data/profile';
       </p>
     </div>
 
-    <div class="aero-panel group" data-reveal style="--reveal-delay: 70ms">
+    <div class="aero-panel group" data-reveal style="--reveal-delay: 75ms">
       <div class="retro-window-bar">
         <span class="min-w-0 truncate font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
           SYS://EXPERIENCE_AND_COMMUNITY
@@ -51,16 +100,26 @@ import { experiences } from '../data/profile';
         </div>
       </div>
 
-      <div class="divide-y divide-[rgba(148,174,204,0.34)]">
+      <div class="relative divide-y divide-[rgba(148,174,204,0.34)]" data-exp-list>
+        <!-- Sliding Scroll-Linked Focus Indicator Rail (Desktop) -->
+        <div
+          class="exp-focus-rail pointer-events-none hidden md:block"
+          data-exp-rail
+          aria-hidden="true"
+        ></div>
+
         {
           experiences.map((item) => (
-            <div class="grid grid-cols-1 gap-3 px-5 py-6 transition-colors hover:bg-[rgba(255,255,255,0.4)] md:grid-cols-12 md:gap-6 md:px-7 md:py-7">
+            <div
+              data-exp-row
+              class="exp-row grid grid-cols-1 gap-3 px-5 py-6 transition-colors hover:bg-[rgba(255,255,255,0.42)] md:grid-cols-12 md:gap-6 md:px-7 md:py-7"
+            >
               <div class="font-mono text-xs font-medium tracking-[0.04em] text-cobalt md:col-span-3 md:pt-0.5">
                 {item.period}
               </div>
 
               <div class="min-w-0 md:col-span-4">
-                <h3 class="text-[15px] font-semibold leading-snug text-ink-primary sm:text-base">
+                <h3 class="font-sans text-[15px] font-semibold leading-snug text-ink-primary sm:text-base">
                   {item.role}
                 </h3>
                 <p class="mt-1 text-sm text-ink-muted">{item.organization}</p>

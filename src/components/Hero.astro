@@ -1,42 +1,104 @@
 ---
 import { contactLinks, profileIdentity } from '../data/profile';
+
+const swatchSteps = [
+  { step: 1, colorVar: 'var(--swatch-1)' },
+  { step: 2, colorVar: 'var(--swatch-2)' },
+  { step: 3, colorVar: 'var(--swatch-3)' },
+  { step: 4, colorVar: 'var(--swatch-4)' },
+  { step: 5, colorVar: 'var(--swatch-5)' },
+  { step: 6, colorVar: 'var(--swatch-6)' },
+] as const;
 ---
 
 <section
-  id="top"
+  id="hero"
   aria-labelledby="hero-heading"
-  class="relative z-10 flex min-h-[78vh] items-center bg-transparent pb-14 pt-16 md:min-h-[82vh] md:pb-20 md:pt-20"
+  data-scroll-section
+  class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="layout-container">
-    <div class="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
-      <div class="md:col-span-7">
-        <!-- Y2K Soft Club HUD Eyebrow -->
+  <div class="heisei-frame flex min-h-[78vh] items-center pb-14 pt-14 md:min-h-[82vh] md:pb-20 md:pt-20">
+    <!-- Top Corner Heisei Registration Crosshairs (+) -->
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -left-[5px] top-3 hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -right-[5px] top-3 hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+
+    <!-- Single Delicate Decorative Heisei Curved Arc (1px gradient stroke) -->
+    <svg
+      viewBox="0 0 560 420"
+      fill="none"
+      aria-hidden="true"
+      class="pointer-events-none absolute right-0 top-0 hidden h-[420px] w-[560px] opacity-30 md:block"
+    >
+      <defs>
+        <linearGradient id="heiseiHeroArc" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1d5bff"></stop>
+          <stop offset="55%" stop-color="#38bdf8"></stop>
+          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
+        </linearGradient>
+      </defs>
+      <path
+        data-heisei-arc
+        d="M560 28 C372 34, 210 142, 134 398"
+        stroke="url(#heiseiHeroArc)"
+        stroke-width="1"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+
+    <div class="relative z-10 grid w-full grid-cols-1 items-center gap-10 md:grid-cols-12">
+      <!-- Columns 1–7: Editorial Mincho Hero + Soft Club Calibration HUD -->
+      <div class="md:col-span-7" data-hero-text>
+        <!-- Sky Calibration Swatch + Coordinates HUD Strip -->
         <div
-          class="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.06em] text-ink-muted sm:text-xs"
+          class="mb-7 flex flex-wrap items-center gap-x-3 gap-y-2.5 font-mono text-[11px] tracking-[0.06em] text-ink-muted sm:text-xs"
           data-reveal
           style="--reveal-delay: 0ms"
         >
-          <!-- Crosshair / Star Reticle Inline SVG -->
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
+          <!-- 6-Step Sky Calibration Swatch -->
+          <div
+            class="sky-swatch shrink-0"
+            data-sky-swatch
+            role="presentation"
             aria-hidden="true"
-            class="h-5 w-5 shrink-0 text-cobalt opacity-60"
           >
-            <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1"></circle>
-            <line x1="12" y1="1.5" x2="12" y2="5.5" stroke="currentColor" stroke-width="1"></line>
-            <line x1="12" y1="18.5" x2="12" y2="22.5" stroke="currentColor" stroke-width="1"></line>
-            <line x1="1.5" y1="12" x2="5.5" y2="12" stroke="currentColor" stroke-width="1"></line>
-            <line x1="18.5" y1="12" x2="22.5" y2="12" stroke="currentColor" stroke-width="1"></line>
-            <path
-              d="M12 7.5 L13.1 10.9 L16.5 12 L13.1 13.1 L12 16.5 L10.9 13.1 L7.5 12 L10.9 10.9 Z"
-              fill="currentColor"
-            ></path>
-          </svg>
+            {
+              swatchSteps.map((item) => (
+                <span
+                  class={`sky-swatch-step ${item.step === 1 ? 'is-active' : ''}`}
+                  data-swatch-step={item.step}
+                  style={`background-color: ${item.colorVar}`}
+                ></span>
+              ))
+            }
+          </div>
 
-          <span>{profileIdentity.locationTag}</span>
+          <span class="whitespace-nowrap">{profileIdentity.coordinatesTag}</span>
 
           <span
             class="inline-flex items-center gap-2 rounded-full border border-[rgba(148,174,204,0.48)] bg-[rgba(255,255,255,0.72)] px-3 py-1 text-[10.5px] text-ink-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] sm:text-[11px]"
@@ -49,11 +111,11 @@ import { contactLinks, profileIdentity } from '../data/profile';
 
         <h1
           id="hero-heading"
-          class="text-4xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl md:text-[3.65rem] md:leading-[1.06]"
+          class="font-eva-display text-[2.65rem] sm:text-[3.35rem] md:text-[3.85rem]"
           data-reveal
           style="--reveal-delay: 70ms"
         >
-          {profileIdentity.name}
+          <span class="font-eva-condensed">{profileIdentity.name}</span>
         </h1>
 
         <p
@@ -93,28 +155,34 @@ import { contactLinks, profileIdentity } from '../data/profile';
           </a>
         </div>
 
-        <!-- Soft Club Atmospheric Micro Mood Tiles & Barcode/Dot-Matrix Strip (Desktop) -->
+        <!-- 3 Contained Sky Mood Tiles (40x40 pure CSS + corner dither veil) & Barcode Strip -->
         <div
-          class="mt-12 hidden items-center gap-5 md:flex"
+          class="mt-12 flex items-center gap-4 sm:gap-5"
           aria-hidden="true"
           data-reveal
           style="--reveal-delay: 340ms"
         >
           <div class="flex items-center gap-2">
-            <div class="mood-tile mood-tile-clouds"></div>
-            <div class="mood-tile mood-tile-horizon"></div>
-            <div class="mood-tile mood-tile-ripples"></div>
+            <div class="mood-tile mood-tile-clouds" data-hero-tile="0">
+              <span class="dither-veil dither-veil-corner"></span>
+            </div>
+            <div class="mood-tile mood-tile-horizon" data-hero-tile="1">
+              <span class="dither-veil dither-veil-corner"></span>
+            </div>
+            <div class="mood-tile mood-tile-ripples" data-hero-tile="2">
+              <span class="dither-veil dither-veil-corner"></span>
+            </div>
           </div>
 
-          <span class="h-7 w-px bg-[rgba(148,174,204,0.45)]"></span>
+          <span class="h-7 w-px bg-[rgba(120,152,192,0.4)]"></span>
 
           <!-- Minimalist Inline SVG Barcode -->
           <svg
-            width="64"
-            height="24"
+            width="56"
+            height="22"
             viewBox="0 0 64 24"
             fill="currentColor"
-            class="text-ink-muted opacity-40"
+            class="hidden text-ink-muted opacity-40 sm:block"
           >
             <rect x="0" y="2" width="2" height="20"></rect>
             <rect x="4" y="2" width="1" height="20"></rect>
@@ -134,16 +202,6 @@ import { contactLinks, profileIdentity } from '../data/profile';
             <rect x="62" y="2" width="1.5" height="20"></rect>
           </svg>
 
-          <!-- Subtle 4x6 Dot-Matrix Accent -->
-          <svg width="26" height="36" viewBox="0 0 26 36" fill="currentColor" class="text-cobalt opacity-30">
-            <circle cx="3" cy="3" r="1.2"></circle><circle cx="9.5" cy="3" r="1.2"></circle><circle cx="16" cy="3" r="1.2"></circle><circle cx="22.5" cy="3" r="1.2"></circle>
-            <circle cx="3" cy="9" r="1.2"></circle><circle cx="9.5" cy="9" r="1.2"></circle><circle cx="16" cy="9" r="1.2"></circle><circle cx="22.5" cy="9" r="1.2"></circle>
-            <circle cx="3" cy="15" r="1.2"></circle><circle cx="9.5" cy="15" r="1.2"></circle><circle cx="16" cy="15" r="1.2"></circle><circle cx="22.5" cy="15" r="1.2"></circle>
-            <circle cx="3" cy="21" r="1.2"></circle><circle cx="9.5" cy="21" r="1.2"></circle><circle cx="16" cy="21" r="1.2"></circle><circle cx="22.5" cy="21" r="1.2"></circle>
-            <circle cx="3" cy="27" r="1.2"></circle><circle cx="9.5" cy="27" r="1.2"></circle><circle cx="16" cy="27" r="1.2"></circle><circle cx="22.5" cy="27" r="1.2"></circle>
-            <circle cx="3" cy="33" r="1.2"></circle><circle cx="9.5" cy="33" r="1.2"></circle><circle cx="16" cy="33" r="1.2"></circle><circle cx="22.5" cy="33" r="1.2"></circle>
-          </svg>
-
           <div class="font-mono text-[10px] leading-tight tracking-[0.08em] text-ink-muted">
             <span class="block">OPTICAL.INDEX</span>
             <span class="block text-cobalt/75">REV // 2026</span>
@@ -151,16 +209,80 @@ import { contactLinks, profileIdentity } from '../data/profile';
         </div>
       </div>
 
-      <!-- Columns 8-12 open breathing room framed by delicate crosshair corner ticks -->
+      <!-- Columns 8–12: Open Architectural Negative Space Framed for 3D Optical CD (+ Whisper-Subtle Static Ring in MODE: LITE) -->
       <div class="relative hidden h-[360px] md:col-span-5 md:block" aria-hidden="true">
-        <span class="absolute left-0 top-0 h-4 w-4 border-l border-t border-cobalt/30"></span>
-        <span class="absolute right-0 top-0 h-4 w-4 border-r border-t border-cobalt/30"></span>
-        <span class="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-cobalt/30"></span>
-        <span class="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-cobalt/30"></span>
-        <span
-          class="absolute bottom-2 right-4 font-mono text-[10px] tracking-[0.08em] text-ink-muted/70"
+        <svg
+          viewBox="0 0 320 320"
+          fill="none"
+          class="hero-lite-ring pointer-events-none absolute left-1/2 top-1/2 h-[276px] w-[276px] -translate-x-1/2 -translate-y-1/2"
         >
-          OPTIC_CD // LIVE_3D
+          <circle cx="160" cy="160" r="126" stroke="#7898c0" stroke-opacity="0.32" stroke-width="1"></circle>
+          <circle cx="160" cy="160" r="108" stroke="#1d5bff" stroke-opacity="0.16" stroke-width="0.75" stroke-dasharray="3 5"></circle>
+          <circle cx="160" cy="160" r="46" stroke="#7898c0" stroke-opacity="0.38" stroke-width="1"></circle>
+          <circle cx="160" cy="160" r="21" stroke="#1d5bff" stroke-opacity="0.24" stroke-width="0.75"></circle>
+          <line x1="160" y1="18" x2="160" y2="38" stroke="#1d5bff" stroke-opacity="0.32" stroke-width="1"></line>
+          <line x1="160" y1="282" x2="160" y2="302" stroke="#1d5bff" stroke-opacity="0.32" stroke-width="1"></line>
+          <line x1="18" y1="160" x2="38" y2="160" stroke="#1d5bff" stroke-opacity="0.32" stroke-width="1"></line>
+          <line x1="282" y1="160" x2="302" y2="160" stroke="#1d5bff" stroke-opacity="0.32" stroke-width="1"></line>
+          <path d="M54 226 A128 128 0 0 1 224 44" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="0.9"></path>
+        </svg>
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 9 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          data-crosshair
+          class="heisei-crosshair absolute left-0 top-0"
+        >
+          <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+          <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+        </svg>
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 9 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          data-crosshair
+          class="heisei-crosshair absolute right-0 top-0"
+        >
+          <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+          <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+        </svg>
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 9 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          data-crosshair
+          class="heisei-crosshair absolute bottom-0 left-0"
+        >
+          <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+          <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+        </svg>
+        <svg
+          width="9"
+          height="9"
+          viewBox="0 0 9 9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          data-crosshair
+          class="heisei-crosshair absolute bottom-0 right-0"
+        >
+          <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+          <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+        </svg>
+        <span
+          class="absolute bottom-2 right-4 font-mono text-[10px] tracking-[0.08em] text-ink-muted/75"
+        >
+          <span class="hero-viewport-label-aero">OPTIC_CD // LIVE_3D</span>
+          <span class="hero-viewport-label-lite">OPTIC_CD // HEISEI_2D</span>
         </span>
       </div>
     </div>

@@ -3,36 +3,53 @@ import { profileIdentity } from '../data/profile';
 
 interface Props {
   currentPath?: string;
+  routeMode?: 'home' | 'detail';
 }
 
-const { currentPath = '/' } = Astro.props;
+const { currentPath = '/', routeMode = 'home' } = Astro.props;
 const isHome = currentPath === '/';
+const initialHudLabel = routeMode === 'detail' ? 'CASE_LOG // DETAIL' : 'LAYER_01 // HERO';
 ---
 
-<header class="sticky top-0 z-40 w-full system-navbar">
+<header class="sticky top-0 z-40 w-full aero-navbar">
   <div class="layout-container flex h-14 items-center justify-between gap-3">
-    <a
-      href="/"
-      class="inline-flex min-w-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.06em] text-ink-primary transition-colors hover:text-cobalt sm:text-[13px]"
-    >
-      <!-- Wireframe Globe Glyph (Inline SVG) -->
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
-        class="h-4 w-4 shrink-0 text-cobalt"
+    <div class="flex min-w-0 items-center gap-3">
+      <a
+        href="/"
+        class="inline-flex min-w-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.06em] text-ink-primary transition-colors hover:text-cobalt sm:text-[13px]"
       >
-        <circle cx="12" cy="12" r="9.5"></circle>
-        <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
-        <line x1="2.8" y1="9" x2="21.2" y2="9"></line>
-        <line x1="2.8" y1="15" x2="21.2" y2="15"></line>
-      </svg>
-      <span class="truncate">{profileIdentity.nodeId}</span>
-    </a>
+        <!-- Wireframe Globe Glyph (16px Inline SVG) -->
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+          class="h-4 w-4 shrink-0 text-cobalt"
+        >
+          <circle cx="12" cy="12" r="9.5"></circle>
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
+          <line x1="2.8" y1="9" x2="21.2" y2="9"></line>
+          <line x1="2.8" y1="15" x2="21.2" y2="15"></line>
+        </svg>
+        <span class="truncate">{profileIdentity.nodeId}</span>
+      </a>
+
+      <span
+        class="hidden h-3.5 w-px bg-[rgba(120,152,192,0.42)] lg:inline-block"
+        aria-hidden="true"
+      ></span>
+
+      <span
+        id="nav-layer-hud"
+        aria-live="polite"
+        class="hidden whitespace-nowrap font-mono text-[11px] tracking-[0.06em] text-cobalt lg:inline-block"
+      >
+        {initialHudLabel}
+      </span>
+    </div>
 
     <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-3 sm:gap-5">
       <a
@@ -68,18 +85,23 @@ const isHome = currentPath === '/';
       </span>
 
       <button
-        id="fx-toggle"
+        id="perf-toggle"
         type="button"
-        aria-pressed="true"
-        aria-label="Toggle 3D optical background"
+        aria-pressed="false"
+        aria-label="Toggle between Full 3D Aero and Lightweight Heisei Mode"
+        title="Toggle between Full 3D Aero and Lightweight Heisei Mode"
         class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(148,174,204,0.58)] bg-[linear-gradient(180deg,#ffffff_0%,#edf3fa_55%,#dce6f4_100%)] px-3 py-1.5 font-mono text-[11px] font-medium leading-none tracking-[0.05em] text-ink-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,39,77,0.06)] transition-all hover:border-[rgba(29,91,255,0.45)] hover:text-cobalt"
       >
         <span
-          class="fx-indicator h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt"
+          class="perf-indicator h-1.5 w-1.5 shrink-0 rounded-full"
           aria-hidden="true"
         ></span>
-        <span class="fx-label">3D: ON</span>
+        <span class="perf-label-aero whitespace-nowrap">MODE: AERO</span>
+        <span class="perf-label-lite whitespace-nowrap">MODE: LITE</span>
       </button>
     </nav>
   </div>
+
+  <!-- 1px Optical Scroll Progress Bar -->
+  <div class="nav-progress-bar" data-nav-progress aria-hidden="true"></div>
 </header>

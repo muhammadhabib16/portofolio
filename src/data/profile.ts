@@ -1,6 +1,6 @@
 export interface ProfileIdentity {
   nodeId: string;
-  locationTag: string;
+  coordinatesTag: string;
   name: string;
   role: string;
   heroBio: string;
@@ -52,7 +52,7 @@ export interface ContactLinks {
 
 export const profileIdentity: ProfileIdentity = {
   nodeId: 'NODE://HABIBDEV',
-  locationTag: 'LAYER_01 // PADANG, ID',
+  coordinatesTag: "0° 56' S · 100° 21' E // PADANG, ID",
   name: 'Muhammad Habib',
   role: 'Information Systems Student · Full-Stack & Systems Developer',
   heroBio:
@@ -79,9 +79,9 @@ export const projects: readonly ProjectItem[] = [
         'Saat gempa besar dan potensi tsunami terjadi di wilayah pesisir Padang, infrastruktur jaringan seluler berisiko lumpuh sehingga peta daring biasa tidak dapat diandalkan.',
       approachArchitecture:
         'Membangun sistem navigasi Android yang memprakomputasi graf jalan lokal (OSMnx/NetworkX pipeline) untuk pencarian rute evakuasi tercepat menuju shelter aman secara luring.',
-      roleLabel: 'Role & Team',
+      roleLabel: 'Outcome & Team',
       roleAndFocus:
-        'Dikembangkan bersama tim AkuSukaProject (Mikail Samyth Habibillah & Sheva Ramadhan) hingga melaju sebagai Finalis Nasional GEMASTIK XIX 2026.',
+        'Dikembangkan bersama tim AkuSukaProject (Mikail Samyth Habibillah & Sheva Ramadhan) hingga melaju sebagai Finalis Nasional GEMASTIK XIX 2026 pada divisi Pengembangan Perangkat Lunak.',
       highlights: [
         'Graf jalan Kota Padang diprakomputasi terlebih dahulu agar perhitungan rute berjalan lokal di perangkat tanpa permintaan API eksternal.',
         'Memandu pengguna menuju shelter dan zona aman terdekat ketika konektivitas seluler terputus pasca-bencana.',
@@ -132,9 +132,9 @@ export const projects: readonly ProjectItem[] = [
         'Departemen membutuhkan platform publikasi akademik modern yang mudah dikelola staf non-teknis sekaligus cepat diakses mahasiswa dan publik.',
       approachArchitecture:
         'Frontend Next.js terhubung ke Strapi Headless CMS dan MySQL, diindeks menggunakan Meilisearch untuk pencarian instan, serta dijalankan di balik Nginx reverse proxy dalam container Docker.',
-      roleLabel: 'Deployment & Stack',
+      roleLabel: 'Outcome',
       roleAndFocus:
-        'Arsitektur full-stack headless CMS dan deployment produksi berbasis container agar pembaruan konten akademik serta pencarian publik tetap responsif.',
+        'Resmi beroperasi sebagai portal publikasi informasi akademik Departemen Proteksi Tanaman Universitas Andalas.',
       highlights: [
         'Strapi Headless CMS + MySQL mempermudah staf non-teknis mengelola publikasi, berita, dan informasi akademik.',
         'Meilisearch menghadirkan indeks pencarian full-text instan di seluruh arsip konten portal.',
@@ -158,9 +158,9 @@ export const projects: readonly ProjectItem[] = [
         'Pencatatan dan persetujuan lembur staf secara manual rawan duplikasi dan lambat direkap.',
       approachArchitecture:
         'Dibangun bersama tim 5 orang memanfaatkan server-rendered EJS yang diperkaya HTMX untuk pembaruan fragmen DOM secara dinamis namun tetap sederhana dan mudah dipelihara.',
-      roleLabel: 'Team Collaboration',
+      roleLabel: 'Outcome',
       roleAndFocus:
-        'Kolaborasi tim 5 orang merancang alur pencatatan serta persetujuan lembur dengan arsitektur server-rendered yang efisien dan minim kompleksitas frontend.',
+        'Menyederhanakan alur pengajuan, persetujuan, dan rekapitulasi lembur secara terpusat.',
       highlights: [
         'Interaksi parsial berbasis HTMX memperbarui tabel dan status persetujuan tanpa memuat ulang seluruh halaman.',
         'Pendekatan Express.js + EJS menjaga basis kode tetap ringkas, cepat di-render, dan mudah dirawat jangka panjang.',
@@ -172,7 +172,7 @@ export const projects: readonly ProjectItem[] = [
 
 export const experiences: readonly ExperienceItem[] = [
   {
-    period: '2026 — Present',
+    period: '2026 — PRESENT',
     role: 'Laboratory Teaching Assistant',
     organization: 'Laboratory of Systems Development (LSD), Universitas Andalas',
     impact:

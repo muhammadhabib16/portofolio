@@ -2,40 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Optional local licensed subset font stub for authentic Evangelion Matisse EB silhouette.
+ * Drop a licensed subsetted .woff2 file into public/fonts/EVA-Matisse-Subset.woff2
+ * and uncomment the block below to activate automatically ahead of Shippori Mincho.
+ *
+ * @font-face {
+ *   font-family: 'EVA-Matisse-Local';
+ *   src: url('/fonts/EVA-Matisse-Subset.woff2') format('woff2');
+ *   font-weight: 700 800;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ */
+
 :root {
-  /* Luminous Ice-Silver Atmospheric Canvas */
-  --bg-ice: #f6faff;
-  --bg-sky-wash: #e8f2fc;
-  --bg-silver-wash: #dce8f6;
-  --bg-cobalt-bloom: rgba(29, 91, 255, 0.12);
-  --bg-aqua-bloom: rgba(56, 189, 248, 0.18);
+  /* Luminous Ice-Silver Daylight Canvas */
+  --bg-ice: #f7faff;
+  --bg-sky-wash: #eaf3fd;
+  --bg-silver-wash: #dfeaf6;
+
+  /* Heisei Architectural Hairline Grid */
+  --grid-line: rgba(120, 152, 192, 0.24);
+  --grid-line-strong: rgba(29, 91, 255, 0.22);
+  --grid-crosshair: rgba(29, 91, 255, 0.42);
 
   /* Brushed Silver & Pearl Window Chrome */
-  --silver-bar-start: rgba(255, 255, 255, 0.92);
-  --silver-bar-mid: rgba(230, 239, 249, 0.82);
-  --silver-bar-end: rgba(209, 224, 240, 0.76);
-  --silver-border: rgba(148, 174, 204, 0.44);
+  --silver-bar-start: rgba(255, 255, 255, 0.94);
+  --silver-bar-mid: rgba(232, 240, 250, 0.84);
+  --silver-bar-end: rgba(212, 226, 242, 0.78);
+  --silver-border: rgba(148, 174, 204, 0.42);
 
-  /* High-Clarity Frosted Aero Glass */
-  --glass-bg: rgba(255, 255, 255, 0.64);
-  --glass-bg-hover: rgba(255, 255, 255, 0.8);
-  --glass-border-outer: rgba(148, 174, 204, 0.4);
+  /* High-Clarity Frosted Aero Glass (MODE: AERO) */
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-hover: rgba(255, 255, 255, 0.82);
+  --glass-blur: 14px; /* Reduced to 8px below 768px for mobile GPU efficiency */
+  --glass-border-outer: rgba(148, 174, 204, 0.38);
   --glass-border-hover: rgba(29, 91, 255, 0.42);
-  --glass-inner-highlight: rgba(255, 255, 255, 0.95);
-  --glass-shadow: rgba(15, 39, 77, 0.085);
+  --glass-inner-highlight: rgba(255, 255, 255, 0.96);
+  --glass-shadow: rgba(15, 39, 77, 0.075);
 
-  /* Crisp High-Contrast Typography (WCAG AA+ on light glass) */
+  /* Crisp High-Contrast Typography (WCAG AA+ on light glass & lite pearl) */
   --text-primary: #0b1324; /* Deep cool ink slate */
   --text-secondary: #334155; /* Readable body slate */
   --text-muted: #64748b; /* Technical silver-slate metadata */
 
-  /* Harmonious Y2K Accents */
-  --accent-cobalt: #1d5bff; /* Primary interactive accent, active links, crisp editorial highlights */
-  --accent-cobalt-deep: #0052cc;
-  --accent-aqua: #0ea5e9; /* Secondary glossy gel & optical refraction tone */
+  /* Harmonious Sky-to-Cobalt Palette (Also used in 6-step Calibration Swatch) */
+  --swatch-1: #0b2a6b;
+  --swatch-2: #1d5bff; /* Primary electric cobalt accent */
+  --swatch-3: #4f8dff;
+  --swatch-4: #8ab8ff;
+  --swatch-5: #c8e1ff;
+  --swatch-6: #eef6ff;
+
+  --accent-cobalt: #1d5bff;
+  --accent-aqua: #0ea5e9; /* Glossy aqua gel pill & refraction harmony */
   --accent-aqua-light: #38bdf8;
   --accent-mint: #14b8a6; /* Strictly for 6px online status dot only */
-  --accent-orchid: #a855f7; /* Whisper-light micro-accent (< 2% screen area, tiny metadata tags only) */
+
+  /* Typography Stacks */
+  --font-display:
+    'EVA-Matisse-Local', 'Shippori Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: 8px;
+  }
 }
 
 @layer base {
@@ -51,14 +86,13 @@
     min-height: 100vh;
     background-color: transparent;
     background-image:
-      radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.2), transparent 44%),
-      radial-gradient(circle at 18% 82%, rgba(29, 91, 255, 0.11), transparent 48%),
-      linear-gradient(160deg, #f6faff 0%, #e8f2fc 50%, #dce8f6 100%);
+      radial-gradient(circle at 82% 16%, rgba(56, 189, 248, 0.18), transparent 44%),
+      radial-gradient(circle at 16% 84%, rgba(29, 91, 255, 0.1), transparent 48%),
+      linear-gradient(160deg, #f7faff 0%, #eaf3fd 52%, #dfeaf6 100%);
     background-repeat: no-repeat;
     background-attachment: fixed;
     color: var(--text-primary);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-      sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.65;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
@@ -107,24 +141,86 @@
 }
 
 @layer components {
-  /* Signature Bright Frosted Aero Glass Panel */
+  /* Disciplined Mincho Display Typography (Evangelion Matisse EB Spirit) */
+  .font-eva-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.038em;
+    line-height: 1.04;
+    color: var(--text-primary);
+  }
+
+  .font-eva-condensed {
+    display: inline-block;
+    transform: scaleX(0.93);
+    transform-origin: left center;
+    max-width: 100%;
+  }
+
+  /* Heisei Architectural Hairline Grid Frame */
+  .heisei-frame {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .heisei-frame {
+      padding-left: 36px;
+      padding-right: 36px;
+      border-left: 1px solid var(--grid-line);
+      border-right: 1px solid var(--grid-line);
+    }
+  }
+
+  .heisei-section-divider {
+    border-top: 1px solid var(--grid-line);
+  }
+
+  .heisei-crosshair {
+    color: var(--grid-crosshair);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  /* Shared container utility (used inside sticky Navbar) */
+  .layout-container {
+    width: 100%;
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .layout-container {
+      padding-left: 36px;
+      padding-right: 36px;
+    }
+  }
+
+  /* High-Clarity Frosted Aero Glass Panel (NO nested backdrop-filter inside!) */
   .aero-panel {
     position: relative;
     overflow: hidden;
     background: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(155%);
-    -webkit-backdrop-filter: blur(18px) saturate(155%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
     border: 1px solid var(--glass-border-outer);
-    border-radius: 16px;
+    border-radius: 14px;
     box-shadow:
       inset 0 1px 0 var(--glass-inner-highlight),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.48),
-      0 12px 32px var(--glass-shadow);
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 10px 28px var(--glass-shadow);
     transition:
       border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .aero-panel::before {
@@ -137,7 +233,7 @@
     transition: opacity 220ms ease;
     background: radial-gradient(
       240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.58),
       rgba(56, 189, 248, 0.08) 45%,
       transparent 72%
     );
@@ -155,17 +251,21 @@
     box-shadow:
       inset 0 1px 0 #ffffff,
       inset 0 0 0 1px rgba(255, 255, 255, 0.72),
-      0 18px 40px rgba(29, 91, 255, 0.11);
-    transform: translateY(-2px);
+      0 16px 36px rgba(29, 91, 255, 0.11);
   }
 
+  /* Subtle hover lift only when JS 3D micro-tilt is not driving transform */
   @media (hover: hover) and (pointer: fine) {
     .aero-panel:hover::before {
       opacity: 1;
     }
+
+    .aero-panel-interactive:not([data-tilt-card]):hover {
+      transform: translate3d(0, -2px, 0);
+    }
   }
 
-  /* Refined 2000s Glossy Gel & Brushed Silver Pills */
+  /* Refined 2000s Glossy Aqua-Cobalt Gel & Brushed Silver Pills */
   .aero-btn {
     display: inline-flex;
     align-items: center;
@@ -174,6 +274,7 @@
     min-height: 42px;
     padding: 0.55rem 1.25rem;
     border-radius: 9999px;
+    font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -195,11 +296,11 @@
         rgba(56, 189, 248, 0.18) 100%
       ),
       linear-gradient(180deg, #2b8cff 0%, #1d5bff 100%);
-    border: 1px solid rgba(0, 82, 204, 0.35);
+    border: 1px solid rgba(11, 42, 107, 0.28);
     color: #ffffff;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      0 6px 18px rgba(29, 91, 255, 0.24);
+      0 6px 18px rgba(29, 91, 255, 0.22);
   }
 
   .aero-btn-primary:hover {
@@ -214,8 +315,8 @@
       linear-gradient(180deg, #3a96ff 0%, #1852ea 100%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.92),
-      0 10px 24px rgba(29, 91, 255, 0.3);
-    transform: translateY(-1px);
+      0 10px 24px rgba(29, 91, 255, 0.28);
+    transform: translate3d(0, -1px, 0);
   }
 
   .aero-btn-secondary {
@@ -233,7 +334,7 @@
     box-shadow:
       inset 0 1px 0 #ffffff,
       0 6px 16px rgba(29, 91, 255, 0.1);
-    transform: translateY(-1px);
+    transform: translate3d(0, -1px, 0);
   }
 
   /* Early-2000s Brushed Silver Hardware Title Bar */
@@ -260,7 +361,7 @@
     border-radius: 9999px;
     border: 1px solid rgba(100, 116, 139, 0.34);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.92);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    transition: opacity 220ms ease;
     opacity: 0.85;
   }
 
@@ -282,14 +383,46 @@
   }
 
   /* Sticky Frosted Ice-Silver Top System Bar */
-  .system-navbar {
-    background: rgba(246, 250, 255, 0.72);
-    backdrop-filter: blur(18px) saturate(155%);
-    -webkit-backdrop-filter: blur(18px) saturate(155%);
+  .aero-navbar {
+    background: rgba(247, 250, 255, 0.76);
+    backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
     border-bottom: 1px solid rgba(148, 174, 204, 0.36);
     box-shadow:
       inset 0 -1px 0 rgba(255, 255, 255, 0.65),
       0 4px 18px rgba(15, 39, 77, 0.045);
+  }
+
+  /* 1px Optical Scroll Progress Bar (GSAP scaleX in MODE: AERO) */
+  .nav-progress-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, #1d5bff 0%, #38bdf8 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  /* Unified Performance Mode Toggle (#perf-toggle) — Zero-Flash CSS State */
+  .perf-indicator {
+    background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #0ea5e9 58%, #1d5bff 100%);
+    box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
+  }
+
+  .hero-lite-ring {
+    opacity: 1;
+    transition: opacity 450ms ease;
+  }
+
+  .hero-viewport-label-aero {
+    display: none;
+  }
+
+  .hero-viewport-label-lite {
+    display: inline;
   }
 
   /* Crisp Frosted Silver Metadata Chip */
@@ -301,17 +434,89 @@
     border: 1px solid rgba(148, 174, 204, 0.44);
     background: rgba(255, 255, 255, 0.72);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     line-height: 1.2;
     color: var(--text-secondary);
   }
 
-  /* 3 Atmospheric Micro Mood Tiles (Pure CSS Gradients — Hero Desktop) */
+  /* 6-Step Sky Calibration Swatch (Hero HUD) */
+  .sky-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    padding: 2px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(148, 174, 204, 0.48);
+    border-radius: 4px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 2px 6px rgba(15, 39, 77, 0.05);
+  }
+
+  .sky-swatch-step {
+    display: block;
+    width: 10px;
+    height: 14px;
+    border-radius: 1px;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease;
+  }
+
+  .sky-swatch-step.is-active {
+    transform: scaleY(1.25);
+    box-shadow:
+      0 0 0 1.5px #ffffff,
+      0 0 0 2.5px rgba(29, 91, 255, 0.72);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Contained CSS Ordered Dither / Halftone Veil (Decorative Frames ONLY) */
+  .dither-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(29, 91, 255, 0.22) 1px, transparent 1px);
+    background-size: 4px 4px;
+    -webkit-mask-image: radial-gradient(
+      ellipse at 85% 20%,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 85%
+    );
+    mask-image: radial-gradient(
+      ellipse at 85% 20%,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      transparent 85%
+    );
+  }
+
+  .dither-veil-corner {
+    -webkit-mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.65) 0%, transparent 62%);
+    mask-image: linear-gradient(135deg, rgba(0, 0, 0, 0.65) 0%, transparent 62%);
+  }
+
+  /* Contained ASCII Cloud / Signal Motif (Decorative Viewport ONLY) */
+  .ascii-motif {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    color: var(--accent-cobalt);
+    opacity: 0.28;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* 3 Atmospheric Micro Mood Tiles (40x40 pure CSS sky/horizon/ripple gradients) */
   .mood-tile {
-    width: 42px;
-    height: 42px;
-    border-radius: 8px;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 7px;
     border: 1px solid rgba(148, 174, 204, 0.55);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.92),
@@ -329,8 +534,18 @@
 
   .mood-tile-horizon {
     background:
-      linear-gradient(180deg, transparent 58%, rgba(255, 255, 255, 0.65) 60%, rgba(220, 232, 246, 0.4) 100%),
-      radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.95) 0%, rgba(56, 189, 248, 0.35) 36%, transparent 65%),
+      linear-gradient(
+        180deg,
+        transparent 58%,
+        rgba(255, 255, 255, 0.65) 60%,
+        rgba(220, 232, 246, 0.4) 100%
+      ),
+      radial-gradient(
+        circle at 50% 56%,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(56, 189, 248, 0.35) 36%,
+        transparent 65%
+      ),
       linear-gradient(180deg, #1d5bff 0%, #60a5fa 48%, #c7e0fc 62%, #4778c8 100%);
   }
 
@@ -346,36 +561,123 @@
       radial-gradient(circle at 50% 52%, #e0f2fe 0%, #38bdf8 55%, #1d5bff 100%);
   }
 
-  .layout-container {
-    width: 100%;
-    max-width: 1120px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: 20px;
-    padding-right: 20px;
+  /* Experience Log Scroll-Focus Rail */
+  .exp-focus-rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 1px;
+    background: linear-gradient(180deg, #1d5bff 0%, #38bdf8 100%);
+    transform-origin: top center;
+    transform: translate3d(0, 0, 0) scaleY(0);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 240ms ease;
+    opacity: 0;
+    z-index: 2;
+  }
+
+  .exp-focus-rail.is-active {
+    opacity: 1;
   }
 
   @media (min-width: 768px) {
-    .layout-container {
-      padding-left: 32px;
-      padding-right: 32px;
+    [data-exp-list].has-focus-rail .exp-row {
+      opacity: 0.68;
+      transition:
+        opacity 280ms ease,
+        background-color 280ms ease;
+    }
+
+    [data-exp-list].has-focus-rail .exp-row.is-focused {
+      opacity: 1;
+      background-color: rgba(255, 255, 255, 0.48);
+    }
+
+    /* Scroll-Velocity Micro-Physics wrapper (GSAP quickTo ±6px desktop only) */
+    .velocity-lag-surface {
+      transform: translate3d(0, 0, 0);
     }
   }
 }
 
-/* Progressive-Enhancement Scroll Reveal (Phase 3) */
-html.js-reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
+/* Zero-Flash Toggle & Hero Viewport State (outside @layer for guaranteed precedence) */
+html[data-perf='lite'] .perf-label-aero {
+  display: none;
 }
 
-html.js-reveal-ready [data-reveal].is-revealed {
-  opacity: 1;
-  transform: translateY(0);
+html:not([data-perf='lite']) .perf-label-lite {
+  display: none;
+}
+
+html[data-perf='lite'] .perf-indicator {
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 100%);
+  box-shadow: none;
+}
+
+html[data-perf='aero'][data-webgl-ready='true'] .hero-lite-ring {
+  opacity: 0;
+}
+
+html[data-perf='aero'][data-webgl-ready='true'] .hero-viewport-label-aero {
+  display: inline;
+}
+
+html[data-perf='aero'][data-webgl-ready='true'] .hero-viewport-label-lite {
+  display: none;
+}
+
+/* Graceful MODE: LITE CSS Contract — Crisp Heisei Web 2001 Pearl-Silver */
+html[data-perf='lite'] .aero-panel,
+html[data-perf='lite'] .aero-navbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(148, 174, 204, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 20px rgba(15, 39, 77, 0.055);
+}
+
+html[data-perf='lite'] .aero-panel::before,
+html[data-perf='lite'] .aero-panel::after {
+  opacity: 0 !important;
+}
+
+html[data-perf='lite'] #aero-canvas-root {
+  display: none !important;
+}
+
+html[data-perf='lite'] .nav-progress-bar {
+  opacity: 0;
+}
+
+html[data-perf='lite'] [data-reveal],
+html[data-perf='lite'] [data-project-reveal],
+html[data-perf='lite'] [data-hero-text],
+html[data-perf='lite'] [data-hero-tile],
+html[data-perf='lite'] [data-velocity-lag],
+html[data-perf='lite'] [data-tilt-card],
+html[data-perf='lite'] .heisei-crosshair {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-perf='lite'] [data-heisei-arc],
+html[data-perf='lite'] [data-heisei-hairline],
+html[data-perf='lite'] [data-evac-route] {
+  stroke-dashoffset: 0 !important;
+}
+
+html[data-perf='lite'] .exp-focus-rail {
+  opacity: 0 !important;
+}
+
+html[data-perf='lite'] .exp-row {
+  opacity: 1 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -383,19 +685,37 @@ html.js-reveal-ready [data-reveal].is-revealed {
     scroll-behavior: auto;
   }
 
-  html.js-reveal-ready [data-reveal],
-  [data-reveal] {
+  [data-reveal],
+  [data-project-reveal],
+  [data-hero-text],
+  [data-hero-tile] {
     opacity: 1 !important;
+    visibility: visible !important;
     transform: none !important;
     transition: none !important;
   }
 
+  [data-heisei-arc],
+  [data-heisei-hairline],
+  [data-evac-route] {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .heisei-crosshair,
+  .velocity-lag-surface,
   .aero-panel,
   .aero-panel-interactive:hover,
   .aero-btn,
   .aero-btn-primary:hover,
-  .aero-btn-secondary:hover {
+  .aero-btn-secondary:hover,
+  .sky-swatch-step,
+  .exp-focus-rail,
+  .hero-lite-ring {
     transition: none !important;
     transform: none !important;
+  }
+
+  [data-exp-list].has-focus-rail .exp-row {
+    opacity: 1 !important;
   }
 }

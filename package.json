@@ -16,6 +16,7 @@
     "@astrojs/tailwind": "^5.1.4",
     "@types/three": "^0.188.0",
     "astro": "^5.2.5",
+    "gsap": "^3.15.1",
     "tailwindcss": "^3.4.17",
     "three": "^0.188.0",
     "typescript": "^5.7.3"

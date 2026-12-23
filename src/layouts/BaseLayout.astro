@@ -26,14 +26,53 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Anti-Flash Performance Mode Resolution (runs synchronously before first paint) -->
+    <script is:inline>
+      (function () {
+        var KEY = 'habibdev_perf_mode';
+        function resolveMode() {
+          try {
+            var saved = window.localStorage.getItem(KEY);
+            if (saved === 'aero' || saved === 'lite') return saved;
+          } catch (e) {}
+          var reduced =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var conn = navigator.connection;
+          var saveData = conn && conn.saveData === true;
+          var lowCores = (navigator.hardwareConcurrency || 8) <= 4;
+          var isMobile = window.innerWidth < 768;
+          return reduced || saveData || lowCores || isMobile ? 'lite' : 'aero';
+        }
+        var root = document.documentElement;
+        root.dataset.perf = resolveMode();
+        if (!window.__habibPerfSwapBound) {
+          window.__habibPerfSwapBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            var current = document.documentElement;
+            if (ev && ev.newDocument && ev.newDocument.documentElement) {
+              var next = ev.newDocument.documentElement;
+              if (current.dataset.perf) next.dataset.perf = current.dataset.perf;
+              if (current.dataset.webglReady) next.dataset.webglReady = current.dataset.webglReady;
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            if (!document.documentElement.dataset.perf) {
+              document.documentElement.dataset.perf = resolveMode();
+            }
+          });
+        }
+      })();
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
 
-    <!-- Fonts: Plus Jakarta Sans + IBM Plex Mono -->
+    <!-- Fonts: Shippori Mincho (700/800 Display) + Plus Jakarta Sans + IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho:wght@700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -41,7 +80,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Muhammad Habib" />
-    <meta name="theme-color" content="#f6faff" />
+    <meta name="theme-color" content="#f7faff" />
 
     <meta property="og:type" content={routeMode === 'detail' ? 'article' : 'website'} />
     <meta property="og:url" content={canonicalURL} />
@@ -60,7 +99,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <AeroCanvas />
 
     <!-- Layer 40: Sticky Frosted Ice-Silver System Bar -->
-    <Navbar currentPath={Astro.url.pathname} />
+    <Navbar currentPath={Astro.url.pathname} routeMode={routeMode} />
 
     <!-- Layer 10: Transparent Content Shell (NEVER apply opaque bg here) -->
     <main class="relative z-10 w-full flex-1 bg-transparent">
@@ -71,8 +110,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <FooterConnect />
 
     <script>
-      import { setupUiEffectsLifecycle } from '../scripts/uiEffects';
-      setupUiEffectsLifecycle();
+      import { setupScrollChoreographyLifecycle } from '../scripts/scrollChoreography';
+      setupScrollChoreographyLifecycle();
     </script>
   </body>
 </html>

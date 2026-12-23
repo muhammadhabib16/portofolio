@@ -1,31 +1,17 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-
-export type RouteMode = 'home' | 'detail';
-
-export interface AeroSceneOptions {
-  initialEnabled?: boolean;
-  initialRouteMode?: RouteMode;
-}
+import { scrollState } from './scrollProxy';
 
 export interface AeroMemoryInfo {
   geometries: number;
   textures: number;
+  drawCalls: number;
 }
 
 export interface AeroSceneController {
-  setEnabled: (enabled: boolean) => void;
-  setRouteMode: (mode: RouteMode) => void;
   resize: () => void;
   getMemoryInfo: () => AeroMemoryInfo;
   destroy: () => void;
-}
-
-interface TransformTarget {
-  x: number;
-  y: number;
-  z: number;
-  scale: number;
 }
 
 interface SplineSpec {
@@ -43,7 +29,7 @@ interface BubbleState {
 }
 
 const MOBILE_BREAKPOINT = 768;
-const LERP_FACTOR = 0.045;
+const POINTER_LERP = 0.05;
 const MAX_DELTA_SECONDS = 0.05;
 const BASE_CAMERA_Z = 6.4;
 
@@ -54,6 +40,7 @@ const HUB_INNER_RADIUS = 0.24;
 
 const REST_TILT_X = 0.36;
 const REST_TILT_Y = -0.42;
+const BASE_SPIN_SPEED = 0.42;
 
 const BUBBLE_BOUNDS = {
   x: 5.5,
@@ -65,31 +52,22 @@ const BUBBLE_BOUNDS = {
 const SPLINE_SPECS: readonly SplineSpec[] = [
   {
     points: [
-      [-2.35, -0.95, -0.65],
-      [-1.35, 1.35, 0.35],
-      [0.45, 1.82, -0.25],
-      [2.15, 0.92, -0.58],
-      [2.45, -0.78, 0.18],
-    ],
-    radius: 0.018,
-  },
-  {
-    points: [
-      [-2.1, 1.12, -0.82],
-      [-0.85, -1.45, 0.22],
-      [0.82, -1.72, -0.18],
-      [2.28, -0.35, -0.72],
-    ],
-    radius: 0.015,
-  },
-  {
-    points: [
-      [-1.92, -1.65, -0.32],
-      [-1.65, 0.35, 0.48],
-      [-0.25, 1.42, -0.95],
-      [1.75, 1.38, -0.12],
+      [-2.35, -0.92, -0.68],
+      [-1.3, 1.32, 0.34],
+      [0.48, 1.8, -0.24],
+      [2.18, 0.88, -0.58],
+      [2.42, -0.76, 0.16],
     ],
     radius: 0.014,
+  },
+  {
+    points: [
+      [-2.08, 1.08, -0.84],
+      [-0.82, -1.42, 0.22],
+      [0.84, -1.68, -0.18],
+      [2.26, -0.34, -0.72],
+    ],
+    radius: 0.011,
   },
 ];
 
@@ -99,58 +77,6 @@ function clamp(value: number, min: number, max: number): number {
 
 function lerp(current: number, target: number, alpha: number): number {
   return current + (target - current) * alpha;
-}
-
-function computeScrollProgress(): number {
-  const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-  if (scrollableHeight <= 0) {
-    return 0;
-  }
-  return clamp(window.scrollY / scrollableHeight, 0, 1);
-}
-
-function computeCenterpieceTarget(
-  routeMode: RouteMode,
-  isMobile: boolean,
-  scrollProgress: number
-): TransformTarget {
-  if (routeMode === 'detail') {
-    if (isMobile) {
-      return { x: 0, y: 0.52, z: -2.2, scale: 0.54 };
-    }
-    return { x: 2.05, y: 0.15, z: -2.4, scale: 0.72 };
-  }
-
-  if (isMobile) {
-    return {
-      x: 0,
-      y: lerp(0.72, -0.35, scrollProgress),
-      z: -1.45,
-      scale: 0.6,
-    };
-  }
-
-  // Desktop home choreography:
-  // 0.0 (Hero) -> (1.72, 0.08, 0.0, scale 1.0)
-  // 0.45 (Selected Work) -> (-1.68, -0.12, -1.15, scale 0.86)
-  // 1.0 (Experience & Footer) -> (0.55, -0.22, -1.45, scale 0.80)
-  if (scrollProgress <= 0.45) {
-    const t = scrollProgress / 0.45;
-    return {
-      x: lerp(1.72, -1.68, t),
-      y: lerp(0.08, -0.12, t),
-      z: lerp(0.0, -1.15, t),
-      scale: lerp(1.0, 0.86, t),
-    };
-  }
-
-  const t = (scrollProgress - 0.45) / 0.55;
-  return {
-    x: lerp(-1.68, 0.55, t),
-    y: lerp(-0.12, -0.22, t),
-    z: lerp(-1.15, -1.45, t),
-    scale: lerp(0.86, 0.8, t),
-  };
 }
 
 function createCircularRingShape(outerRadius: number, innerRadius: number): THREE.Shape {
@@ -175,9 +101,7 @@ function normalizePlanarUVs(geometry: THREE.BufferGeometry, outerRadius: number)
   for (let i = 0; i < positionAttr.count; i++) {
     const x = positionAttr.getX(i);
     const y = positionAttr.getY(i);
-    const u = (x + outerRadius) * invDiameter;
-    const v = (y + outerRadius) * invDiameter;
-    uvAttr.setXY(i, u, v);
+    uvAttr.setXY(i, (x + outerRadius) * invDiameter, (y + outerRadius) * invDiameter);
   }
   uvAttr.needsUpdate = true;
 }
@@ -212,7 +136,7 @@ function createOpticalDiscTexture(): THREE.CanvasTexture {
       conic.addColorStop(0.5, 'rgba(255, 255, 255, 0.85)');
       conic.addColorStop(0.62, 'rgba(147, 197, 253, 0.6)');
       conic.addColorStop(0.73, 'rgba(29, 91, 255, 0.24)');
-      conic.addColorStop(0.84, 'rgba(196, 181, 253, 0.22)');
+      conic.addColorStop(0.84, 'rgba(196, 181, 253, 0.2)');
       conic.addColorStop(0.93, 'rgba(56, 189, 248, 0.35)');
       conic.addColorStop(1.0, 'rgba(255, 255, 255, 0.72)');
       ctx.fillStyle = conic;
@@ -264,10 +188,12 @@ function isDisposableObject(
   return obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points;
 }
 
-export function mountAeroScene(
-  container: HTMLElement,
-  options: AeroSceneOptions = {}
-): AeroSceneController | null {
+function getPixelRatioCap(): number {
+  const cap = window.innerWidth < MOBILE_BREAKPOINT ? 1.5 : 2;
+  return Math.min(window.devicePixelRatio || 1, cap);
+}
+
+export function mountAeroScene(container: HTMLElement): AeroSceneController | null {
   let renderer: THREE.WebGLRenderer;
   let scene: THREE.Scene;
   let envRT: THREE.WebGLRenderTarget;
@@ -278,7 +204,7 @@ export function mountAeroScene(
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getPixelRatioCap());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -288,12 +214,10 @@ export function mountAeroScene(
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.style.display = 'block';
-    canvas.style.transition = 'opacity 420ms cubic-bezier(0.22, 1, 0.36, 1)';
-    canvas.style.opacity = options.initialEnabled === false ? '0' : '1';
     container.appendChild(canvas);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xe8f2fc, 0.038);
+    scene.fog = new THREE.FogExp2(0xeaf3fd, 0.038);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -303,21 +227,21 @@ export function mountAeroScene(
     pmrem.dispose();
   } catch (err: unknown) {
     if (import.meta.env.DEV) {
-      console.warn('[AeroScene] WebGL initialization failed; using CSS ice-silver fallback.', err);
+      console.warn('[AeroScene] WebGL initialization failed; falling back to MODE: LITE.', err);
     }
     return null;
   }
 
   let viewportWidth = Math.max(container.clientWidth || window.innerWidth, 1);
   let viewportHeight = Math.max(container.clientHeight || window.innerHeight, 1);
-  let isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+  const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
 
   renderer.setSize(viewportWidth, viewportHeight, false);
 
   const camera = new THREE.PerspectiveCamera(42, viewportWidth / viewportHeight, 0.1, 60);
   camera.position.set(0, 0, BASE_CAMERA_Z);
 
-  // Ensemble root group for scroll choreography
+  // Ensemble root group driven exclusively by reading scrollProxy state
   const heroEnsemble = new THREE.Group();
   scene.add(heroEnsemble);
 
@@ -358,7 +282,7 @@ export function mountAeroScene(
   const discMesh = new THREE.Mesh(discGeometry, discMaterial);
   discSpinGroup.add(discMesh);
 
-  // Clear polycarbonate inner clamping hub ring
+  // Clear polycarbonate center hub ring (single-pass crystal plastic, zero extra render pass)
   const hubShape = createCircularRingShape(HUB_OUTER_RADIUS, HUB_INNER_RADIUS);
   const hubGeometry = new THREE.ExtrudeGeometry(hubShape, {
     depth: 0.024,
@@ -371,20 +295,22 @@ export function mountAeroScene(
   hubGeometry.translate(0, 0, -0.012);
 
   const hubMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    transmission: 0.92,
-    roughness: 0.06,
-    ior: 1.48,
-    thickness: 0.25,
+    color: 0xeff7ff,
     transparent: true,
+    opacity: 0.34,
+    metalness: 0.08,
+    roughness: 0.06,
     clearcoat: 1.0,
-    envMapIntensity: 1.35,
+    clearcoatRoughness: 0.04,
+    iridescence: 0.45,
+    envMapIntensity: 1.5,
+    depthWrite: false,
   });
 
   const hubMesh = new THREE.Mesh(hubGeometry, hubMaterial);
   discSpinGroup.add(hubMesh);
 
-  // Subtle chrome collar & outer rim accent
+  // Shared liquid-chrome material for collar, outer rim & 2 sweeping arcs
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xf8fafc,
     metalness: 0.98,
@@ -393,7 +319,7 @@ export function mountAeroScene(
     envMapIntensity: 1.75,
   });
 
-  const innerCollarGeometry = new THREE.TorusGeometry(0.445, 0.009, 12, 72);
+  const innerCollarGeometry = new THREE.TorusGeometry(0.445, 0.008, 12, 72);
   const innerCollarMesh = new THREE.Mesh(innerCollarGeometry, chromeMaterial);
   discSpinGroup.add(innerCollarMesh);
 
@@ -401,7 +327,7 @@ export function mountAeroScene(
   const outerRimMesh = new THREE.Mesh(outerRimGeometry, chromeMaterial);
   discSpinGroup.add(outerRimMesh);
 
-  // --- B. Dynamic Liquid-Chrome Splines (3 curves sharing chrome material) ---
+  // --- B. Serene Liquid-Chrome Arcs (2 ultra-thin curved metallic tubes) ---
   const splineGroup = new THREE.Group();
   for (const spec of SPLINE_SPECS) {
     const curvePoints = spec.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
@@ -412,20 +338,23 @@ export function mountAeroScene(
   }
   heroEnsemble.add(splineGroup);
 
-  // --- C. Floating Frutiger Aqua Micro-Bubbles (shared geometry & material) ---
+  // --- C. Floating Frutiger Aqua Micro-Bubbles (Single-Pass Optimized) ---
   const bubbleGroup = new THREE.Group();
   const bubbleCount = isMobile ? 6 : 12;
   const bubbleGeometry = new THREE.SphereGeometry(1, 20, 16);
   const bubbleMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xe8f6ff,
-    transmission: 0.9,
     transparent: true,
+    opacity: 0.28,
     roughness: 0.04,
-    ior: 1.33,
-    thickness: 0.4,
-    iridescence: 0.68,
+    metalness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    iridescence: 0.88,
     iridescenceIOR: 1.32,
-    envMapIntensity: 1.3,
+    iridescenceThicknessRange: [120, 480],
+    envMapIntensity: 1.6,
+    depthWrite: false,
   });
 
   const bubbles: BubbleState[] = [];
@@ -467,14 +396,12 @@ export function mountAeroScene(
   aquaLight.position.set(3.2, -2.2, 2.8);
   scene.add(aquaLight);
 
-  // --- State Machine ---
-  let routeMode: RouteMode = options.initialRouteMode ?? 'home';
-  let enabled = options.initialEnabled ?? true;
+  // --- Animation State ---
   let disposed = false;
   let rafId: number | null = null;
   let lastTimestamp = 0;
   let elapsed = 0;
-  let scrollProgress = computeScrollProgress();
+  let discSpinAngle = 0;
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -482,11 +409,34 @@ export function mountAeroScene(
   const pointerTarget = { x: 0, y: 0 };
   const pointerCurrent = { x: 0, y: 0 };
 
-  const ensembleTarget = computeCenterpieceTarget(routeMode, isMobile, scrollProgress);
-  const ensembleCurrent: TransformTarget = { ...ensembleTarget };
+  function syncFromProxy(time: number): void {
+    const floatBobY = Math.sin(time * 0.8) * 0.09;
+    heroEnsemble.position.set(scrollState.x, scrollState.y + floatBobY, scrollState.z);
+    heroEnsemble.scale.setScalar(scrollState.scale);
 
-  heroEnsemble.position.set(ensembleCurrent.x, ensembleCurrent.y, ensembleCurrent.z);
-  heroEnsemble.scale.setScalar(ensembleCurrent.scale);
+    discGroup.rotation.x = REST_TILT_X + scrollState.rotXOffset + pointerCurrent.y * 0.22;
+    discGroup.rotation.y = REST_TILT_Y + scrollState.rotYOffset + pointerCurrent.x * 0.28;
+    discSpinGroup.rotation.z = discSpinAngle;
+
+    splineGroup.rotation.z = -time * 0.08;
+    splineGroup.rotation.y = Math.sin(time * 0.22) * 0.14;
+    splineGroup.rotation.x = Math.cos(time * 0.18) * 0.08;
+
+    camera.position.x = pointerCurrent.x * 0.34;
+    camera.position.y = -pointerCurrent.y * 0.22;
+    camera.lookAt(0, 0, -0.35);
+
+    cobaltLight.position.set(
+      -3.2 + Math.cos(time * 0.34) * 1.1,
+      2.0 + Math.sin(time * 0.28) * 0.75,
+      3.2 + Math.sin(time * 0.24) * 0.55
+    );
+    aquaLight.position.set(
+      3.2 + Math.sin(time * 0.3) * 1.0,
+      -2.2 + Math.cos(time * 0.26) * 0.7,
+      2.8 + Math.cos(time * 0.22) * 0.5
+    );
+  }
 
   function updateBubbles(delta: number, time: number): void {
     const upperLimit = BUBBLE_BOUNDS.y + 0.35;
@@ -499,58 +449,6 @@ export function mountAeroScene(
       bubble.mesh.position.x =
         bubble.baseX + Math.sin(time * bubble.swayFreq + bubble.phase) * bubble.swayAmp;
     }
-  }
-
-  function updateTransforms(time: number): void {
-    const nextTarget = computeCenterpieceTarget(routeMode, isMobile, scrollProgress);
-    ensembleTarget.x = nextTarget.x;
-    ensembleTarget.y = nextTarget.y;
-    ensembleTarget.z = nextTarget.z;
-    ensembleTarget.scale = nextTarget.scale;
-
-    ensembleCurrent.x = lerp(ensembleCurrent.x, ensembleTarget.x, LERP_FACTOR);
-    ensembleCurrent.y = lerp(ensembleCurrent.y, ensembleTarget.y, LERP_FACTOR);
-    ensembleCurrent.z = lerp(ensembleCurrent.z, ensembleTarget.z, LERP_FACTOR);
-    ensembleCurrent.scale = lerp(ensembleCurrent.scale, ensembleTarget.scale, LERP_FACTOR);
-
-    pointerCurrent.x = lerp(pointerCurrent.x, pointerTarget.x, LERP_FACTOR);
-    pointerCurrent.y = lerp(pointerCurrent.y, pointerTarget.y, LERP_FACTOR);
-
-    const bobOffset = Math.sin(time * 0.8) * 0.09;
-    heroEnsemble.position.set(
-      ensembleCurrent.x,
-      ensembleCurrent.y + bobOffset,
-      ensembleCurrent.z
-    );
-    heroEnsemble.scale.setScalar(ensembleCurrent.scale);
-
-    // Subtle scroll-coupled yaw + responsive pointer tilt so disc sheen shifts dynamically
-    const scrollYaw = scrollProgress * 0.55;
-    discGroup.rotation.x = REST_TILT_X + pointerCurrent.y * 0.22 + Math.sin(time * 0.45) * 0.06;
-    discGroup.rotation.y = REST_TILT_Y + pointerCurrent.x * 0.3 + scrollYaw;
-    discSpinGroup.rotation.z = time * 0.42;
-
-    // Serene counter-drift on liquid-chrome splines
-    splineGroup.rotation.z = -time * 0.09;
-    splineGroup.rotation.y = Math.sin(time * 0.22) * 0.14;
-    splineGroup.rotation.x = Math.cos(time * 0.18) * 0.08;
-
-    // Camera parallax (desktop fine pointer only)
-    camera.position.x = pointerCurrent.x * 0.34;
-    camera.position.y = -pointerCurrent.y * 0.22;
-    camera.lookAt(0, 0, -0.35);
-
-    // Softly orbit cobalt & aqua accent lights
-    cobaltLight.position.set(
-      -3.2 + Math.cos(time * 0.34) * 1.1,
-      2.0 + Math.sin(time * 0.28) * 0.75,
-      3.2 + Math.sin(time * 0.24) * 0.55
-    );
-    aquaLight.position.set(
-      3.2 + Math.sin(time * 0.3) * 1.0,
-      -2.2 + Math.cos(time * 0.26) * 0.7,
-      2.8 + Math.cos(time * 0.22) * 0.5
-    );
   }
 
   function renderFrame(): void {
@@ -566,7 +464,7 @@ export function mountAeroScene(
   }
 
   function tick(timestamp: number): void {
-    if (disposed || !enabled || document.hidden || reducedMotionQuery.matches) {
+    if (disposed || document.hidden || reducedMotionQuery.matches) {
       stopLoop();
       return;
     }
@@ -580,19 +478,25 @@ export function mountAeroScene(
     const delta = clamp(rawDelta, 0, MAX_DELTA_SECONDS);
     elapsed += delta;
 
+    pointerCurrent.x = lerp(pointerCurrent.x, pointerTarget.x, POINTER_LERP);
+    pointerCurrent.y = lerp(pointerCurrent.y, pointerTarget.y, POINTER_LERP);
+
+    discSpinAngle += (BASE_SPIN_SPEED + Math.abs(scrollState.spinBoost) * 2.4) * delta;
+
     updateBubbles(delta, elapsed);
-    updateTransforms(elapsed);
+    syncFromProxy(elapsed);
     renderFrame();
 
     rafId = window.requestAnimationFrame(tick);
   }
 
   function startLoop(): void {
-    if (disposed || !enabled || document.hidden || rafId !== null) {
+    if (disposed || document.hidden || rafId !== null) {
       return;
     }
 
     if (reducedMotionQuery.matches) {
+      syncFromProxy(0);
       renderFrame();
       return;
     }
@@ -607,25 +511,16 @@ export function mountAeroScene(
     }
     viewportWidth = Math.max(container.clientWidth || window.innerWidth, 1);
     viewportHeight = Math.max(container.clientHeight || window.innerHeight, 1);
-    isMobile = window.innerWidth < MOBILE_BREAKPOINT;
 
     camera.aspect = viewportWidth / viewportHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getPixelRatioCap());
     renderer.setSize(viewportWidth, viewportHeight, false);
 
-    scrollProgress = computeScrollProgress();
-
-    if (reducedMotionQuery.matches && enabled) {
-      const staticTarget = computeCenterpieceTarget(routeMode, isMobile, scrollProgress);
-      heroEnsemble.position.set(staticTarget.x, staticTarget.y, staticTarget.z);
-      heroEnsemble.scale.setScalar(staticTarget.scale);
+    if (reducedMotionQuery.matches) {
+      syncFromProxy(0);
       renderFrame();
     }
-  }
-
-  function handleScroll(): void {
-    scrollProgress = computeScrollProgress();
   }
 
   function handlePointerMove(event: PointerEvent): void {
@@ -643,7 +538,7 @@ export function mountAeroScene(
   function handleVisibilityChange(): void {
     if (document.hidden) {
       stopLoop();
-    } else if (enabled) {
+    } else {
       startLoop();
     }
   }
@@ -651,57 +546,26 @@ export function mountAeroScene(
   function handleReducedMotionChange(): void {
     if (reducedMotionQuery.matches) {
       stopLoop();
-      if (enabled) {
-        renderFrame();
-      }
-    } else if (enabled && !document.hidden) {
+      syncFromProxy(0);
+      renderFrame();
+    } else if (!document.hidden) {
       startLoop();
     }
   }
 
   window.addEventListener('resize', handleResize, { passive: true });
-  window.addEventListener('scroll', handleScroll, { passive: true });
   window.addEventListener('pointermove', handlePointerMove, { passive: true });
   document.addEventListener('visibilitychange', handleVisibilityChange);
   reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
 
-  // Initial crisp static frame
+  syncFromProxy(0);
   renderFrame();
 
-  if (enabled && !reducedMotionQuery.matches && !document.hidden) {
+  if (!reducedMotionQuery.matches && !document.hidden) {
     startLoop();
   }
 
   return {
-    setEnabled(nextEnabled: boolean): void {
-      if (disposed) {
-        return;
-      }
-      enabled = nextEnabled;
-      renderer.domElement.style.opacity = enabled ? '1' : '0';
-
-      if (enabled) {
-        startLoop();
-      } else {
-        stopLoop();
-      }
-    },
-
-    setRouteMode(nextMode: RouteMode): void {
-      if (disposed) {
-        return;
-      }
-      routeMode = nextMode;
-      scrollProgress = computeScrollProgress();
-
-      if (reducedMotionQuery.matches && enabled) {
-        const staticTarget = computeCenterpieceTarget(routeMode, isMobile, scrollProgress);
-        heroEnsemble.position.set(staticTarget.x, staticTarget.y, staticTarget.z);
-        heroEnsemble.scale.setScalar(staticTarget.scale);
-        renderFrame();
-      }
-    },
-
     resize(): void {
       handleResize();
     },
@@ -710,6 +574,7 @@ export function mountAeroScene(
       return {
         geometries: renderer.info.memory.geometries,
         textures: renderer.info.memory.textures,
+        drawCalls: renderer.info.render.calls,
       };
     },
 
@@ -721,7 +586,6 @@ export function mountAeroScene(
       stopLoop();
 
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleReducedMotionChange);
@@ -753,6 +617,7 @@ export function mountAeroScene(
       discTexture.dispose();
       envRT.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

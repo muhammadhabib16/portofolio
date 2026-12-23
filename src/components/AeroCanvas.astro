@@ -2,23 +2,26 @@
   id="aero-canvas-root"
   transition:persist="aero-canvas"
   aria-hidden="true"
+  style="opacity: 0; transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1);"
   class="fixed inset-0 z-0 pointer-events-none"
 ></div>
 
 <script>
+  import type { AeroMemoryInfo, AeroSceneController } from '../scripts/aeroScene';
   import {
-    mountAeroScene,
-    type AeroMemoryInfo,
-    type AeroSceneController,
-    type RouteMode,
-  } from '../scripts/aeroScene';
-
-  const STORAGE_KEY = 'habibdev_webgl_fx';
+    PERF_CHANGE_EVENT,
+    getPerfMode,
+    setPerfMode,
+    type PerfMode,
+    type PerfModeChangeDetail,
+  } from '../scripts/perfMode';
+  import { resetScrollState, type RouteMode } from '../scripts/scrollProxy';
 
   interface AeroDebugHandle {
     getMemoryInfo: () => AeroMemoryInfo | null;
     getCanvasCount: () => number;
-    getRouteMode: () => RouteMode;
+    getPerfMode: () => PerfMode;
+    isMounted: () => boolean;
   }
 
   declare global {
@@ -28,133 +31,197 @@
   }
 
   let controller: AeroSceneController | null = null;
-  let webglAvailable = true;
-  let pageLoadBound = false;
-  let toggleAbort: AbortController | null = null;
+  let webglFailed = false;
+  let listenersBound = false;
+  let mountGeneration = 0;
+  let pendingIdleId: number | null = null;
+  let pendingTimeoutId: number | null = null;
 
-  function readStoredEnabled(): boolean {
-    try {
-      const value = window.localStorage.getItem(STORAGE_KEY);
-      if (value === 'off') {
-        return false;
-      }
-      if (value === 'on') {
-        return true;
-      }
-    } catch {
-      // Ignore storage restrictions
-    }
-    return true;
+  function readRouteMode(): RouteMode {
+    return document.body.getAttribute('data-route-mode') === 'detail' ? 'detail' : 'home';
   }
 
-  function writeStoredEnabled(enabled: boolean): void {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
-    } catch {
-      // Ignore storage restrictions
+  function cancelPendingMount(): void {
+    if (pendingIdleId !== null && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(pendingIdleId);
+      pendingIdleId = null;
+    }
+    if (pendingTimeoutId !== null) {
+      window.clearTimeout(pendingTimeoutId);
+      pendingTimeoutId = null;
     }
   }
 
-  function readCurrentRouteMode(): RouteMode {
-    const mode = document.body.getAttribute('data-route-mode');
-    return mode === 'detail' ? 'detail' : 'home';
-  }
-
-  function updateToggleUI(button: HTMLButtonElement | null, enabled: boolean): void {
-    if (!button) {
-      return;
-    }
-    if (!webglAvailable) {
-      button.hidden = true;
-      return;
-    }
-    button.hidden = false;
-    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-
-    const label = button.querySelector('.fx-label');
-    if (label) {
-      label.textContent = enabled ? '3D: ON' : '3D: OFF';
-    }
-
-    const indicator = button.querySelector('.fx-indicator');
-    if (indicator instanceof HTMLElement) {
-      indicator.style.opacity = enabled ? '1' : '0.3';
-    }
-  }
-
-  function bindToggleButton(): void {
-    toggleAbort?.abort();
-    toggleAbort = new AbortController();
-
-    const toggleBtn = document.getElementById('fx-toggle');
-    if (!(toggleBtn instanceof HTMLButtonElement)) {
-      return;
-    }
-
-    if (!webglAvailable || !controller) {
+  function hidePerfToggleOnFallback(): void {
+    const toggleBtn = document.getElementById('perf-toggle');
+    if (toggleBtn instanceof HTMLButtonElement) {
       toggleBtn.hidden = true;
+    }
+  }
+
+  function destroyActiveScene(): void {
+    mountGeneration += 1;
+    cancelPendingMount();
+
+    const container = document.getElementById('aero-canvas-root');
+    if (container instanceof HTMLElement) {
+      container.style.opacity = '0';
+    }
+    delete document.documentElement.dataset.webglReady;
+
+    if (controller) {
+      controller.destroy();
+      controller = null;
+    }
+  }
+
+  async function mountSceneNow(expectedGen: number): Promise<void> {
+    if (webglFailed || getPerfMode() !== 'aero' || expectedGen !== mountGeneration) {
       return;
     }
 
-    const currentEnabled = readStoredEnabled();
-    updateToggleUI(toggleBtn, currentEnabled);
-
-    toggleBtn.addEventListener(
-      'click',
-      () => {
-        if (!controller) {
-          return;
-        }
-        const nextEnabled = toggleBtn.getAttribute('aria-pressed') !== 'true';
-        writeStoredEnabled(nextEnabled);
-        controller.setEnabled(nextEnabled);
-        updateToggleUI(toggleBtn, nextEnabled);
-      },
-      { signal: toggleAbort.signal }
-    );
-  }
-
-  function initOrSyncAeroCanvas(): void {
     const container = document.getElementById('aero-canvas-root');
     if (!(container instanceof HTMLElement)) {
       return;
     }
 
-    const routeMode = readCurrentRouteMode();
-    const initialEnabled = readStoredEnabled();
-
-    if (!controller && webglAvailable) {
-      controller = mountAeroScene(container, {
-        initialEnabled,
-        initialRouteMode: routeMode,
-      });
-      if (!controller) {
-        webglAvailable = false;
-      }
-    } else if (controller) {
-      controller.setRouteMode(routeMode);
+    if (controller) {
       controller.resize();
-      controller.setEnabled(initialEnabled);
+      container.style.opacity = '1';
+      document.documentElement.dataset.webglReady = 'true';
+      return;
     }
 
-    bindToggleButton();
+    // Seed baseline position if user is at top before first ScrollTrigger tick
+    if (window.scrollY <= 4) {
+      resetScrollState(readRouteMode(), window.innerWidth >= 768);
+    }
 
+    try {
+      const { mountAeroScene } = await import('../scripts/aeroScene');
+
+      // Re-check after async chunk fetch in case user toggled back to LITE mid-load
+      if (expectedGen !== mountGeneration || getPerfMode() !== 'aero') {
+        return;
+      }
+
+      const freshContainer = document.getElementById('aero-canvas-root');
+      if (!(freshContainer instanceof HTMLElement)) {
+        return;
+      }
+
+      const instance = mountAeroScene(freshContainer);
+      if (!instance) {
+        webglFailed = true;
+        delete document.documentElement.dataset.webglReady;
+        freshContainer.style.opacity = '0';
+        setPerfMode('lite', false);
+        hidePerfToggleOnFallback();
+        return;
+      }
+
+      controller = instance;
+      document.documentElement.dataset.webglReady = 'true';
+      window.requestAnimationFrame(() => {
+        if (expectedGen === mountGeneration && controller && getPerfMode() === 'aero') {
+          freshContainer.style.opacity = '1';
+        }
+      });
+    } catch {
+      if (expectedGen === mountGeneration) {
+        webglFailed = true;
+        delete document.documentElement.dataset.webglReady;
+        setPerfMode('lite', false);
+        hidePerfToggleOnFallback();
+      }
+    }
+  }
+
+  function scheduleAeroMount(immediate: boolean): void {
+    if (webglFailed || getPerfMode() !== 'aero') {
+      return;
+    }
+
+    cancelPendingMount();
+    const expectedGen = ++mountGeneration;
+
+    if (immediate) {
+      void mountSceneNow(expectedGen);
+      return;
+    }
+
+    if (typeof window.requestIdleCallback === 'function') {
+      pendingIdleId = window.requestIdleCallback(
+        () => {
+          pendingIdleId = null;
+          void mountSceneNow(expectedGen);
+        },
+        { timeout: 500 }
+      );
+    } else {
+      pendingTimeoutId = window.setTimeout(() => {
+        pendingTimeoutId = null;
+        void mountSceneNow(expectedGen);
+      }, 120);
+    }
+  }
+
+  function syncDebugHandle(): void {
     window.__aeroDebug = {
       getMemoryInfo: () => controller?.getMemoryInfo() ?? null,
       getCanvasCount: () => document.querySelectorAll('#aero-canvas-root canvas').length,
-      getRouteMode: () => readCurrentRouteMode(),
+      getPerfMode: () => getPerfMode(),
+      isMounted: () => controller !== null,
     };
   }
 
-  if (!pageLoadBound) {
-    pageLoadBound = true;
-    document.addEventListener('astro:page-load', initOrSyncAeroCanvas);
-    window.addEventListener('beforeunload', () => {
-      toggleAbort?.abort();
-      controller?.destroy();
-      controller = null;
-    });
+  function handlePerfModeChange(event: Event): void {
+    const customEvent = event as CustomEvent<PerfModeChangeDetail>;
+    const mode = customEvent.detail?.mode ?? getPerfMode();
+
+    if (mode === 'lite') {
+      destroyActiveScene();
+      return;
+    }
+
+    if (!webglFailed && !controller) {
+      scheduleAeroMount(true);
+    } else if (controller) {
+      controller.resize();
+      const container = document.getElementById('aero-canvas-root');
+      if (container instanceof HTMLElement) {
+        container.style.opacity = '1';
+      }
+      document.documentElement.dataset.webglReady = 'true';
+    }
   }
 
-  initOrSyncAeroCanvas();
+  function handlePageLoad(): void {
+    syncDebugHandle();
+
+    if (webglFailed) {
+      hidePerfToggleOnFallback();
+      return;
+    }
+
+    if (getPerfMode() === 'aero') {
+      if (controller) {
+        controller.resize();
+      } else {
+        scheduleAeroMount(false);
+      }
+    }
+  }
+
+  if (!listenersBound) {
+    listenersBound = true;
+    window.addEventListener(PERF_CHANGE_EVENT, handlePerfModeChange);
+    document.addEventListener('astro:page-load', handlePageLoad);
+    window.addEventListener('beforeunload', destroyActiveScene);
+  }
+
+  syncDebugHandle();
+  if (getPerfMode() === 'aero' && !controller && !webglFailed) {
+    scheduleAeroMount(false);
+  }
 </script>

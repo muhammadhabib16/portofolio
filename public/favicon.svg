@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#f6faff" />
+  <rect width="64" height="64" rx="16" fill="#f7faff" />
   <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#94aecc" stroke-opacity="0.45" stroke-width="1.5" />
   <defs>
     <linearGradient id="cdBase" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
@@ -24,7 +24,7 @@
     <circle cx="32" cy="32" r="22" fill="url(#cdBase)" />
     <circle cx="32" cy="32" r="22" fill="url(#cdFlare)" />
     <path d="M32 10 L46 21 L32 32 L18 43 Z" fill="#ffffff" fill-opacity="0.5" />
-    <circle cx="32" cy="32" r="10.2" fill="#f6faff" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1" />
+    <circle cx="32" cy="32" r="10.2" fill="#f7faff" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1" />
   </g>
   <circle cx="32" cy="32" r="22" stroke="#1d5bff" stroke-opacity="0.32" stroke-width="1.1" />
   <circle cx="32" cy="32" r="6.5" stroke="#94aecc" stroke-opacity="0.7" stroke-width="1" />

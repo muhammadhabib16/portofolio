@@ -5,21 +5,70 @@ import { contactLinks, profileIdentity } from '../data/profile';
 <footer
   id="connect"
   aria-labelledby="connect-heading"
-  class="relative z-10 bg-transparent pb-12 pt-16 md:pb-16 md:pt-24"
+  data-scroll-section
+  class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="layout-container">
+  <div class="heisei-frame pb-12 pt-16 md:pb-16 md:pt-24">
+    <!-- Top Heisei Ink-Draw Hairline Rule -->
+    <svg
+      viewBox="0 0 1120 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+    >
+      <line
+        data-heisei-hairline
+        x1="0"
+        y1="1"
+        x2="1120"
+        y2="1"
+        stroke="rgba(29, 91, 255, 0.32)"
+        stroke-width="1"
+      ></line>
+    </svg>
+
+    <!-- Corner Registration Crosshairs (+) -->
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -left-[5px] -top-[4px] hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+    <svg
+      width="9"
+      height="9"
+      viewBox="0 0 9 9"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1"
+      aria-hidden="true"
+      data-crosshair
+      class="heisei-crosshair absolute -right-[5px] -top-[4px] hidden md:block"
+    >
+      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
+      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
+    </svg>
+
     <div class="aero-panel group" data-reveal>
       <div class="retro-window-bar">
         <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
           <svg
-            width="14"
-            height="14"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="1.5"
             aria-hidden="true"
-            class="h-3.5 w-3.5 shrink-0 text-cobalt"
+            class="h-4 w-4 shrink-0 text-cobalt"
           >
             <circle cx="12" cy="12" r="9.5"></circle>
             <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
@@ -38,13 +87,18 @@ import { contactLinks, profileIdentity } from '../data/profile';
 
       <div class="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:items-end md:p-8">
         <div class="md:col-span-7">
+          <div class="mb-4 inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.06em] text-ink-muted">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true"></span>
+            <span>{profileIdentity.statusLabel}</span>
+          </div>
+
           <h2
             id="connect-heading"
-            class="text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl"
+            class="font-eva-display text-2xl sm:text-[2.15rem]"
           >
-            Mari berdiskusi atau berkolaborasi.
+            <span class="font-eva-condensed">Mari berdiskusi atau berkolaborasi.</span>
           </h2>
-          <p class="mt-3 max-w-[58ch] text-sm leading-[1.65] text-ink-secondary sm:text-[15px]">
+          <p class="mt-3 max-w-[58ch] text-sm leading-[1.68] text-ink-secondary sm:text-[15px]">
             Terbuka untuk kolaborasi proyek perangkat lunak, riset sistem terapan, maupun
             kesempatan magang rekayasa perangkat lunak.
           </p>
@@ -84,7 +138,7 @@ import { contactLinks, profileIdentity } from '../data/profile';
     </div>
 
     <div
-      class="mt-8 flex flex-col gap-3 border-t border-[rgba(148,174,204,0.34)] pt-6 font-mono text-[11px] tracking-[0.04em] text-ink-muted sm:flex-row sm:items-center sm:justify-between"
+      class="mt-8 flex flex-col gap-3 border-t border-[rgba(120,152,192,0.28)] pt-6 font-mono text-[11px] tracking-[0.04em] text-ink-muted sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-center gap-3">
         <span>{profileIdentity.nodeId} &middot; {profileIdentity.name}</span>
@@ -109,7 +163,7 @@ import { contactLinks, profileIdentity } from '../data/profile';
           <rect x="32" y="1" width="1.5" height="10"></rect>
         </svg>
       </div>
-      <span>BUILT WITH ASTRO &middot; THREE.JS &middot; {new Date().getFullYear()}</span>
+      <span>BUILT WITH ASTRO &middot; THREE.JS &middot; GSAP &middot; {new Date().getFullYear()}</span>
     </div>
   </div>
 </footer>
