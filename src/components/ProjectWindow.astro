@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import artSiagaPadang from '../assets/art-siagapadang.jpg';
+import artEvaCore from '../assets/art-eva-core.jpg';
 import type { ProjectItem } from '../data/profile';
 
 interface Props {
@@ -7,297 +10,242 @@ interface Props {
 }
 
 const { project } = Astro.props;
+
+const tabMetaBySlug: Record<string, { label: string; className: string }> = {
+  siagapadang: { label: '01 // FEATURED', className: 'folder-tab-indigo' },
+  eva: { label: '02 // AI SYSTEM', className: 'folder-tab-green' },
+  'portal-proteksi-tanaman': { label: '03 // PRODUCTION', className: 'folder-tab-cyan' },
+  facultyware: { label: '04 // TEAM WEB', className: 'folder-tab-yellow' },
+};
+
+const tabMeta = tabMetaBySlug[project.slug] ?? {
+  label: `${project.circledIndex} // PROJECT`,
+  className: 'folder-tab-indigo',
+};
 ---
 
-<!-- 3-layer wrapper prevents transform collisions between reveal, velocity lag, and 3D tilt -->
+<!-- 3-layer wrapper prevents transform collisions between reveal, velocity skew/lag, and 3D tilt -->
 <div
   class={project.featured ? 'h-full md:col-span-2 lg:col-span-3' : 'h-full lg:col-span-1'}
   data-project-reveal
 >
   <div class="velocity-lag-surface h-full" data-velocity-lag>
-    <article class="aero-panel aero-panel-interactive group h-full" data-tilt-card>
-      <a
-        href={`/work/${project.slug}`}
-        class="flex h-full flex-col focus-visible:rounded-[14px]"
-        aria-label={`Open case study for ${project.title}`}
-      >
-        <!-- Brushed Silver Hardware Window Bar -->
-        <div class="retro-window-bar">
-          <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
-            <span class="shrink-0 text-cobalt">{project.circledIndex}</span>
-            <span class="truncate">{project.index}</span>
-          </span>
-          <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-            <span class="window-dot window-dot-pearl"></span>
-            <span class="window-dot window-dot-aqua"></span>
-            <span class="window-dot window-dot-silver"></span>
-          </div>
-        </div>
+    <div class="folder-card-wrap h-full">
+      <!-- Protruding Colored Folder Tab (download (5).jpg aesthetic) -->
+      <span class={`folder-tab ${tabMeta.className}`} aria-hidden="true">
+        <span>{tabMeta.label}</span>
+      </span>
 
-        {
-          project.featured ? (
-            /* Featured Row 1: Full-width split with scroll-scrubbed routing schematic */
-            <div class="grid flex-1 grid-cols-1 gap-6 p-6 md:p-7 lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8">
-              <div class="flex flex-col lg:col-span-7">
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px]">
-                  <span class="inline-flex items-center rounded-full border border-[rgba(29,91,255,0.2)] bg-[rgba(29,91,255,0.06)] px-2.5 py-0.5 text-cobalt">
-                    {project.badge}
-                  </span>
-                  <span class="text-ink-muted">{project.year}</span>
-                </div>
-
-                <h3 class="mt-4 font-sans text-2xl font-bold tracking-[-0.025em] text-ink-primary transition-colors group-hover:text-cobalt sm:text-[1.95rem]">
-                  {project.title}
-                </h3>
-
-                <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.68] text-ink-secondary">
-                  {project.summary}
-                </p>
-
-                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <ul
-                    class="flex flex-wrap items-center gap-2"
-                    aria-label={`Technologies used in ${project.title}`}
-                  >
-                    {project.tags.slice(0, 3).map((tag) => (
-                      <li class="mono-chip">{tag}</li>
-                    ))}
-                  </ul>
-
-                  <span class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium tracking-[0.04em] text-cobalt transition-transform duration-200 group-hover:translate-x-1">
-                    <span>OPEN_LOG</span>
-                    <span aria-hidden="true">-&gt;</span>
-                  </span>
-                </div>
-              </div>
-
-              <div class="lg:col-span-5">
-                {project.previewImage ? (
-                  <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.44)] bg-[rgba(234,243,253,0.5)]">
-                    <img
-                      src={project.previewImage}
-                      alt={`${project.title} preview`}
-                      loading="lazy"
-                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                    />
-                  </div>
-                ) : (
-                  /* Recessed Frosted Glass Offline Graph Routing Schematic + Contained Dither & ASCII */
-                  <div
-                    aria-hidden="true"
-                    data-schematic-viewport
-                    class="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.44)] bg-[linear-gradient(145deg,rgba(255,255,255,0.72)_0%,rgba(234,243,253,0.58)_60%,rgba(223,234,246,0.68)_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),inset_0_2px_10px_rgba(15,39,77,0.04)]"
-                  >
-                    {/* Contained CSS Ordered Dither Veil */}
-                    <div class="dither-veil"></div>
-
-                    <div class="relative z-10 flex items-center justify-between font-mono text-[10px] tracking-[0.06em] text-ink-muted">
-                      <span>GRAPH // OFFLINE_EVAC</span>
-                      <span class="text-cobalt">0.946ms</span>
-                    </div>
-
-                    <svg
-                      viewBox="0 0 360 185"
-                      fill="none"
-                      class="relative z-10 mt-2 h-[calc(100%-18px)] w-full"
-                    >
-                      <defs>
-                        <pattern
-                          id="schemGrid"
-                          width="24"
-                          height="24"
-                          patternUnits="userSpaceOnUse"
-                        >
-                          <path
-                            d="M 24 0 L 0 0 0 24"
-                            fill="none"
-                            stroke="#94aecc"
-                            stroke-opacity="0.22"
-                            stroke-width="0.75"
-                          ></path>
-                        </pattern>
-                      </defs>
-                      <rect width="360" height="185" fill="url(#schemGrid)"></rect>
-
-                      {/* Coastline & contour wash */}
-                      <path
-                        d="M0 148 Q70 128 118 140 T242 126 T360 112 L360 185 L0 185 Z"
-                        fill="#38bdf8"
-                        fill-opacity="0.12"
-                      ></path>
-                      <path
-                        d="M0 148 Q70 128 118 140 T242 126 T360 112"
-                        stroke="#0ea5e9"
-                        stroke-opacity="0.4"
-                        stroke-width="1"
-                        stroke-dasharray="4 4"
-                      ></path>
-
-                      {/* Secondary road graph edges */}
-                      <g stroke="#94aecc" stroke-opacity="0.65" stroke-width="1.2">
-                        <line x1="48" y1="126" x2="108" y2="92"></line>
-                        <line x1="48" y1="126" x2="132" y2="128"></line>
-                        <line x1="108" y1="92" x2="176" y2="104"></line>
-                        <line x1="132" y1="128" x2="176" y2="104"></line>
-                        <line x1="108" y1="92" x2="152" y2="52"></line>
-                        <line x1="152" y1="52" x2="226" y2="68"></line>
-                        <line x1="176" y1="104" x2="254" y2="96"></line>
-                        <line x1="226" y1="68" x2="294" y2="44"></line>
-                        <line x1="254" y1="96" x2="294" y2="44"></line>
-                        <line x1="176" y1="104" x2="226" y2="68"></line>
-                      </g>
-
-                      {/* Scroll-scrubbed shortest-path evacuation route */}
-                      <polyline
-                        data-evac-route
-                        points="48,126 108,92 152,52 226,68 294,44"
-                        stroke="#1d5bff"
-                        stroke-width="2.4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      ></polyline>
-
-                      {/* Graph nodes */}
-                      <circle
-                        cx="132"
-                        cy="128"
-                        r="3.5"
-                        fill="#ffffff"
-                        stroke="#94aecc"
-                        stroke-width="1.4"
-                      ></circle>
-                      <circle
-                        cx="176"
-                        cy="104"
-                        r="3.5"
-                        fill="#ffffff"
-                        stroke="#94aecc"
-                        stroke-width="1.4"
-                      ></circle>
-                      <circle
-                        cx="254"
-                        cy="96"
-                        r="3.5"
-                        fill="#ffffff"
-                        stroke="#94aecc"
-                        stroke-width="1.4"
-                      ></circle>
-
-                      {/* Active route waypoints */}
-                      <circle
-                        cx="108"
-                        cy="92"
-                        r="4"
-                        fill="#ffffff"
-                        stroke="#1d5bff"
-                        stroke-width="2"
-                      ></circle>
-                      <circle
-                        cx="152"
-                        cy="52"
-                        r="4"
-                        fill="#ffffff"
-                        stroke="#1d5bff"
-                        stroke-width="2"
-                      ></circle>
-                      <circle
-                        cx="226"
-                        cy="68"
-                        r="4"
-                        fill="#ffffff"
-                        stroke="#1d5bff"
-                        stroke-width="2"
-                      ></circle>
-
-                      {/* Origin node */}
-                      <circle cx="48" cy="126" r="9" fill="#1d5bff" fill-opacity="0.14"></circle>
-                      <circle cx="48" cy="126" r="4.5" fill="#1d5bff"></circle>
-                      <text
-                        x="32"
-                        y="150"
-                        fill="#334155"
-                        font-family="IBM Plex Mono, monospace"
-                        font-size="9"
-                      >
-                        ORIGIN
-                      </text>
-
-                      {/* Safe zone beacon */}
-                      <circle cx="294" cy="44" r="12" fill="#14b8a6" fill-opacity="0.16"></circle>
-                      <circle cx="294" cy="44" r="5" fill="#14b8a6"></circle>
-                      <text
-                        x="252"
-                        y="24"
-                        fill="#0b1324"
-                        font-family="IBM Plex Mono, monospace"
-                        font-size="9"
-                        font-weight="500"
-                      >
-                        SAFE_ZONE
-                      </text>
-                    </svg>
-
-                    {/* Single Contained ASCII Signal Motif (strictly inside viewport) */}
-                    <pre class="ascii-motif absolute bottom-2 right-3 z-10 m-0 text-right">{`. : . + .
-  : * : .
-. + . : *
-  . : . +`}</pre>
-                  </div>
-                )}
-              </div>
+      <article class="aero-panel aero-panel-interactive group h-full" data-tilt-card>
+        <a
+          href={`/work/${project.slug}`}
+          class="flex h-full flex-col focus-visible:rounded-[16px]"
+          aria-label={`Open case study for ${project.title}`}
+        >
+          <!-- Crisp Top Window Bar -->
+          <div class="retro-window-bar">
+            <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+              <span class="shrink-0">{project.circledIndex}</span>
+              <span class="truncate">{project.index}</span>
+            </span>
+            <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+              <span class="window-dot window-dot-indigo"></span>
+              <span class="window-dot window-dot-cyan"></span>
+              <span class="window-dot window-dot-yellow"></span>
             </div>
-          ) : (
-            /* Standard Cards Row 2: Clean 3-column balanced cards */
-            <>
-              {project.previewImage && (
-                <div class="px-5 pt-5">
-                  <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.42)] bg-[rgba(234,243,253,0.5)]">
-                    <img
-                      src={project.previewImage}
-                      alt={`${project.title} preview`}
-                      loading="lazy"
-                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                    />
+          </div>
+
+          {
+            project.featured ? (
+              /* Featured Row 1: Full-width split with custom isometric artwork + animated SVG route */
+              <div class="grid flex-1 grid-cols-1 gap-6 p-6 md:p-7 lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8">
+                <div class="flex flex-col lg:col-span-6">
+                  <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+                    <span class="inline-flex items-center rounded bg-[#2b2da8] px-2.5 py-0.5 font-semibold text-white">
+                      {project.badge}
+                    </span>
+                    <span class="font-semibold text-ink-muted">{project.year}</span>
                   </div>
-                </div>
-              )}
 
-              <div class="flex flex-1 flex-col p-5 md:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px]">
-                  <span class="text-cobalt">{project.badge}</span>
-                  <span class="text-ink-muted">{project.year}</span>
-                </div>
+                  <h3 class="mt-4 font-sans text-2xl font-extrabold tracking-[-0.03em] text-ink-primary transition-colors group-hover:text-[#2b2da8] sm:text-[2.1rem]">
+                    {project.title}
+                  </h3>
 
-                <h3 class="mt-3 font-sans text-xl font-semibold tracking-[-0.025em] text-ink-primary transition-colors group-hover:text-cobalt">
-                  {project.title}
-                </h3>
+                  <p class="mt-3 max-w-[58ch] text-[15px] leading-[1.68] text-ink-secondary">
+                    {project.summary}
+                  </p>
 
-                <p class="mt-3 max-w-[60ch] text-sm leading-[1.65] text-ink-secondary">
-                  {project.summary}
-                </p>
+                  <div class="mt-7 flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <ul
+                      class="flex flex-wrap items-center gap-2"
+                      aria-label={`Technologies used in ${project.title}`}
+                    >
+                      {project.tags.slice(0, 3).map((tag) => (
+                        <li class="mono-chip">{tag}</li>
+                      ))}
+                    </ul>
 
-                <div class="mt-auto flex flex-col gap-4 pt-6">
-                  <ul
-                    class="flex flex-wrap items-center gap-1.5"
-                    aria-label={`Technologies used in ${project.title}`}
-                  >
-                    {project.tags.slice(0, 3).map((tag) => (
-                      <li class="mono-chip">{tag}</li>
-                    ))}
-                  </ul>
-
-                  <div class="flex items-center justify-end border-t border-[rgba(148,174,204,0.28)] pt-3.5">
-                    <span class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium tracking-[0.04em] text-cobalt transition-transform duration-200 group-hover:translate-x-1">
+                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#2b2da8] px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.04em] text-white shadow-[3px_3px_0_#facc15] transition-transform duration-200 group-hover:translate-x-1">
                       <span>OPEN_LOG</span>
                       <span aria-hidden="true">-&gt;</span>
                     </span>
                   </div>
                 </div>
+
+                <div class="lg:col-span-6">
+                  <div
+                    data-schematic-viewport
+                    class="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border-2 border-[#2b2da8]/25 bg-[#181a6b] shadow-[4px_4px_0_rgba(43,45,168,0.14)]"
+                  >
+                    <Image
+                      src={artSiagaPadang}
+                      widths={[640, 960]}
+                      sizes="(max-width: 1024px) 100vw, 520px"
+                      format="webp"
+                      quality={90}
+                      alt="Stylized isometric coastal city map illustrating an offline tsunami evacuation route in indigo, cyan, and emerald green"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+
+                    {/* Subtle animated evacuation route line overlay */}
+                    <svg
+                      viewBox="0 0 360 225"
+                      fill="none"
+                      aria-hidden="true"
+                      class="pointer-events-none absolute inset-0 h-full w-full"
+                    >
+                      <polyline
+                        data-evac-route
+                        points="96,170 150,136 196,132 232,96 296,54"
+                        stroke="#facc15"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-dasharray="6 4"
+                      ></polyline>
+                    </svg>
+
+                    <span
+                      aria-hidden="true"
+                      class="absolute left-3 top-3 rounded bg-[#0c1033]/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#28c4ff]"
+                    >
+                      OFFLINE EVACUATION ROUTE
+                    </span>
+                  </div>
+                </div>
               </div>
-            </>
-          )
-        }
-      </a>
-    </article>
+            ) : (
+              /* Standard Cards Row 2: Rich artwork header + crisp editorial card body */
+              <>
+                <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[#2b2da8]/15 bg-[#eef2ff]">
+                  {project.slug === 'eva' ? (
+                    <Image
+                      src={artEvaCore}
+                      widths={[480, 720]}
+                      sizes="(max-width: 768px) 100vw, 360px"
+                      format="webp"
+                      quality={90}
+                      alt="Neo-Y2K editorial illustration of a crystalline cyan AI voice core sphere emitting geometric soundwave rings over indigo grid lines"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : project.slug === 'portal-proteksi-tanaman' ? (
+                    /* Bespoke Graphic Editorial Banner for Portal Unand */
+                    <div
+                      aria-hidden="true"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#2b2da8_0%,#181a6b_65%,#0ea5e9_100%)] p-5"
+                    >
+                      <div class="dither-veil opacity-40"></div>
+                      <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
+                        <rect x="20" y="20" width="150" height="22" rx="11" fill="#ffffff"></rect>
+                        <circle cx="38" cy="31" r="5" stroke="#2b2da8" stroke-width="2"></circle>
+                        <line x1="42" y1="35" x2="46" y2="39" stroke="#2b2da8" stroke-width="2" stroke-linecap="round"></line>
+                        <line x1="56" y1="31" x2="128" y2="31" stroke="#2b2da8" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"></line>
+                        <rect x="180" y="20" width="80" height="22" rx="6" fill="#facc15"></rect>
+                        <rect x="20" y="54" width="76" height="74" rx="8" fill="#ffffff" fill-opacity="0.95"></rect>
+                        <rect x="30" y="64" width="56" height="24" rx="4" fill="#28c4ff" fill-opacity="0.35"></rect>
+                        <line x1="30" y1="98" x2="78" y2="98" stroke="#2b2da8" stroke-width="3" stroke-linecap="round"></line>
+                        <line x1="30" y1="108" x2="66" y2="108" stroke="#2b2da8" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"></line>
+                        <rect x="106" y="54" width="74" height="74" rx="8" fill="#ffffff" fill-opacity="0.92"></rect>
+                        <rect x="116" y="64" width="54" height="24" rx="4" fill="#2b2da8" fill-opacity="0.2"></rect>
+                        <line x1="116" y1="98" x2="160" y2="98" stroke="#2b2da8" stroke-width="3" stroke-linecap="round"></line>
+                        <line x1="116" y1="108" x2="148" y2="108" stroke="#2b2da8" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"></line>
+                        <rect x="190" y="54" width="70" height="74" rx="8" fill="#28c4ff" fill-opacity="0.22" stroke="#ffffff" stroke-width="1.5"></rect>
+                        <circle cx="225" cy="84" r="14" stroke="#ffffff" stroke-width="2"></circle>
+                        <path d="M218 84 L223 89 L233 78" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                      <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-white/15">
+                        03
+                      </span>
+                    </div>
+                  ) : (
+                    /* Bespoke Graphic Editorial Banner for Facultyware */
+                    <div
+                      aria-hidden="true"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#f5f7ff_0%,#e0e7ff_55%,#c7d2fe_100%)] p-5"
+                    >
+                      <div class="dither-veil opacity-45"></div>
+                      <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
+                        <rect x="24" y="22" width="232" height="106" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2"></rect>
+                        <rect x="24" y="22" width="232" height="24" rx="8" fill="#2b2da8"></rect>
+                        <circle cx="40" cy="34" r="3.5" fill="#facc15"></circle>
+                        <circle cx="52" cy="34" r="3.5" fill="#28c4ff"></circle>
+                        <circle cx="64" cy="34" r="3.5" fill="#22c55e"></circle>
+                        <rect x="40" y="60" width="96" height="16" rx="4" fill="#eef2ff"></rect>
+                        <rect x="148" y="60" width="44" height="16" rx="8" fill="#22c55e"></rect>
+                        <rect x="200" y="60" width="40" height="16" rx="4" fill="#28c4ff" fill-opacity="0.35"></rect>
+                        <rect x="40" y="84" width="112" height="16" rx="4" fill="#eef2ff"></rect>
+                        <rect x="164" y="84" width="42" height="16" rx="8" fill="#facc15"></rect>
+                        <rect x="214" y="84" width="26" height="16" rx="4" fill="#2b2da8" fill-opacity="0.2"></rect>
+                        <path d="M226 112 L242 112 M236 106 L242 112 L236 118" stroke="#2b2da8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                      <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-[#2b2da8]/15">
+                        04
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <div class="flex flex-1 flex-col p-5 md:p-6">
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px]">
+                    <span class="font-semibold text-[#2b2da8]">{project.badge}</span>
+                    <span class="text-ink-muted">{project.year}</span>
+                  </div>
+
+                  <h3 class="mt-3 font-sans text-xl font-bold tracking-[-0.025em] text-ink-primary transition-colors group-hover:text-[#2b2da8]">
+                    {project.title}
+                  </h3>
+
+                  <p class="mt-2.5 max-w-[60ch] text-sm leading-[1.65] text-ink-secondary">
+                    {project.summary}
+                  </p>
+
+                  <div class="mt-auto flex flex-col gap-4 pt-5">
+                    <ul
+                      class="flex flex-wrap items-center gap-1.5"
+                      aria-label={`Technologies used in ${project.title}`}
+                    >
+                      {project.tags.slice(0, 3).map((tag) => (
+                        <li class="mono-chip">{tag}</li>
+                      ))}
+                    </ul>
+
+                    <div class="flex items-center justify-end border-t border-[#2b2da8]/15 pt-3.5">
+                      <span class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8] transition-transform duration-200 group-hover:translate-x-1">
+                        <span>OPEN_LOG</span>
+                        <span aria-hidden="true">-&gt;</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )
+          }
+        </a>
+      </article>
+    </div>
   </div>
 </div>

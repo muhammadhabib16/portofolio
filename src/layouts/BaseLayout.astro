@@ -80,7 +80,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Muhammad Habib" />
-    <meta name="theme-color" content="#f7faff" />
+    <meta name="theme-color" content="#2b2da8" />
 
     <meta property="og:type" content={routeMode === 'detail' ? 'article' : 'website'} />
     <meta property="og:url" content={canonicalURL} />
@@ -94,12 +94,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <!-- Astro ClientRouter for persistent WebGL canvas across routes -->
     <ClientRouter />
   </head>
-  <body data-route-mode={routeMode} class="min-h-screen flex flex-col">
+  <body id="top" data-route-mode={routeMode} class="min-h-screen flex flex-col">
     <!-- Layer 0: Persistent 3D Optical CD & Frutiger Aqua Canvas -->
     <AeroCanvas />
 
     <!-- Layer 40: Sticky Frosted Ice-Silver System Bar -->
-    <Navbar currentPath={Astro.url.pathname} routeMode={routeMode} />
+    <Navbar currentPath={Astro.url.pathname} />
 
     <!-- Layer 10: Transparent Content Shell (NEVER apply opaque bg here) -->
     <main class="relative z-10 w-full flex-1 bg-transparent">

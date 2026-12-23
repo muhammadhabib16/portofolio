@@ -1,14 +1,19 @@
 ---
-import { contactLinks, profileIdentity } from '../data/profile';
+import { Image } from 'astro:assets';
+import footerPanorama from '../assets/footer-coastal-city-v3.jpg';
+import { contactLinks, profileIdentity, projects } from '../data/profile';
+
+const currentYear = new Date().getFullYear();
 ---
 
-<footer
+<!-- Collaboration Call-to-Action Section (full-section S-curve descent into #002d9c) -->
+<section
   id="connect"
   aria-labelledby="connect-heading"
   data-scroll-section
-  class="relative z-10 overflow-x-clip bg-transparent"
+  class="connect-sky-descent relative z-10 overflow-x-clip"
 >
-  <div class="heisei-frame pb-12 pt-16 md:pb-16 md:pt-24">
+  <div class="heisei-frame heisei-frame-fade-bottom pb-16 pt-16 md:pb-24 md:pt-24">
     <!-- Top Heisei Ink-Draw Hairline Rule -->
     <svg
       viewBox="0 0 1120 2"
@@ -22,7 +27,7 @@ import { contactLinks, profileIdentity } from '../data/profile';
         y1="1"
         x2="1120"
         y2="1"
-        stroke="rgba(29, 91, 255, 0.32)"
+        stroke="rgba(13, 71, 230, 0.36)"
         stroke-width="1"
       ></line>
     </svg>
@@ -57,113 +62,327 @@ import { contactLinks, profileIdentity } from '../data/profile';
       <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
     </svg>
 
-    <div class="aero-panel group" data-reveal>
-      <div class="retro-window-bar">
-        <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-            class="h-4 w-4 shrink-0 text-cobalt"
-          >
-            <circle cx="12" cy="12" r="9.5"></circle>
-            <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
-            <line x1="2.8" y1="12" x2="21.2" y2="12"></line>
-          </svg>
-          <span class="truncate">SYS://CONNECT_CHANNEL</span>
-        </span>
-        <div class="flex shrink-0 items-center gap-2">
-          <span class="font-mono text-[11px] text-ink-muted">{contactLinks.domainLabel}</span>
-          <div class="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-            <span class="window-dot window-dot-pearl"></span>
-            <span class="window-dot window-dot-aqua"></span>
+    <div class="folder-card-wrap" data-reveal>
+      <span class="folder-tab folder-tab-indigo" aria-hidden="true">
+        <span>CONNECT // CHANNEL</span>
+      </span>
+
+      <div class="aero-panel group">
+        <div class="retro-window-bar">
+          <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+              class="h-4 w-4 shrink-0 text-[#2b2da8]"
+            >
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
+              <line x1="2.8" y1="12" x2="21.2" y2="12"></line>
+            </svg>
+            <span class="truncate">SYS://CONNECT_CHANNEL</span>
+          </span>
+          <div class="hidden shrink-0 items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span class="window-dot window-dot-indigo"></span>
+            <span class="window-dot window-dot-cyan"></span>
+            <span class="window-dot window-dot-yellow"></span>
           </div>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:items-end md:p-8">
-        <div class="md:col-span-7">
-          <div class="mb-4 inline-flex items-center gap-2 font-mono text-[10.5px] tracking-[0.06em] text-ink-muted">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true"></span>
-            <span>{profileIdentity.statusLabel}</span>
+        <div class="grid grid-cols-1 gap-8 p-6 md:grid-cols-12 md:items-end md:p-8">
+          <div class="md:col-span-7">
+            <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/45 bg-[#22c55e]/12 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.05em] text-[#0b4d22]">
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22c55e]" aria-hidden="true"></span>
+              <span>{profileIdentity.statusLabel}</span>
+            </div>
+
+            <h2
+              id="connect-heading"
+              data-persona-heading
+              class="font-eva-display text-2xl sm:text-[2.35rem]"
+            >
+              <span class="font-eva-condensed">Mari berdiskusi atau berkolaborasi.</span>
+            </h2>
+            <p class="mt-3 max-w-[58ch] text-sm leading-[1.68] text-ink-secondary sm:text-[15px]">
+              Terbuka untuk kolaborasi proyek perangkat lunak, riset sistem terapan, maupun
+              kesempatan magang rekayasa perangkat lunak.
+            </p>
           </div>
 
-          <h2
-            id="connect-heading"
-            class="font-eva-display text-2xl sm:text-[2.15rem]"
-          >
-            <span class="font-eva-condensed">Mari berdiskusi atau berkolaborasi.</span>
-          </h2>
-          <p class="mt-3 max-w-[58ch] text-sm leading-[1.68] text-ink-secondary sm:text-[15px]">
-            Terbuka untuk kolaborasi proyek perangkat lunak, riset sistem terapan, maupun
-            kesempatan magang rekayasa perangkat lunak.
-          </p>
-        </div>
-
-        <div class="flex flex-col gap-3 font-mono text-xs md:col-span-5 md:items-end">
-          <a
-            href={`mailto:${contactLinks.email}`}
-            class="aero-btn aero-btn-primary max-w-full !text-xs font-mono"
-          >
-            <span class="truncate">{contactLinks.email}</span>
-            <span class="shrink-0" aria-hidden="true">-&gt;</span>
-          </a>
-
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-ink-secondary">
+          <div class="flex flex-col gap-3 font-mono text-xs md:col-span-5 md:items-end">
             <a
-              href={contactLinks.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 transition-colors hover:text-cobalt"
+              href={`mailto:${contactLinks.email}`}
+              class="aero-btn aero-btn-primary max-w-full !text-xs font-mono"
             >
-              <span>GitHub</span>
-              <span aria-hidden="true">&#8599;</span>
+              <span class="truncate">{contactLinks.email}</span>
+              <span class="shrink-0" aria-hidden="true">-&gt;</span>
             </a>
-            <a
-              href={contactLinks.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 transition-colors hover:text-cobalt"
-            >
-              <span>LinkedIn</span>
-              <span aria-hidden="true">&#8599;</span>
-            </a>
+
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold text-[#2b2da8]">
+              <a
+                href={contactLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 transition-colors hover:text-[#0c1033]"
+              >
+                <span>GitHub</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+              <a
+                href={contactLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 transition-colors hover:text-[#0c1033]"
+              >
+                <span>LinkedIn</span>
+                <span aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <div
-      class="mt-8 flex flex-col gap-3 border-t border-[rgba(120,152,192,0.28)] pt-6 font-mono text-[11px] tracking-[0.04em] text-ink-muted sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div class="flex items-center gap-3">
-        <span>{profileIdentity.nodeId} &middot; {profileIdentity.name}</span>
-        <!-- Subtle Minimalist Barcode -->
-        <svg
-          width="36"
-          height="12"
-          viewBox="0 0 36 12"
-          fill="currentColor"
-          aria-hidden="true"
-          class="hidden text-ink-muted opacity-40 sm:inline-block"
+<!-- Deep Royal-Cobalt Sky Footer (matched 1:1 to coastal_city_v3 top #002f9b, zero seam) -->
+<footer class="site-footer relative z-10 -mt-px overflow-hidden">
+  <!-- Upper Brand + 3-Column Link Grid -->
+  <div class="layout-container relative z-10 pb-2 pt-4 md:pb-3 md:pt-6">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Left Brand Column -->
+      <div class="lg:col-span-5">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2.5 font-sans text-lg font-semibold tracking-[-0.02em] text-white transition-opacity hover:opacity-90"
         >
-          <rect x="0" y="1" width="1.5" height="10"></rect>
-          <rect x="3" y="1" width="1" height="10"></rect>
-          <rect x="6" y="1" width="2.5" height="10"></rect>
-          <rect x="10" y="1" width="1" height="10"></rect>
-          <rect x="13" y="1" width="2" height="10"></rect>
-          <rect x="17" y="1" width="1" height="10"></rect>
-          <rect x="20" y="1" width="3" height="10"></rect>
-          <rect x="25" y="1" width="1" height="10"></rect>
-          <rect x="28" y="1" width="2" height="10"></rect>
-          <rect x="32" y="1" width="1.5" height="10"></rect>
-        </svg>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+            class="h-5 w-5 shrink-0 text-[#93c5fd]"
+          >
+            <circle cx="12" cy="12" r="9.5"></circle>
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
+            <line x1="2.8" y1="9" x2="21.2" y2="9"></line>
+            <line x1="2.8" y1="15" x2="21.2" y2="15"></line>
+          </svg>
+          <span>{profileIdentity.name}</span>
+        </a>
+
+        <p class="mt-3 max-w-[36ch] text-sm leading-[1.6] text-[#c7dffa]">
+          Information Systems Student di Universitas Andalas — membangun sistem web full-stack,
+          aplikasi mobile offline-first, dan tooling AI local-first.
+        </p>
+
+        <!-- Clean Social & Resource Icon Row -->
+        <div class="mt-4 flex items-center gap-3.5">
+          <a
+            href={contactLinks.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            title="GitHub"
+            class="text-[#bfd9fa] transition-colors hover:text-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+            </svg>
+          </a>
+
+          <a
+            href={contactLinks.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            title="LinkedIn"
+            class="text-[#bfd9fa] transition-colors hover:text-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 17.34v-7.07H6v7.07h2.34ZM7.17 9.3a1.36 1.36 0 1 0 0-2.72 1.36 1.36 0 0 0 0 2.72Zm10.83 8.04v-3.9c0-2.09-1.12-3.06-2.61-3.06-1.2 0-1.74.66-2.04 1.13v-.97h-2.34c.03.65 0 6.8 0 6.8h2.34v-3.8c0-.2.01-.41.08-.55.16-.41.54-.83 1.17-.83.82 0 1.15.63 1.15 1.54v3.64H18Z"></path>
+            </svg>
+          </a>
+
+          <a
+            href={`mailto:${contactLinks.email}`}
+            aria-label="Email"
+            title="Email"
+            class="text-[#bfd9fa] transition-colors hover:text-white"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="m3 7 9 6 9-6"></path>
+            </svg>
+          </a>
+
+          <a
+            href="/Muhammad%20Habib-resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Resume PDF"
+            title="Resume (PDF)"
+            class="text-[#bfd9fa] transition-colors hover:text-white"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M8 13h8"></path>
+              <path d="M8 17h5"></path>
+            </svg>
+          </a>
+        </div>
       </div>
-      <span>BUILT WITH ASTRO &middot; THREE.JS &middot; GSAP &middot; {new Date().getFullYear()}</span>
+
+      <!-- Right 3-Column Navigation Grid -->
+      <div class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-7">
+        <div>
+          <h3 class="font-sans text-sm font-semibold tracking-[-0.01em] text-white">
+            Projects
+          </h3>
+          <ul class="mt-3 space-y-2 text-[13.5px] text-[#bfd9fa]">
+            {
+              projects.map((project) => (
+                <li>
+                  <a
+                    href={`/work/${project.slug}`}
+                    class="transition-colors hover:text-white"
+                  >
+                    {project.slug === 'portal-proteksi-tanaman'
+                      ? 'Portal Proteksi Tanaman'
+                      : project.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <nav aria-label="Footer navigation">
+          <h3 class="font-sans text-sm font-semibold tracking-[-0.01em] text-white">
+            Navigation
+          </h3>
+          <ul class="mt-3 space-y-2 text-[13.5px] text-[#bfd9fa]">
+            <li>
+              <a href="/" class="transition-colors hover:text-white">Home</a>
+            </li>
+            <li>
+              <a href="/#work" class="transition-colors hover:text-white">Selected Work</a>
+            </li>
+            <li>
+              <a href="/#log" class="transition-colors hover:text-white">Experience</a>
+            </li>
+            <li>
+              <a href="#connect" class="transition-colors hover:text-white">Contact</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div>
+          <h3 class="font-sans text-sm font-semibold tracking-[-0.01em] text-white">
+            Resources
+          </h3>
+          <ul class="mt-3 space-y-2 text-[13.5px] text-[#bfd9fa]">
+            <li>
+              <a
+                href={contactLinks.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-white"
+              >
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a
+                href={contactLinks.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-white"
+              >
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a
+                href={`mailto:${contactLinks.email}`}
+                class="transition-colors hover:text-white"
+              >
+                Email
+              </a>
+            </li>
+            <li>
+              <a
+                href="/Muhammad%20Habib-resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-white"
+              >
+                Resume (PDF)
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lower Full-Bleed Editorial Panorama (object-top, ZERO top mask for razor-sharp skyline & poles) -->
+  <div class="relative -mt-8 h-[260px] w-full sm:h-[310px] md:-mt-14 md:h-[380px] lg:h-[430px] xl:h-[480px]">
+    <Image
+      src={footerPanorama}
+      widths={[960, 1344]}
+      sizes="100vw"
+      format="webp"
+      quality={92}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      class="pointer-events-none block h-full w-full select-none object-cover object-top"
+    />
+
+    <!-- Bottom copyright & back-to-top strip over subtle dark scrim -->
+    <div class="site-footer-bottom-scrim absolute inset-x-0 bottom-0">
+      <div
+        class="layout-container flex flex-col gap-2 py-3.5 font-mono text-[11px] tracking-[0.04em] text-[#e6f2ff] sm:flex-row sm:items-center sm:justify-between"
+      >
+        <span>&copy; {currentYear} {profileIdentity.name} &middot; Padang, Indonesia</span>
+        <a
+          href="#top"
+          class="inline-flex w-fit items-center gap-1.5 text-white/90 transition-colors hover:text-white"
+        >
+          <span>Back to top</span>
+          <span aria-hidden="true">&uarr;</span>
+        </a>
+      </div>
     </div>
   </div>
 </footer>

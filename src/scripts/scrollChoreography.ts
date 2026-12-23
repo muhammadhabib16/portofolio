@@ -12,51 +12,16 @@ import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SECTION_HUD_MAP: readonly { id: string; label: string }[] = [
-  { id: 'hero', label: 'LAYER_01 // HERO' },
-  { id: 'work', label: 'LAYER_02 // WORK' },
-  { id: 'log', label: 'LAYER_03 // LOG' },
-  { id: 'connect', label: 'LAYER_04 // CONNECT' },
-];
-
-const HERO_TILE_PARALLAX_DESKTOP: readonly number[] = [-14, -24, -34];
-const HERO_TILE_PARALLAX_MOBILE: readonly number[] = [-6, -10, -14];
-const MAX_TILT_DEG = 3.5;
-const MAX_VELOCITY_LAG_PX = 6;
+const MAX_TILT_DEG = 4.0;
+const MAX_VELOCITY_LAG_PX = 8;
+const MAX_VELOCITY_SKEW_DEG = 1.6;
 
 let lifecycleBound = false;
-let sessionStartMs = Date.now();
 let toggleAbort: AbortController | null = null;
 let currentCleanup: (() => void) | null = null;
 
 function readRouteMode(): RouteMode {
   return document.body.getAttribute('data-route-mode') === 'detail' ? 'detail' : 'home';
-}
-
-function formatElapsedTime(totalSeconds: number): string {
-  const safe = Math.max(0, Math.floor(totalSeconds));
-  const hrs = Math.floor(safe / 3600);
-  const mins = Math.floor((safe % 3600) / 60);
-  const secs = safe % 60;
-  return `▶ ${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function startSessionTimer(): () => void {
-  const timerEl = document.getElementById('session-timer');
-  if (!timerEl) {
-    return () => {};
-  }
-
-  const update = (): void => {
-    const elapsedSec = (Date.now() - sessionStartMs) / 1000;
-    timerEl.textContent = formatElapsedTime(elapsedSec);
-  };
-
-  update();
-  const intervalId = window.setInterval(update, 1000);
-  return () => {
-    window.clearInterval(intervalId);
-  };
 }
 
 function updateSkySwatch(progress: number): void {
@@ -85,12 +50,7 @@ function prepareStrokeDraw(el: SVGGeometryElement): number {
   return total;
 }
 
-function setStaticHudAndProgress(routeMode: RouteMode): void {
-  const hudEl = document.getElementById('nav-layer-hud');
-  if (hudEl) {
-    hudEl.textContent = routeMode === 'detail' ? 'CASE_LOG // DETAIL' : 'LAYER_01 // HERO';
-  }
-
+function clearProgressBar(): void {
   const progressBar = document.querySelector<HTMLElement>('[data-nav-progress]');
   if (progressBar) {
     progressBar.style.transform = '';
@@ -133,8 +93,8 @@ function bindCardTilt(): () => void {
   for (const card of cards) {
     gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
 
-    const rotateXTo = gsap.quickTo(card, 'rotateX', { duration: 0.35, ease: 'power2.out' });
-    const rotateYTo = gsap.quickTo(card, 'rotateY', { duration: 0.35, ease: 'power2.out' });
+    const rotateXTo = gsap.quickTo(card, 'rotateX', { duration: 0.3, ease: 'power2.out' });
+    const rotateYTo = gsap.quickTo(card, 'rotateY', { duration: 0.3, ease: 'power2.out' });
 
     card.addEventListener(
       'pointerenter',
@@ -204,8 +164,8 @@ function setupExperienceFocusRail(): () => void {
   }
 
   listEl.classList.add('has-focus-rail');
-  const railYTo = gsap.quickTo(railEl, 'y', { duration: 0.34, ease: 'power3.out' });
-  const railScaleYTo = gsap.quickTo(railEl, 'scaleY', { duration: 0.34, ease: 'power3.out' });
+  const railYTo = gsap.quickTo(railEl, 'y', { duration: 0.3, ease: 'expo.out' });
+  const railScaleYTo = gsap.quickTo(railEl, 'scaleY', { duration: 0.3, ease: 'expo.out' });
 
   const focusRow = (targetRow: HTMLElement): void => {
     for (const row of rows) {
@@ -223,8 +183,8 @@ function setupExperienceFocusRail(): () => void {
   for (const row of rows) {
     const st = ScrollTrigger.create({
       trigger: row,
-      start: 'top 58%',
-      end: 'bottom 42%',
+      start: 'top 60%',
+      end: 'bottom 40%',
       onEnter: () => focusRow(row),
       onEnterBack: () => focusRow(row),
     });
@@ -251,18 +211,16 @@ export function initScrollChoreography(): () => void {
   const routeMode = readRouteMode();
 
   if (getPerfMode() === 'lite') {
-    setStaticHudAndProgress(routeMode);
+    clearProgressBar();
     return () => {};
   }
 
   let cleaned = false;
   const mm = gsap.matchMedia();
 
-  // --- Shared Branch: All viewports when reduced-motion is NOT requested ---
+  // --- Shared Branch: Persona Kinetic Reveals & SVG Choreography ---
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const stopTimer = startSessionTimer();
-
-    // A1. 1px Optical Scroll Progress Bar
+    // 1. Vibrant Optical Scroll Progress Bar
     const progressBar = document.querySelector<HTMLElement>('[data-nav-progress]');
     if (progressBar) {
       gsap.fromTo(
@@ -282,34 +240,74 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // A2. Active Layer Readout HUD
-    const hudEl = document.getElementById('nav-layer-hud');
-    if (hudEl) {
-      if (routeMode === 'detail') {
-        hudEl.textContent = 'CASE_LOG // DETAIL';
-      } else {
-        hudEl.textContent = 'LAYER_01 // HERO';
-        for (const entry of SECTION_HUD_MAP) {
-          const section = document.getElementById(entry.id);
-          if (!section) {
-            continue;
-          }
-          ScrollTrigger.create({
-            trigger: section,
-            start: 'top 45%',
-            end: 'bottom 45%',
-            onEnter: () => {
-              hudEl.textContent = entry.label;
-            },
-            onEnterBack: () => {
-              hudEl.textContent = entry.label;
-            },
-          });
+    // 2. Persona Diagonal Clip-Path Cut-In for Section Headings
+    const personaHeadings = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-persona-heading]')
+    );
+    for (const heading of personaHeadings) {
+      gsap.fromTo(
+        heading,
+        {
+          clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
+          x: -24,
+          skewX: -6,
+        },
+        {
+          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+          x: 0,
+          skewX: 0,
+          duration: 0.68,
+          ease: 'expo.out',
+          clearProps: 'clipPath,transform',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 90%',
+            once: true,
+          },
         }
-      }
+      );
     }
 
-    // B1. Heisei SVG Ink-Draw (curved arc + horizontal hairlines)
+    // 3. Kinetic Ribbon Scroll Scrub
+    const kineticTrack = document.querySelector<HTMLElement>('[data-kinetic-track]');
+    if (kineticTrack) {
+      gsap.fromTo(
+        kineticTrack,
+        { xPercent: 0 },
+        {
+          xPercent: -18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: kineticTrack,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.7,
+          },
+        }
+      );
+    }
+
+    // 4. Orbital Disc Ring Scrub Rotation (Hero)
+    const orbitalRing = document.querySelector<SVGElement>('[data-orbital-ring]');
+    if (orbitalRing) {
+      gsap.fromTo(
+        orbitalRing,
+        { rotation: 0 },
+        {
+          rotation: 240,
+          ease: 'none',
+          transformOrigin: '50% 50%',
+          scrollTrigger: {
+            trigger: '#hero',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        }
+      );
+    }
+
+    // 5. Heisei SVG Ink-Draw
     const inkPaths = Array.from(
       document.querySelectorAll<SVGGeometryElement>('[data-heisei-arc], [data-heisei-hairline]')
     );
@@ -331,7 +329,7 @@ export function initScrollChoreography(): () => void {
       });
     }
 
-    // B2. Corner '+' Crosshair Rotation (0 -> 90deg tied to parent section)
+    // 6. Corner '+' Crosshair Rotation
     const crosshairs = Array.from(document.querySelectorAll<SVGElement>('[data-crosshair]'));
     for (const crosshair of crosshairs) {
       const parentSection = crosshair.closest('[data-scroll-section]');
@@ -355,23 +353,24 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // D1. Optical Glass Arrival for Project Windows (batch staggered)
+    // 7. Persona-Energy Folder Card Arrival (springy pop + subtle tilt settle)
     const projectCards = Array.from(
       document.querySelectorAll<HTMLElement>('[data-project-reveal]')
     );
     if (projectCards.length > 0) {
-      gsap.set(projectCards, { y: 28, scale: 0.985, opacity: 0 });
+      gsap.set(projectCards, { y: 36, scale: 0.96, rotation: -1.2, opacity: 0 });
       ScrollTrigger.batch(projectCards, {
-        start: 'top 86%',
+        start: 'top 88%',
         once: true,
         onEnter: (batch) => {
           gsap.to(batch, {
             y: 0,
             scale: 1,
+            rotation: 0,
             opacity: 1,
-            duration: 0.72,
-            ease: 'power3.out',
-            stagger: 0.08,
+            duration: 0.7,
+            ease: 'back.out(1.25)',
+            stagger: 0.09,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
           });
@@ -379,7 +378,7 @@ export function initScrollChoreography(): () => void {
       });
     }
 
-    // Subtle arrival for non-project editorial blocks
+    // 8. Sharp Editorial Arrival for non-project blocks
     const revealBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
     for (const block of revealBlocks) {
       const rawDelay = block.style.getPropertyValue('--reveal-delay').trim();
@@ -389,24 +388,25 @@ export function initScrollChoreography(): () => void {
       if (inHero) {
         gsap.fromTo(
           block,
-          { y: 18, opacity: 0 },
+          { y: 20, x: -8, opacity: 0 },
           {
             y: 0,
+            x: 0,
             opacity: 1,
             duration: 0.62,
             delay: Number.isFinite(delaySec) ? delaySec : 0,
-            ease: 'power3.out',
+            ease: 'expo.out',
             clearProps: 'transform,opacity',
           }
         );
       } else {
         gsap.fromTo(
           block,
-          { y: 22, opacity: 0 },
+          { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
+            duration: 0.62,
             delay: Number.isFinite(delaySec) ? delaySec : 0,
             ease: 'power3.out',
             clearProps: 'transform,opacity',
@@ -420,7 +420,7 @@ export function initScrollChoreography(): () => void {
       }
     }
 
-    // D2. SiagaPadang Scroll-Scrubbed Evacuation Route SVG
+    // 9. SiagaPadang Scroll-Scrubbed Evacuation Route SVG
     const evacRoute = document.querySelector<SVGGeometryElement>('[data-evac-route]');
     if (evacRoute) {
       const length = prepareStrokeDraw(evacRoute);
@@ -431,46 +431,52 @@ export function initScrollChoreography(): () => void {
           ease: 'none',
           scrollTrigger: {
             trigger: viewport,
-            start: 'top 80%',
-            end: 'center 45%',
-            scrub: 1.0,
+            start: 'top 82%',
+            end: 'center 46%',
+            scrub: 0.9,
           },
         });
       }
     }
-
-    return () => {
-      stopTimer();
-    };
   });
 
   // --- Desktop Branch (>= 768px) ---
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
-      duration: 0.6,
+      duration: 0.55,
       ease: 'power3.out',
     });
 
-    // F. Velocity Micro-Physics (strictly capped at ±6px on desktop)
+    // Persona Velocity Skew + Lag Micro-Physics (desktop only)
     const lagElements = Array.from(document.querySelectorAll<HTMLElement>('[data-velocity-lag]'));
-    const lagSetters = lagElements.map((el) =>
-      gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
+    const lagYSetters = lagElements.map((el) =>
+      gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' })
+    );
+    const lagSkewSetters = lagElements.map((el) =>
+      gsap.quickTo(el, 'skewY', { duration: 0.42, ease: 'power3.out' })
     );
 
     const applyVelocity = (rawVelocityPxPerSec: number): void => {
-      const normalized = gsap.utils.clamp(-1, 1, rawVelocityPxPerSec / 2400);
+      const normalized = gsap.utils.clamp(-1, 1, rawVelocityPxPerSec / 2200);
       scrollState.velocity = normalized;
       spinBoostTo(normalized);
       const offsetPx = normalized * MAX_VELOCITY_LAG_PX;
-      for (const setter of lagSetters) {
+      const skewDeg = normalized * MAX_VELOCITY_SKEW_DEG;
+      for (const setter of lagYSetters) {
         setter(offsetPx);
+      }
+      for (const setter of lagSkewSetters) {
+        setter(skewDeg);
       }
     };
 
     const handleScrollEnd = (): void => {
       scrollState.velocity = 0;
       spinBoostTo(0);
-      for (const setter of lagSetters) {
+      for (const setter of lagYSetters) {
+        setter(0);
+      }
+      for (const setter of lagSkewSetters) {
         setter(0);
       }
     };
@@ -509,7 +515,7 @@ export function initScrollChoreography(): () => void {
           trigger: 'main',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.1,
+          scrub: 1.0,
           onUpdate: (self) => {
             scrollState.progress = self.progress;
             updateSkySwatch(self.progress);
@@ -547,35 +553,30 @@ export function initScrollChoreography(): () => void {
         );
     }
 
-    // C. Hero Multi-Depth Optical Parallax (Desktop)
+    // Hero Multi-Depth Parallax (text + floating CRT editorial card)
     const heroSection = document.getElementById('hero');
     if (heroSection) {
       const heroText = heroSection.querySelector<HTMLElement>('[data-hero-text]');
-      const heroTiles = Array.from(heroSection.querySelectorAll<HTMLElement>('[data-hero-tile]'));
+      const heroArt = heroSection.querySelector<HTMLElement>('[data-hero-art]');
 
       const heroTl = gsap.timeline({
         scrollTrigger: {
           trigger: heroSection,
           start: 'top top',
           end: 'bottom top',
-          scrub: 0.9,
+          scrub: 0.85,
         },
       });
 
       if (heroText) {
-        heroTl.to(heroText, { y: -36, opacity: 0.35, ease: 'none' }, 0);
+        heroTl.to(heroText, { y: -34, opacity: 0.45, ease: 'none' }, 0);
       }
-
-      heroTiles.forEach((tile, idx) => {
-        const yTarget = HERO_TILE_PARALLAX_DESKTOP[idx] ?? -24;
-        heroTl.to(tile, { y: yTarget, ease: 'none' }, 0);
-      });
+      if (heroArt) {
+        heroTl.to(heroArt, { y: -56, rotation: 4, ease: 'none' }, 0);
+      }
     }
 
-    // E. Experience Log Scroll-Focus Rail (Desktop)
     const cleanupFocusRail = setupExperienceFocusRail();
-
-    // D3. Tactile Optical 3D Micro-Tilt + Specular Sheen (Desktop fine pointer only)
     const cleanupCardTilt = bindCardTilt();
 
     return () => {
@@ -590,7 +591,7 @@ export function initScrollChoreography(): () => void {
     };
   });
 
-  // --- Mobile Branch (< 768px, active when user opts into MODE: AERO on mobile) ---
+  // --- Mobile Branch (< 768px) ---
   mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
       duration: 0.6,
@@ -643,29 +644,22 @@ export function initScrollChoreography(): () => void {
       });
     }
 
-    // Hero parallax reduced ~60% on mobile
     const heroSection = document.getElementById('hero');
     if (heroSection) {
       const heroText = heroSection.querySelector<HTMLElement>('[data-hero-text]');
-      const heroTiles = Array.from(heroSection.querySelectorAll<HTMLElement>('[data-hero-tile]'));
-
-      const heroTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSection,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.9,
-        },
-      });
-
       if (heroText) {
-        heroTl.to(heroText, { y: -14, opacity: 0.65, ease: 'none' }, 0);
+        gsap.to(heroText, {
+          y: -14,
+          opacity: 0.72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.9,
+          },
+        });
       }
-
-      heroTiles.forEach((tile, idx) => {
-        const yTarget = HERO_TILE_PARALLAX_MOBILE[idx] ?? -10;
-        heroTl.to(tile, { y: yTarget, ease: 'none' }, 0);
-      });
     }
 
     return () => {
@@ -678,7 +672,7 @@ export function initScrollChoreography(): () => void {
   // --- Reduced Motion Branch ---
   mm.add('(prefers-reduced-motion: reduce)', () => {
     resetScrollState(routeMode, window.innerWidth >= 768);
-    setStaticHudAndProgress(routeMode);
+    clearProgressBar();
   });
 
   if (document.fonts && typeof document.fonts.ready?.then === 'function') {
@@ -738,7 +732,7 @@ export function setupScrollChoreographyLifecycle(): void {
     if (mode === 'aero') {
       currentCleanup = initScrollChoreography();
     } else {
-      setStaticHudAndProgress(readRouteMode());
+      clearProgressBar();
     }
   });
 

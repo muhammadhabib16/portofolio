@@ -1,88 +1,65 @@
 ---
-import { profileIdentity } from '../data/profile';
+import { contactLinks, profileIdentity } from '../data/profile';
 
 interface Props {
   currentPath?: string;
-  routeMode?: 'home' | 'detail';
 }
 
-const { currentPath = '/', routeMode = 'home' } = Astro.props;
+const { currentPath = '/' } = Astro.props;
 const isHome = currentPath === '/';
-const initialHudLabel = routeMode === 'detail' ? 'CASE_LOG // DETAIL' : 'LAYER_01 // HERO';
 ---
 
 <header class="sticky top-0 z-40 w-full aero-navbar">
+  <!-- Bold #2b2da8 Top Brand Stripe -->
+  <div class="h-1 w-full bg-[linear-gradient(90deg,#2b2da8_0%,#2b2da8_62%,#28c4ff_84%,#facc15_100%)]" aria-hidden="true"></div>
+
   <div class="layout-container flex h-14 items-center justify-between gap-3">
-    <div class="flex min-w-0 items-center gap-3">
-      <a
-        href="/"
-        class="inline-flex min-w-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.06em] text-ink-primary transition-colors hover:text-cobalt sm:text-[13px]"
-      >
-        <!-- Wireframe Globe Glyph (16px Inline SVG) -->
+    <a
+      href="/"
+      class="group inline-flex min-w-0 items-center gap-2.5 text-ink-primary transition-colors hover:text-[#2b2da8]"
+    >
+      <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#2b2da8] text-white shadow-[2px_2px_0_#facc15] transition-transform duration-200 group-hover:-rotate-6">
         <svg
-          width="16"
-          height="16"
+          width="15"
+          height="15"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.5"
+          stroke-width="1.8"
           aria-hidden="true"
-          class="h-4 w-4 shrink-0 text-cobalt"
         >
           <circle cx="12" cy="12" r="9.5"></circle>
           <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
           <line x1="2.8" y1="9" x2="21.2" y2="9"></line>
           <line x1="2.8" y1="15" x2="21.2" y2="15"></line>
         </svg>
-        <span class="truncate">{profileIdentity.nodeId}</span>
-      </a>
-
-      <span
-        class="hidden h-3.5 w-px bg-[rgba(120,152,192,0.42)] lg:inline-block"
-        aria-hidden="true"
-      ></span>
-
-      <span
-        id="nav-layer-hud"
-        aria-live="polite"
-        class="hidden whitespace-nowrap font-mono text-[11px] tracking-[0.06em] text-cobalt lg:inline-block"
-      >
-        {initialHudLabel}
       </span>
-    </div>
+      <span class="flex min-w-0 flex-col leading-none">
+        <span class="truncate font-mono text-[12px] font-semibold tracking-[0.06em] sm:text-[13px]">
+          {contactLinks.domainLabel}
+        </span>
+        <span class="hidden font-mono text-[9.5px] tracking-[0.12em] text-ink-muted sm:block">
+          PORTFOLIO // 2026
+        </span>
+      </span>
+      <span class="sr-only">{profileIdentity.name}</span>
+    </a>
 
-    <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-3 sm:gap-5">
-      <a
-        href={isHome ? '#work' : '/#work'}
-        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
-      >
+    <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <a href={isHome ? '#work' : '/#work'} class="persona-nav-link hidden sm:inline-block">
         WORK
       </a>
-      <a
-        href={isHome ? '#log' : '/#log'}
-        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
-      >
+      <a href={isHome ? '#log' : '/#log'} class="persona-nav-link hidden sm:inline-block">
         LOG
       </a>
-      <a
-        href="#connect"
-        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
-      >
+      <a href="#connect" class="persona-nav-link hidden sm:inline-block">
         CONNECT
       </a>
 
       <span
-        class="hidden h-3.5 w-px bg-[rgba(148,174,204,0.5)] md:inline-block"
+        class="hidden h-4 w-px bg-[rgba(43,45,168,0.22)] sm:inline-block"
         aria-hidden="true"
       ></span>
-
-      <span
-        id="session-timer"
-        aria-label="Session elapsed time"
-        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-muted tabular-nums md:inline-flex"
-      >
-        &#9654; 00:00:00
-      </span>
 
       <button
         id="perf-toggle"
@@ -90,10 +67,10 @@ const initialHudLabel = routeMode === 'detail' ? 'CASE_LOG // DETAIL' : 'LAYER_0
         aria-pressed="false"
         aria-label="Toggle between Full 3D Aero and Lightweight Heisei Mode"
         title="Toggle between Full 3D Aero and Lightweight Heisei Mode"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(148,174,204,0.58)] bg-[linear-gradient(180deg,#ffffff_0%,#edf3fa_55%,#dce6f4_100%)] px-3 py-1.5 font-mono text-[11px] font-medium leading-none tracking-[0.05em] text-ink-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,39,77,0.06)] transition-all hover:border-[rgba(29,91,255,0.45)] hover:text-cobalt"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] border-[#2b2da8]/45 bg-white px-3 py-1.5 font-mono text-[11px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8]"
       >
         <span
-          class="perf-indicator h-1.5 w-1.5 shrink-0 rounded-full"
+          class="perf-indicator h-2 w-2 shrink-0 rounded-full"
           aria-hidden="true"
         ></span>
         <span class="perf-label-aero whitespace-nowrap">MODE: AERO</span>
@@ -102,6 +79,6 @@ const initialHudLabel = routeMode === 'detail' ? 'CASE_LOG // DETAIL' : 'LAYER_0
     </nav>
   </div>
 
-  <!-- 1px Optical Scroll Progress Bar -->
+  <!-- Vibrant Optical Scroll Progress Bar -->
   <div class="nav-progress-bar" data-nav-progress aria-hidden="true"></div>
 </header>

@@ -1,5 +1,7 @@
 ---
 import { experiences } from '../data/profile';
+
+const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]', 'bg-[#facc15] text-[#0c1033]'] as const;
 ---
 
 <section
@@ -22,115 +24,88 @@ import { experiences } from '../data/profile';
         y1="1"
         x2="1120"
         y2="1"
-        stroke="rgba(29, 91, 255, 0.32)"
+        stroke="rgba(43, 45, 168, 0.35)"
         stroke-width="1"
       ></line>
     </svg>
 
-    <!-- Corner Registration Crosshairs (+) -->
-    <svg
-      width="9"
-      height="9"
-      viewBox="0 0 9 9"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1"
-      aria-hidden="true"
-      data-crosshair
-      class="heisei-crosshair absolute -left-[5px] -top-[4px] hidden md:block"
-    >
-      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
-      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
-    </svg>
-    <svg
-      width="9"
-      height="9"
-      viewBox="0 0 9 9"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1"
-      aria-hidden="true"
-      data-crosshair
-      class="heisei-crosshair absolute -right-[5px] -top-[4px] hidden md:block"
-    >
-      <line x1="4.5" y1="0" x2="4.5" y2="9"></line>
-      <line x1="0" y1="4.5" x2="9" y2="4.5"></line>
-    </svg>
-
-    <div class="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between" data-reveal>
+    <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-cobalt">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-            class="h-3.5 w-3.5 opacity-70"
-          >
-            <circle cx="12" cy="12" r="7"></circle>
-            <line x1="12" y1="2" x2="12" y2="22"></line>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-          </svg>
-          <span>SYS://ACTIVITY_LOG</span>
-        </p>
+        <span class="graphic-stamp mb-3">
+          <span>INDEX</span>
+          <span class="opacity-45">//</span>
+          <span>EXPERIENCE</span>
+        </span>
         <h2
           id="log-heading"
-          class="mt-2 font-eva-display text-2xl sm:text-[2.15rem]"
+          data-persona-heading
+          class="mt-2 font-eva-display text-3xl sm:text-[2.65rem]"
         >
           <span class="font-eva-condensed">Experience &amp; Community Log</span>
         </h2>
       </div>
-      <p class="font-mono text-xs tracking-[0.06em] text-ink-muted">
+      <p class="font-mono text-xs font-semibold tracking-[0.06em] text-[#2b2da8]">
         {String(experiences.length).padStart(2, '0')} ENTRIES
       </p>
     </div>
 
-    <div class="aero-panel group" data-reveal style="--reveal-delay: 75ms">
-      <div class="retro-window-bar">
-        <span class="min-w-0 truncate font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
-          SYS://EXPERIENCE_AND_COMMUNITY
-        </span>
-        <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-          <span class="window-dot window-dot-pearl"></span>
-          <span class="window-dot window-dot-aqua"></span>
-          <span class="window-dot window-dot-silver"></span>
+    <!-- Stacked Folder-Tab Catalog Deck (download (5).jpg "CATALOGS" aesthetic) -->
+    <div class="folder-card-wrap" data-reveal>
+      <span class="folder-tab folder-tab-indigo" aria-hidden="true">
+        <span>CATALOGS // LOG</span>
+      </span>
+
+      <div class="aero-panel group">
+        <div class="retro-window-bar">
+          <span class="min-w-0 truncate font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+            SYS://EXPERIENCE_AND_COMMUNITY
+          </span>
+          <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+            <span class="window-dot window-dot-indigo"></span>
+            <span class="window-dot window-dot-cyan"></span>
+            <span class="window-dot window-dot-yellow"></span>
+          </div>
         </div>
-      </div>
 
-      <div class="relative divide-y divide-[rgba(148,174,204,0.34)]" data-exp-list>
-        <!-- Sliding Scroll-Linked Focus Indicator Rail (Desktop) -->
-        <div
-          class="exp-focus-rail pointer-events-none hidden md:block"
-          data-exp-rail
-          aria-hidden="true"
-        ></div>
+        <div class="relative divide-y divide-[#2b2da8]/15" data-exp-list>
+          <!-- Sliding Persona-Gradient Focus Indicator Rail -->
+          <div
+            class="exp-focus-rail pointer-events-none hidden md:block"
+            data-exp-rail
+            aria-hidden="true"
+          ></div>
 
-        {
-          experiences.map((item) => (
-            <div
-              data-exp-row
-              class="exp-row grid grid-cols-1 gap-3 px-5 py-6 transition-colors hover:bg-[rgba(255,255,255,0.42)] md:grid-cols-12 md:gap-6 md:px-7 md:py-7"
-            >
-              <div class="font-mono text-xs font-medium tracking-[0.04em] text-cobalt md:col-span-3 md:pt-0.5">
-                {item.period}
+          {
+            experiences.map((item, idx) => (
+              <div
+                data-exp-row
+                class="exp-row persona-exp-row grid grid-cols-1 gap-3 px-5 py-6 md:grid-cols-12 md:gap-6 md:px-7 md:py-7"
+              >
+                <div class="flex flex-wrap items-start gap-2 md:col-span-3 md:flex-col md:pt-0.5">
+                  <span
+                    class={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] ${programColors[idx % programColors.length]}`}
+                  >
+                    PROGRAM 0{idx + 1}
+                  </span>
+                  <span class="font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8]">
+                    {item.period}
+                  </span>
+                </div>
+
+                <div class="min-w-0 md:col-span-4">
+                  <h3 class="font-sans text-[15px] font-bold leading-snug text-ink-primary sm:text-base">
+                    {item.role}
+                  </h3>
+                  <p class="mt-1 text-sm font-medium text-ink-muted">{item.organization}</p>
+                </div>
+
+                <p class="max-w-[60ch] text-sm leading-[1.65] text-ink-secondary md:col-span-5">
+                  {item.impact}
+                </p>
               </div>
-
-              <div class="min-w-0 md:col-span-4">
-                <h3 class="font-sans text-[15px] font-semibold leading-snug text-ink-primary sm:text-base">
-                  {item.role}
-                </h3>
-                <p class="mt-1 text-sm text-ink-muted">{item.organization}</p>
-              </div>
-
-              <p class="max-w-[60ch] text-sm leading-[1.65] text-ink-secondary md:col-span-5">
-                {item.impact}
-              </p>
-            </div>
-          ))
-        }
+            ))
+          }
+        </div>
       </div>
     </div>
   </div>
