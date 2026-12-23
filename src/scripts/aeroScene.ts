@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { scrollState } from './scrollProxy';
+import { audioReactiveState } from './audioReactive';
 
 export interface AeroMemoryInfo {
   geometries: number;
@@ -576,6 +577,8 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   let lastTimestamp = 0;
   let elapsed = 0;
   let discSpinAngle = 0;
+  let reactiveEnergy = 0;
+  let reactiveBass = 0;
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -591,6 +594,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     discGroup.rotation.x = REST_TILT_X + scrollState.rotXOffset + pointerCurrent.y * 0.22;
     discGroup.rotation.y = REST_TILT_Y + scrollState.rotYOffset + pointerCurrent.x * 0.28;
     discSpinGroup.rotation.z = discSpinAngle;
+    discSpinGroup.scale.setScalar(1 + reactiveBass * 0.035);
 
     splineGroup.rotation.z = -time * 0.08;
     splineGroup.rotation.y = Math.sin(time * 0.22) * 0.14;
@@ -599,6 +603,9 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     camera.position.x = pointerCurrent.x * 0.34;
     camera.position.y = -pointerCurrent.y * 0.22;
     camera.lookAt(0, 0, -0.35);
+
+    cobaltLight.intensity = 16 + reactiveBass * 12;
+    aquaLight.intensity = 11 + reactiveEnergy * 9;
 
     cobaltLight.position.set(
       -3.2 + Math.cos(time * 0.34) * 1.1,
@@ -655,7 +662,13 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     pointerCurrent.x = lerp(pointerCurrent.x, pointerTarget.x, POINTER_LERP);
     pointerCurrent.y = lerp(pointerCurrent.y, pointerTarget.y, POINTER_LERP);
 
-    discSpinAngle += (BASE_SPIN_SPEED + Math.abs(scrollState.spinBoost) * 2.4) * delta;
+    const targetEnergy = audioReactiveState.active ? audioReactiveState.energy : 0;
+    const targetBass = audioReactiveState.active ? audioReactiveState.bass : 0;
+    reactiveEnergy = lerp(reactiveEnergy, targetEnergy, 0.14);
+    reactiveBass = lerp(reactiveBass, targetBass, 0.18);
+
+    discSpinAngle +=
+      (BASE_SPIN_SPEED + Math.abs(scrollState.spinBoost) * 2.4 + reactiveEnergy * 1.35) * delta;
 
     updateBubbles(delta, elapsed);
     syncFromProxy(elapsed);

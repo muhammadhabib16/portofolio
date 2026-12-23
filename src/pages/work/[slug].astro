@@ -1,5 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectArchitectureDiagram from '../../components/ProjectArchitectureDiagram.astro';
+import EvaHardwarePlate from '../../components/EvaHardwarePlate.astro';
+import artSiagaPadang from '../../assets/art-siagapadang-map.jpg';
+import artStackBlueprint from '../../assets/art-stack-print.jpg';
+import artHonorsEmblem from '../../assets/art-lab-editorial.jpg';
 import { projects, type ProjectItem } from '../../data/profile';
 
 export function getStaticPaths() {
@@ -20,6 +27,23 @@ interface Props {
 }
 
 const { project, prevProject, nextProject } = Astro.props;
+
+const bannerBySlug: Record<string, { src: ImageMetadata; alt: string }> = {
+  siagapadang: {
+    src: artSiagaPadang,
+    alt: 'Flat 2D top-down Swiss-Japanese risograph coastal topographic map showing cobalt halftone ocean contours, geometric city blocks, elevation rings, and a green safe-zone marker',
+  },
+  'portal-proteksi-tanaman': {
+    src: artStackBlueprint,
+    alt: 'Flat-lay risograph screenprint of a 3.5-inch floppy disk, MiniDisc cartridge, monochrome printed circuit board, and architectural scale ruler on textured off-white paper',
+  },
+  facultyware: {
+    src: artHonorsEmblem,
+    alt: 'Duotone cobalt-indigo 35mm film editorial photograph of a concrete university corridor opening toward utility wires and sky, framed with minimal crop hairlines',
+  },
+};
+
+const bannerAsset = bannerBySlug[project.slug];
 ---
 
 <BaseLayout
@@ -59,16 +83,52 @@ const { project, prevProject, nextProject } = Astro.props;
           </div>
 
         {
-          project.previewImage && (
+          project.slug === 'eva' ? (
             <div class="px-6 pt-6 md:px-10 md:pt-10">
-              <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.44)] bg-[rgba(234,243,253,0.5)]">
-                <img
-                  src={project.previewImage}
-                  alt={`${project.title} preview`}
-                  class="h-full w-full object-cover"
-                />
+              <div class="relative aspect-[16/9] max-h-[380px] w-full overflow-hidden rounded-[12px] border-[1.5px] border-[#2b2da8]/24 bg-[#f5f7ff]">
+                <EvaHardwarePlate className="h-full w-full" />
+                <span
+                  aria-hidden="true"
+                  class="absolute bottom-3 left-3 rounded bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#facc15]"
+                >
+                  {project.index}
+                </span>
               </div>
             </div>
+          ) : bannerAsset ? (
+            <div class="px-6 pt-6 md:px-10 md:pt-10">
+              <div class="relative aspect-[16/9] max-h-[380px] w-full overflow-hidden rounded-[12px] border-[1.5px] border-[#2b2da8]/24 bg-[#eef2ff]">
+                <Image
+                  src={bannerAsset.src}
+                  widths={[640, 1080]}
+                  sizes="(max-width: 768px) 100vw, 960px"
+                  format="webp"
+                  quality={90}
+                  alt={bannerAsset.alt}
+                  loading="eager"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+                <span
+                  aria-hidden="true"
+                  class="absolute bottom-3 left-3 rounded bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#facc15]"
+                >
+                  {project.index}
+                </span>
+              </div>
+            </div>
+          ) : (
+            project.previewImage && (
+              <div class="px-6 pt-6 md:px-10 md:pt-10">
+                <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.44)] bg-[rgba(234,243,253,0.5)]">
+                  <img
+                    src={project.previewImage}
+                    alt={`${project.title} preview`}
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            )
           )
         }
 
@@ -147,6 +207,7 @@ const { project, prevProject, nextProject } = Astro.props;
                 <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-ink-secondary">
                   {project.caseStudy.approachArchitecture}
                 </p>
+                <ProjectArchitectureDiagram slug={project.slug} />
               </div>
 
               <div>

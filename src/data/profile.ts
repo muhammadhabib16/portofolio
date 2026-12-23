@@ -89,6 +89,25 @@ export interface EducationAndNow {
   nowBuilding: readonly string[];
 }
 
+export interface EngineeringNote {
+  slug: string;
+  index: string;
+  code: string;
+  date: string;
+  readTime: string;
+  jpTag: string;
+  category: string;
+  tabClass: 'folder-tab-indigo' | 'folder-tab-cyan' | 'folder-tab-yellow';
+  title: string;
+  excerpt: string;
+  tags: readonly string[];
+  sections: readonly {
+    heading: string;
+    body: readonly string[];
+  }[];
+  takeaways: readonly string[];
+}
+
 export const profileIdentity: ProfileIdentity = {
   nodeId: 'NODE://HABIBDEV',
   coordinatesTag: "0° 56' S · 100° 21' E // PADANG, ID",
@@ -165,19 +184,19 @@ export const projects: readonly ProjectItem[] = [
     featured: false,
     summary:
       'Portal web akademik resmi dengan manajemen konten headless, pencarian full-text berkecepatan tinggi, dan deployment terkontainerisasi.',
-    tags: ['Next.js', 'Strapi', 'Docker'],
+    tags: ['Next.js', 'Headless CMS', 'Full-Text Search'],
     caseStudy: {
       contextProblem:
         'Departemen membutuhkan platform publikasi akademik modern yang mudah dikelola staf non-teknis sekaligus cepat diakses mahasiswa dan publik.',
       approachArchitecture:
-        'Frontend Next.js terhubung ke Strapi Headless CMS dan MySQL, diindeks menggunakan Meilisearch untuk pencarian instan, serta dijalankan di balik Nginx reverse proxy dalam container Docker.',
+        'Antarmuka modern berbasis Next.js terhubung ke arsitektur Headless CMS dan basis data relasional, didukung mesin indeks pencarian full-text untuk akses arsip instan, serta dijalankan secara terkontainerisasi di balik reverse proxy.',
       roleLabel: 'Outcome',
       roleAndFocus:
         'Resmi beroperasi sebagai portal publikasi informasi akademik Departemen Proteksi Tanaman Universitas Andalas.',
       highlights: [
-        'Strapi Headless CMS + MySQL mempermudah staf non-teknis mengelola publikasi, berita, dan informasi akademik.',
-        'Meilisearch menghadirkan indeks pencarian full-text instan di seluruh arsip konten portal.',
-        'Layanan berjalan terkontainerisasi dengan Docker di balik Nginx reverse proxy untuk reliabilitas operasional.',
+        'Arsitektur Headless CMS dan basis data relasional mempermudah staf non-teknis mengelola publikasi, berita, dan informasi akademik.',
+        'Indeks pencarian full-text menghadirkan penelusuran instan di seluruh arsip konten portal.',
+        'Layanan berjalan dalam arsitektur terkontainerisasi di balik reverse proxy untuk reliabilitas operasional.',
       ],
     },
   },
@@ -363,6 +382,135 @@ export const educationAndNow: EducationAndNow = {
   ],
 };
 
+export const engineeringNotes: readonly EngineeringNote[] = [
+  {
+    slug: 'offline-evacuation-graph-padang',
+    index: '01',
+    code: 'NOTE://01_GRAPH',
+    date: '2026-08',
+    readTime: '5 min read',
+    jpTag: '経路探索',
+    category: 'Offline-First · Routing',
+    tabClass: 'folder-tab-indigo',
+    title: 'Merancang Graf Jalan Evakuasi Offline-First untuk Kota Padang',
+    excerpt:
+      'Bagaimana pipeline OSMnx/NetworkX memprakomputasi jaringan jalan pesisir menjadi bobot lokal ringan yang dapat dihitung tanpa internet di Android.',
+    tags: ['Android', 'OSMnx', 'Dijkstra / A*'],
+    sections: [
+      {
+        heading: 'Mengapa Routing Daring Gagal Saat Bencana',
+        body: [
+          'Pada menit-menit awal pasca-gempa besar di kawasan pesisir, BTS seluler berisiko padat atau terputus akibat gangguan listrik. Aplikasi peta yang mengandalkan request API routing daring justru menjadi tidak responsif saat paling dibutuhkan.',
+          'Karena itu, pada SiagaPadang seluruh kalkulasi rute dipindahkan ke perangkat pengguna (edge-local). Server hanya berperan saat tahap build dataset, bukan saat pengguna membutuhkan jalur penyelamatan.',
+        ],
+      },
+      {
+        heading: 'Pipeline Prakomputasi Graf Jalan',
+        body: [
+          'Jaringan jalan Kota Padang diekstrak dari data OpenStreetMap menggunakan OSMnx dan dibersihkan dengan NetworkX untuk memangkas simpul buntu yang tidak relevan bagi navigasi pejalan kaki maupun kendaraan darurat.',
+          'Setiap segmen menyimpan jarak serta penalti risiko dasar (seperti jarak dari garis pantai atau kapasitas jalur) sehingga algoritma pencarian rute terpendek dapat memilih shelter aman terdekat dalam hitungan milidetik di perangkat mobile.',
+        ],
+      },
+      {
+        heading: 'Pelajaran Kompresi & Keandalan',
+        body: [
+          'Memisahkan geometri visual jalan dari struktur adjacency list pencarian membuat pemuatan memori awal jauh lebih ringan. Pengguna tetap mendapat respons instan bahkan pada ponsel Android kelas menengah.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Pindahkan tahap mahal (cleaning topologi & indexing simpul) ke pipeline offline saat build-time.',
+      'Pisahkan graf kalkulasi rute dari layer polyline visual agar alokasi RAM mobile tetap kecil.',
+      'Rancang fallback lokasi manual jika GPS cold-start terhambat bangunan tinggi.',
+    ],
+  },
+  {
+    slug: 'local-first-semantic-memory-tauri',
+    index: '02',
+    code: 'NOTE://02_MEMORY',
+    date: '2026-09',
+    readTime: '6 min read',
+    jpTag: '記憶基盤',
+    category: 'Local AI · Desktop',
+    tabClass: 'folder-tab-cyan',
+    title: 'Memori Semantik Lokal dengan Rust, Tauri v2, dan sqlite-vec',
+    excerpt:
+      'Menjaga latensi rendah dan privasi catatan personal pada asisten desktop EVA lewat penyimpanan vektor embedded tanpa database cloud.',
+    tags: ['Rust', 'Tauri v2', 'sqlite-vec'],
+    sections: [
+      {
+        heading: 'Alasan Menghindari Vector DB Terpisah',
+        body: [
+          'Banyak prototipe asisten AI mewajibkan pengguna menjalankan daemon Docker atau layanan vector cloud terpisah. Untuk aplikasi desktop personal seperti EVA, pendekatan itu menaikkan friksi instalasi dan membuka isu privasi data harian.',
+          'Dengan menggabungkan SQLite dan ekstensi sqlite-vec langsung di dalam proses Rust Tauri v2, seluruh riwayat konteks, preferensi, dan embedding hidup di satu file lokal yang mudah dicadangkan.',
+        ],
+      },
+      {
+        heading: 'Hybrid Model Routing: Lokal Cepat, Cloud Saat Perlu',
+        body: [
+          'Tidak semua perintah membutuhkan model frontier besar. Permintaan sederhana—seperti pencarian konteks atau balasan singkat—diarahkan ke Ollama lokal. Ketika prompt menuntut penalaran multi-langkah yang berat, router melakukan fallback terkontrol ke OpenRouter.',
+          'Pola ini menjaga pengalaman suara tetap responsif di laptop konsumen sekaligus menghemat biaya token API.',
+        ],
+      },
+      {
+        heading: 'Konteks Berbasis File Markdown (.md)',
+        body: [
+          'Instruksi inti dan memori deklaratif disimpan dalam format .md yang mudah diaudit manusia. Pengguna selalu dapat membaca, menyunting, atau menghapus fakta yang diingat oleh asisten tanpa terjebak format biner tertutup.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Satu file SQLite + sqlite-vec jauh lebih pragmatis untuk aplikasi desktop single-user dibanding server terpisah.',
+      'Hybrid routing antara Ollama lokal dan fallback cloud menyeimbangkan latensi, privasi, dan kualitas jawaban.',
+      'File konteks .md membuat perilaku asisten transparan dan mudah di-debug.',
+    ],
+  },
+  {
+    slug: 'pragmatic-htmx-vs-spa',
+    index: '03',
+    code: 'NOTE://03_WEB',
+    date: '2026-07',
+    readTime: '4 min read',
+    jpTag: '設計判断',
+    category: 'Web Architecture',
+    tabClass: 'folder-tab-yellow',
+    title: 'Memilih HTMX + SSR dibanding SPA Berat untuk Sistem Internal',
+    excerpt:
+      'Studi kasus dari pengembangan Facultyware: kapan arsitektur server-rendered dengan fragmen parsial jauh lebih cepat dikirim dan mudah dirawat.',
+    tags: ['Express.js', 'HTMX', 'EJS'],
+    sections: [
+      {
+        heading: 'Biaya Tersembunyi dari Over-Engineering Frontend',
+        body: [
+          'Pada aplikasi internal seperti manajemen lembur staf, sebagian besar alur kerja berupa tabel, filter tanggal, form pengajuan, dan tombol persetujuan. Memasang SPA dengan state store kompleks sering kali menggandakan logika validasi di client dan server.',
+          'Pada Facultyware yang dikerjakan tim 5 orang, target utama adalah waktu pengembangan yang singkat, kode yang mudah dibaca anggota baru, dan minim bug sinkronisasi state.',
+        ],
+      },
+      {
+        heading: 'Interaksi Halus Tanpa Reload Penuh',
+        body: [
+          'Dengan Express.js + EJS di server dan atribut HTMX di markup HTML, aksi filter maupun persetujuan hanya mengembalikan potongan HTML yang berubah (partial DOM swap). Pengguna merasakan respons cepat ala aplikasi modern tanpa beban bundle JavaScript besar.',
+        ],
+      },
+      {
+        heading: 'Kapan Tetap Memilih Next.js atau Astro',
+        body: [
+          'HTMX bukan solusi tunggal untuk semua kasus. Untuk portal publik akademik dengan kebutuhan headless CMS dan pencarian instan seperti Portal Proteksi Tanaman Unand, pendekatan Next.js yang dipadukan dengan Headless CMS dan indeks pencarian full-text tetap lebih cocok. Untuk portofolio statis bervisual kaya, Astro adalah pilihan ideal.',
+        ],
+      },
+    ],
+    takeaways: [
+      'Pilih kompleksitas frontend sesuai kebutuhan interaksi nyata, bukan tren default.',
+      'Server-rendered HTML + HTMX menyatukan validasi dan rendering di satu sumber kebenaran.',
+      'Pisahkan alat berdasarkan domain: SSR+HTMX untuk CRUD internal, Next.js untuk portal CMS, Astro untuk web konten cepat.',
+    ],
+  },
+];
+
 export function getProjectBySlug(slug: string): ProjectItem | undefined {
   return projects.find((project) => project.slug === slug);
+}
+
+export function getNoteBySlug(slug: string): EngineeringNote | undefined {
+  return engineeringNotes.find((note) => note.slug === slug);
 }

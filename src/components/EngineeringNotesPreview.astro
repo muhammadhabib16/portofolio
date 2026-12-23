@@ -1,0 +1,111 @@
+---
+import { engineeringNotes } from '../data/profile';
+---
+
+<section
+  id="notes"
+  aria-labelledby="notes-heading"
+  data-scroll-section
+  class="relative z-10 overflow-x-clip bg-transparent"
+>
+  <div class="heisei-frame py-14 md:py-20">
+    <!-- Top Heisei Ink-Draw Hairline Rule -->
+    <svg
+      viewBox="0 0 1120 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+    >
+      <line
+        data-heisei-hairline
+        x1="0"
+        y1="1"
+        x2="1120"
+        y2="1"
+        stroke="rgba(43, 45, 168, 0.34)"
+        stroke-width="1"
+      ></line>
+    </svg>
+
+    <div class="mb-9 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-3 flex flex-wrap items-center gap-2.5">
+          <span class="graphic-stamp">
+            <span>NOTES</span>
+            <span class="opacity-45">//</span>
+            <span>{String(engineeringNotes.length).padStart(2, '0')}</span>
+          </span>
+          <span class="jp-kicker">技術記録</span>
+        </div>
+        <h2
+          id="notes-heading"
+          data-persona-heading
+          class="font-eva-display text-3xl sm:text-[2.45rem]"
+        >
+          <span class="font-eva-condensed">Engineering Notes</span>
+        </h2>
+      </div>
+
+      <a
+        href="/notes"
+        class="inline-flex w-fit items-center gap-2 rounded-full border border-[#2b2da8]/30 bg-white px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.14)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8]"
+      >
+        <span>VIEW ALL NOTES</span>
+        <span aria-hidden="true">-&gt;</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {
+        engineeringNotes.map((note, idx) => (
+          <div
+            class="folder-card-wrap h-full"
+            data-reveal
+            style={`--reveal-delay: ${idx * 70}ms`}
+          >
+            <span class={`folder-tab ${note.tabClass}`} aria-hidden="true">
+              <span>{note.code}</span>
+            </span>
+
+            <a
+              href={`/notes/${note.slug}`}
+              class="aero-panel aero-panel-interactive group flex h-full flex-col justify-between p-5"
+              data-tilt-card
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 font-mono text-[10.5px] text-ink-muted">
+                  <span>{note.date}</span>
+                  <span>{note.readTime}</span>
+                </div>
+
+                <div class="mt-2.5 flex items-center gap-2">
+                  <span class="rounded border border-[#2b2da8]/20 bg-[#eef2ff] px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]">
+                    {note.jpTag}
+                  </span>
+                  <span class="truncate font-mono text-[10.5px] font-medium text-[#2b2da8]">
+                    {note.category}
+                  </span>
+                </div>
+
+                <h3 class="mt-3 font-sans text-[1.02rem] font-bold leading-snug text-ink-primary transition-colors group-hover:text-[#2b2da8]">
+                  {note.title}
+                </h3>
+
+                <p class="mt-2.5 text-[13.5px] leading-[1.6] text-ink-secondary">
+                  {note.excerpt}
+                </p>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between border-t border-[rgba(43,45,168,0.14)] pt-3.5 font-mono text-[11px] font-semibold text-[#2b2da8]">
+                <span class="truncate text-ink-muted">{note.tags[0]}</span>
+                <span class="shrink-0 transition-transform duration-200 group-hover:translate-x-1">
+                  READ -&gt;
+                </span>
+              </div>
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

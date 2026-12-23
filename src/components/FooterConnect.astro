@@ -120,6 +120,7 @@ const currentYear = new Date().getFullYear();
             <div class="flex flex-wrap items-center gap-2.5 md:justify-end">
               <a
                 href={`mailto:${contactLinks.email}`}
+                data-magnetic
                 class="aero-btn aero-btn-primary max-w-full !text-xs font-mono"
               >
                 <span class="truncate">{contactLinks.email}</span>
@@ -319,6 +320,9 @@ const currentYear = new Date().getFullYear();
             </li>
             <li>
               <a href="/#log" class="transition-colors hover:text-white">Experience</a>
+            </li>
+            <li>
+              <a href="/notes" class="transition-colors hover:text-white">Engineering Notes</a>
             </li>
             <li>
               <a href="#connect" class="transition-colors hover:text-white">Contact</a>

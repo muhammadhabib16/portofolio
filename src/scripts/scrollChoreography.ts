@@ -12,15 +12,33 @@ import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
 
 gsap.registerPlugin(ScrollTrigger);
 
+interface AstroBeforePreparationEvent extends Event {
+  from: URL;
+  to: URL;
+  direction: 'forward' | 'back';
+  loader: () => Promise<void>;
+}
+
+interface RouteBadgeInfo {
+  kicker: string;
+  title: string;
+  jp: string;
+}
+
 const MAX_TILT_DEG = 4.0;
+const MAX_MAGNETIC_PX = 4.5;
 const MAX_VELOCITY_LAG_PX = 8;
 const MAX_VELOCITY_SKEW_DEG = 1.6;
+const ROUTE_WIPE_ENTER_WAIT_MS = 340;
+const ROUTE_WIPE_LEAVE_CLEAN_MS = 540;
 
 let lifecycleBound = false;
 let toggleAbort: AbortController | null = null;
 let widgetAbort: AbortController | null = null;
 let toastTimerId: number | null = null;
 let copyResetTimerId: number | null = null;
+let routeWipeTimerId: number | null = null;
+let isRouteTransitionActive = false;
 let currentCleanup: (() => void) | null = null;
 
 function teardownWidgets(): void {
@@ -199,6 +217,67 @@ function bindInteractiveWidgets(): void {
       { signal }
     );
   }
+
+  // 3. Mobile Navigation Drawer (works in BOTH MODE: AERO & MODE: LITE)
+  const menuToggle = document.getElementById('mobile-menu-toggle');
+  const mobileDrawer = document.getElementById('mobile-nav-drawer');
+  if (menuToggle instanceof HTMLButtonElement && mobileDrawer) {
+    const closeDrawer = (): void => {
+      mobileDrawer.hidden = true;
+      menuToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    menuToggle.addEventListener(
+      'click',
+      (event) => {
+        event.stopPropagation();
+        const willOpen = mobileDrawer.hidden;
+        mobileDrawer.hidden = !willOpen;
+        menuToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      },
+      { signal }
+    );
+
+    mobileDrawer.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest('[data-mobile-nav-link]')) {
+          closeDrawer();
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (mobileDrawer.hidden) {
+          return;
+        }
+        const target = event.target;
+        if (
+          target instanceof Node &&
+          !mobileDrawer.contains(target) &&
+          !menuToggle.contains(target)
+        ) {
+          closeDrawer();
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && !mobileDrawer.hidden) {
+          closeDrawer();
+          menuToggle.focus();
+        }
+      },
+      { signal }
+    );
+  }
 }
 
 function readRouteMode(): RouteMode {
@@ -333,6 +412,281 @@ function bindCardTilt(): () => void {
       gsap.set(card, { clearProps: 'transform,transformPerspective,transformStyle' });
     }
   };
+}
+
+function bindMagneticHover(): () => void {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer) {
+    return () => {};
+  }
+
+  const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-magnetic]'));
+  if (targets.length === 0) {
+    return () => {};
+  }
+
+  const abort = new AbortController();
+  const { signal } = abort;
+
+  for (const el of targets) {
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3.out' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3.out' });
+
+    el.addEventListener(
+      'pointermove',
+      (event: PointerEvent) => {
+        if (getPerfMode() !== 'aero') {
+          return;
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) {
+          return;
+        }
+        const relX = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const relY = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        xTo(gsap.utils.clamp(-1, 1, relX) * MAX_MAGNETIC_PX);
+        yTo(gsap.utils.clamp(-1, 1, relY) * MAX_MAGNETIC_PX);
+      },
+      { signal, passive: true }
+    );
+
+    el.addEventListener(
+      'pointerleave',
+      () => {
+        xTo(0);
+        yTo(0);
+      },
+      { signal, passive: true }
+    );
+  }
+
+  return () => {
+    abort.abort();
+    for (const el of targets) {
+      gsap.set(el, { clearProps: 'transform' });
+    }
+  };
+}
+
+function setupActiveNavScrollSpy(): () => void {
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
+  if (navLinks.length === 0) {
+    return () => {};
+  }
+
+  const setActive = (activeId: string | null): void => {
+    for (const link of navLinks) {
+      link.classList.toggle('is-active', activeId !== null && link.dataset.navSection === activeId);
+    }
+  };
+
+  if (readRouteMode() !== 'home') {
+    setActive(null);
+    return () => {};
+  }
+
+  const triggers: ScrollTrigger[] = [];
+  for (const link of navLinks) {
+    const sectionId = link.dataset.navSection;
+    if (!sectionId) {
+      continue;
+    }
+    const sectionEl = document.getElementById(sectionId);
+    if (!sectionEl) {
+      continue;
+    }
+    const st = ScrollTrigger.create({
+      trigger: sectionEl,
+      start: 'top 52%',
+      end: 'bottom 38%',
+      onEnter: () => setActive(sectionId),
+      onEnterBack: () => setActive(sectionId),
+    });
+    triggers.push(st);
+  }
+
+  const heroEl = document.getElementById('hero');
+  if (heroEl) {
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: heroEl,
+        start: 'top top',
+        end: 'bottom 45%',
+        onEnter: () => setActive(null),
+        onEnterBack: () => setActive(null),
+      })
+    );
+  }
+
+  return () => {
+    for (const st of triggers) {
+      st.kill();
+    }
+    setActive(null);
+  };
+}
+
+function resolveRouteBadge(pathname: string): RouteBadgeInfo {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (normalized === '/') {
+    return { kicker: 'INDEX // 00', title: 'OVERVIEW', jp: '序章' };
+  }
+  if (normalized === '/work/siagapadang') {
+    return { kicker: 'CASE // ①', title: 'SIAGAPADANG', jp: '経路探索' };
+  }
+  if (normalized === '/work/eva') {
+    return { kicker: 'CASE // ②', title: 'EVA ASSISTANT', jp: '記憶基盤' };
+  }
+  if (normalized === '/work/portal-proteksi-tanaman') {
+    return { kicker: 'CASE // ③', title: 'PORTAL UNAND', jp: '学術基盤' };
+  }
+  if (normalized === '/work/facultyware') {
+    return { kicker: 'CASE // ④', title: 'FACULTYWARE', jp: '業務設計' };
+  }
+  if (normalized === '/notes') {
+    return { kicker: 'ARCHIVE // NOTES', title: 'ENGINEERING NOTES', jp: '技術記録' };
+  }
+  if (normalized.startsWith('/notes/')) {
+    const slug = normalized.slice('/notes/'.length);
+    return {
+      kicker: 'NOTE // LOG',
+      title: slug.toUpperCase().replace(/-/g, ' ').slice(0, 26),
+      jp: '技術記録',
+    };
+  }
+  return { kicker: 'ROUTE // TRANSFER', title: 'HABIBDEV.SITE', jp: '移動中' };
+}
+
+function waitMs(durationMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, durationMs);
+  });
+}
+
+function resetRouteWipe(wipe: HTMLElement): void {
+  if (routeWipeTimerId !== null) {
+    window.clearTimeout(routeWipeTimerId);
+    routeWipeTimerId = null;
+  }
+  isRouteTransitionActive = false;
+  wipe.classList.remove('is-entering', 'is-leaving');
+}
+
+function handleRouteBeforePreparation(event: Event): void {
+  if (
+    getPerfMode() !== 'aero' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+
+  const prepEvent = event as Partial<AstroBeforePreparationEvent>;
+  if (prepEvent.from && prepEvent.to && prepEvent.from.pathname === prepEvent.to.pathname) {
+    return;
+  }
+
+  const wipe = document.getElementById('persona-route-wipe');
+  if (!wipe) {
+    return;
+  }
+
+  const direction: 'forward' | 'back' = prepEvent.direction === 'back' ? 'back' : 'forward';
+  const targetPath = prepEvent.to?.pathname ?? '/';
+  const badge = resolveRouteBadge(targetPath);
+
+  const kickerEl = wipe.querySelector<HTMLElement>('[data-wipe-kicker]');
+  const titleEl = wipe.querySelector<HTMLElement>('[data-wipe-title]');
+  const jpEl = wipe.querySelector<HTMLElement>('[data-wipe-jp]');
+  if (kickerEl) {
+    kickerEl.textContent = badge.kicker;
+  }
+  if (titleEl) {
+    titleEl.textContent = badge.title;
+  }
+  if (jpEl) {
+    jpEl.textContent = badge.jp;
+  }
+
+  if (routeWipeTimerId !== null) {
+    window.clearTimeout(routeWipeTimerId);
+    routeWipeTimerId = null;
+  }
+  isRouteTransitionActive = true;
+
+  // Snap layers cleanly to their entry parking side before starting the transition
+  wipe.classList.remove('is-entering', 'is-leaving');
+  wipe.dataset.dir = direction;
+  void wipe.offsetWidth;
+  wipe.classList.add('is-entering');
+
+  // Subtle kinetic spin impulse on the persistent 3D optical CD
+  gsap.fromTo(
+    scrollState,
+    { spinBoost: direction === 'back' ? -1.4 : 1.4 },
+    { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
+  );
+
+  // Outgoing content subtle lift & settle
+  const mainEl = document.querySelector<HTMLElement>('main');
+  if (mainEl) {
+    gsap.to(mainEl, {
+      y: -12,
+      scale: 0.988,
+      opacity: 0.65,
+      duration: 0.26,
+      ease: 'power2.in',
+      overwrite: 'auto',
+    });
+  }
+
+  // Wait until the 3-layer curtain fully covers the viewport before DOM swap
+  if (typeof prepEvent.loader === 'function') {
+    const originalLoader = prepEvent.loader;
+    prepEvent.loader = async () => {
+      await Promise.all([originalLoader(), waitMs(ROUTE_WIPE_ENTER_WAIT_MS)]);
+    };
+  }
+
+  // Safety auto-clear in case navigation is aborted
+  routeWipeTimerId = window.setTimeout(() => {
+    resetRouteWipe(wipe);
+  }, 1800);
+}
+
+function triggerRouteWipeLeave(): void {
+  const wipe = document.getElementById('persona-route-wipe');
+  if (!wipe || (!isRouteTransitionActive && !wipe.classList.contains('is-entering'))) {
+    return;
+  }
+
+  if (routeWipeTimerId !== null) {
+    window.clearTimeout(routeWipeTimerId);
+    routeWipeTimerId = null;
+  }
+
+  const mainEl = document.querySelector<HTMLElement>('main');
+  if (mainEl) {
+    gsap.fromTo(
+      mainEl,
+      { y: 16, opacity: 0.15 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.44,
+        ease: 'expo.out',
+        clearProps: 'transform,opacity',
+        overwrite: 'auto',
+      }
+    );
+  }
+
+  window.requestAnimationFrame(() => {
+    wipe.classList.remove('is-entering');
+    wipe.classList.add('is-leaving');
+    routeWipeTimerId = window.setTimeout(() => {
+      resetRouteWipe(wipe);
+    }, ROUTE_WIPE_LEAVE_CLEAN_MS);
+  });
 }
 
 function setupExperienceFocusRail(): () => void {
@@ -619,6 +973,12 @@ export function initScrollChoreography(): () => void {
         });
       }
     }
+
+    // 10. Active Navigation Scroll-Spy (640px+ including tablets)
+    const cleanupScrollSpy = setupActiveNavScrollSpy();
+    return () => {
+      cleanupScrollSpy();
+    };
   });
 
   // --- Desktop Branch (>= 768px) ---
@@ -759,11 +1119,13 @@ export function initScrollChoreography(): () => void {
 
     const cleanupFocusRail = setupExperienceFocusRail();
     const cleanupCardTilt = bindCardTilt();
+    const cleanupMagnetic = bindMagneticHover();
 
     return () => {
       ScrollTrigger.removeEventListener('scrollEnd', handleScrollEnd);
       cleanupFocusRail();
       cleanupCardTilt();
+      cleanupMagnetic();
       for (const el of lagElements) {
         gsap.set(el, { clearProps: 'transform' });
       }
@@ -889,6 +1251,10 @@ export function setupScrollChoreographyLifecycle(): void {
   }
   lifecycleBound = true;
 
+  document.addEventListener('astro:before-preparation', (event) => {
+    handleRouteBeforePreparation(event);
+  });
+
   document.addEventListener('astro:before-swap', () => {
     teardownWidgets();
     teardownCurrent();
@@ -899,6 +1265,7 @@ export function setupScrollChoreographyLifecycle(): void {
   });
 
   document.addEventListener('astro:page-load', () => {
+    triggerRouteWipeLeave();
     syncPerfAttribute();
     bindPerfToggle();
     bindInteractiveWidgets();

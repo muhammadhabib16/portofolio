@@ -1,0 +1,225 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<figure class="mt-5 overflow-hidden rounded-xl border-[1.5px] border-[#2b2da8]/24 bg-[#f6f8ff]">
+  <div class="flex items-center justify-between border-b border-[#2b2da8]/16 bg-[#eef2ff] px-3.5 py-2">
+    <span class="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#2b2da8]">
+      ARCHITECTURE_FLOW // {slug.toUpperCase().replace(/-/g, '_')}
+    </span>
+    <span class="font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]/75">
+      構成図
+    </span>
+  </div>
+
+  <div class="p-4 sm:p-5">
+    {slug === 'siagapadang' && (
+      <svg
+        viewBox="0 0 680 180"
+        class="block h-auto w-full"
+        role="img"
+        aria-label="SiagaPadang offline-first routing pipeline diagram"
+      >
+        <defs>
+          <marker id="arr-indigo-sp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b2da8" />
+          </marker>
+          <marker id="arr-green-sp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+          </marker>
+        </defs>
+        <rect x="8" y="34" width="142" height="84" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="8" y="34" width="142" height="22" rx="8" fill="#2b2da8" />
+        <text x="79" y="49" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="600">01 BUILD PIPELINE</text>
+        <text x="79" y="78" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">OSMnx / NetworkX</text>
+        <text x="79" y="96" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="9">Padang road graph</text>
+        <text x="79" y="109" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.5">coastline risk weights</text>
+
+        <line x1="150" y1="76" x2="184" y2="76" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-sp)" />
+
+        <rect x="188" y="34" width="142" height="84" rx="10" fill="#eef2ff" stroke="#28c4ff" stroke-width="2" />
+        <rect x="188" y="34" width="142" height="22" rx="8" fill="#28c4ff" />
+        <text x="259" y="49" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">02 LOCAL BUNDLE</text>
+        <text x="259" y="78" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Compact Graph</text>
+        <text x="259" y="96" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="9">adjacency list +</text>
+        <text x="259" y="109" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.5">shelter coordinates</text>
+
+        <line x1="330" y1="76" x2="364" y2="76" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-sp)" />
+
+        <rect x="368" y="34" width="142" height="84" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="368" y="34" width="142" height="22" rx="8" fill="#facc15" />
+        <text x="439" y="49" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">03 EDGE ROUTER</text>
+        <text x="439" y="78" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Android On-Device</text>
+        <text x="439" y="96" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="9">GPS -&gt; shortest safe</text>
+        <text x="439" y="109" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.5">zero network calls</text>
+
+        <line x1="510" y1="76" x2="544" y2="76" stroke="#22c55e" stroke-width="2" marker-end="url(#arr-green-sp)" />
+
+        <rect x="548" y="34" width="124" height="84" rx="10" fill="#2b2da8" stroke="#181a6b" stroke-width="2" />
+        <rect x="548" y="34" width="124" height="22" rx="8" fill="#22c55e" />
+        <text x="610" y="49" text-anchor="middle" fill="#062814" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">04 SAFE ZONE</text>
+        <text x="610" y="78" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Evac Guidance</text>
+        <text x="610" y="96" text-anchor="middle" fill="#dbeafe" font-family="IBM Plex Mono, monospace" font-size="9">Shelter HUD</text>
+        <text x="610" y="109" text-anchor="middle" fill="#facc15" font-family="IBM Plex Mono, monospace" font-size="8.5">OFFLINE READY</text>
+
+        <rect x="188" y="138" width="322" height="28" rx="6" fill="#ffffff" stroke="#2b2da8" stroke-opacity="0.3" stroke-dasharray="4 3" />
+        <text x="349" y="156" text-anchor="middle" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+          NO INTERNET REQUIRED AFTER INSTALL · EDGE LATENCY
+        </text>
+      </svg>
+    )}
+
+    {slug === 'eva' && (
+      <svg
+        viewBox="0 0 680 190"
+        class="block h-auto w-full"
+        role="img"
+        aria-label="EVA local-first desktop AI architecture diagram"
+      >
+        <defs>
+          <marker id="arr-indigo-eva" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b2da8" />
+          </marker>
+        </defs>
+        <rect x="8" y="54" width="132" height="78" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="8" y="54" width="132" height="22" rx="8" fill="#28c4ff" />
+        <text x="74" y="69" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">INPUT / UI</text>
+        <text x="74" y="96" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700">Voice &amp; Text</text>
+        <text x="74" y="114" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="9">Tauri v2 Shell</text>
+
+        <line x1="140" y1="93" x2="176" y2="93" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-eva)" />
+
+        <rect x="180" y="42" width="154" height="102" rx="10" fill="#2b2da8" stroke="#181a6b" stroke-width="2" />
+        <text x="257" y="64" text-anchor="middle" fill="#facc15" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700">RUST CORE ROUTER</text>
+        <text x="257" y="88" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Hybrid Orchestrator</text>
+        <text x="257" y="108" text-anchor="middle" fill="#dbeafe" font-family="IBM Plex Mono, monospace" font-size="8.8">.md context · rate guard</text>
+        <text x="257" y="124" text-anchor="middle" fill="#28c4ff" font-family="IBM Plex Mono, monospace" font-size="8.8">low-latency IPC</text>
+
+        <line x1="334" y1="68" x2="380" y2="42" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-eva)" />
+        <line x1="334" y1="93" x2="380" y2="93" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-eva)" />
+        <line x1="334" y1="118" x2="380" y2="146" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-eva)" />
+
+        <rect x="384" y="16" width="146" height="48" rx="8" fill="#eef2ff" stroke="#2b2da8" stroke-width="1.8" />
+        <text x="457" y="36" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">Ollama (Local LLM)</text>
+        <text x="457" y="51" text-anchor="middle" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="8.5">primary fast path</text>
+
+        <rect x="384" y="70" width="146" height="48" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.8" />
+        <text x="457" y="90" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">SQLite + sqlite-vec</text>
+        <text x="457" y="105" text-anchor="middle" fill="#0b4d22" font-family="IBM Plex Mono, monospace" font-size="8.5">local vector memory</text>
+
+        <rect x="384" y="124" width="146" height="48" rx="8" fill="#fffbeb" stroke="#facc15" stroke-width="1.8" />
+        <text x="457" y="144" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">OpenRouter Fallback</text>
+        <text x="457" y="159" text-anchor="middle" fill="#854d0e" font-family="IBM Plex Mono, monospace" font-size="8.5">complex reasoning only</text>
+
+        <line x1="530" y1="93" x2="556" y2="93" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-eva)" />
+
+        <rect x="560" y="54" width="112" height="78" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="560" y="54" width="112" height="22" rx="8" fill="#22c55e" />
+        <text x="616" y="69" text-anchor="middle" fill="#062814" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">OUTPUT</text>
+        <text x="616" y="96" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700">ID Voice TTS</text>
+        <text x="616" y="114" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.8">+ Streamed UI</text>
+      </svg>
+    )}
+
+    {slug === 'portal-proteksi-tanaman' && (
+      <svg
+        viewBox="0 0 680 184"
+        class="block h-auto w-full"
+        role="img"
+        aria-label="Portal Proteksi Tanaman Unand deployment architecture diagram"
+      >
+        <defs>
+          <marker id="arr-indigo-unand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b2da8" />
+          </marker>
+        </defs>
+        <rect x="8" y="20" width="664" height="144" rx="12" fill="#eef2ff" stroke="#2b2da8" stroke-opacity="0.35" stroke-dasharray="6 4" />
+        <text x="24" y="39" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">CONTAINERIZED WEB ARCHITECTURE</text>
+
+        <rect x="24" y="58" width="112" height="80" rx="10" fill="#2b2da8" stroke="#181a6b" stroke-width="2" />
+        <text x="80" y="92" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Edge Proxy</text>
+        <text x="80" y="110" text-anchor="middle" fill="#28c4ff" font-family="IBM Plex Mono, monospace" font-size="9">Reverse Proxy</text>
+        <text x="80" y="124" text-anchor="middle" fill="#dbeafe" font-family="IBM Plex Mono, monospace" font-size="8.2">TLS · Routing</text>
+
+        <line x1="136" y1="98" x2="170" y2="98" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-unand)" />
+
+        <rect x="174" y="58" width="128" height="80" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="174" y="58" width="128" height="20" rx="8" fill="#28c4ff" />
+        <text x="238" y="72" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="700">FRONTEND</text>
+        <text x="238" y="102" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Next.js</text>
+        <text x="238" y="120" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.8">SSR / Public Web</text>
+
+        <line x1="302" y1="84" x2="342" y2="70" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-unand)" />
+        <line x1="302" y1="112" x2="342" y2="128" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-unand)" />
+
+        <rect x="346" y="48" width="144" height="46" rx="8" fill="#ffffff" stroke="#2b2da8" stroke-width="1.8" />
+        <text x="418" y="68" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2" font-weight="700">Headless CMS</text>
+        <text x="418" y="83" text-anchor="middle" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="8.5">editorial content API</text>
+
+        <rect x="346" y="104" width="144" height="46" rx="8" fill="#fffbeb" stroke="#facc15" stroke-width="1.8" />
+        <text x="418" y="124" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="11.2" font-weight="700">Search Index</text>
+        <text x="418" y="139" text-anchor="middle" fill="#854d0e" font-family="IBM Plex Mono, monospace" font-size="8.5">instant full-text search</text>
+
+        <line x1="490" y1="71" x2="528" y2="92" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-unand)" />
+
+        <rect x="532" y="58" width="124" height="80" rx="10" fill="#ffffff" stroke="#22c55e" stroke-width="2" />
+        <rect x="532" y="58" width="124" height="20" rx="8" fill="#22c55e" />
+        <text x="594" y="72" text-anchor="middle" fill="#062814" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="700">DATABASE</text>
+        <text x="594" y="102" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Relational DB</text>
+        <text x="594" y="120" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.8">persistent storage</text>
+      </svg>
+    )}
+
+    {slug === 'facultyware' && (
+      <svg
+        viewBox="0 0 680 176"
+        class="block h-auto w-full"
+        role="img"
+        aria-label="Facultyware Express EJS HTMX architecture diagram"
+      >
+        <defs>
+          <marker id="arr-indigo-fw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b2da8" />
+          </marker>
+          <marker id="arr-cyan-fw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+          </marker>
+        </defs>
+        <rect x="14" y="34" width="166" height="84" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2" />
+        <rect x="14" y="34" width="166" height="22" rx="8" fill="#facc15" />
+        <text x="97" y="49" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">BROWSER (NO SPA)</text>
+        <text x="97" y="79" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">HTMX Partials</text>
+        <text x="97" y="98" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.8">hx-get / hx-post swap</text>
+
+        <line x1="180" y1="62" x2="246" y2="62" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-fw)" />
+        <text x="213" y="54" text-anchor="middle" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="8">HTTP</text>
+
+        <line x1="246" y1="92" x2="180" y2="92" stroke="#0284c7" stroke-width="2" marker-end="url(#arr-cyan-fw)" />
+        <text x="213" y="106" text-anchor="middle" fill="#0284c7" font-family="IBM Plex Mono, monospace" font-size="8">HTML Fragment</text>
+
+        <rect x="250" y="34" width="184" height="84" rx="10" fill="#2b2da8" stroke="#181a6b" stroke-width="2" />
+        <rect x="250" y="34" width="184" height="22" rx="8" fill="#28c4ff" />
+        <text x="342" y="49" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">EXPRESS.JS + EJS</text>
+        <text x="342" y="79" text-anchor="middle" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Server-Rendered Core</text>
+        <text x="342" y="98" text-anchor="middle" fill="#dbeafe" font-family="IBM Plex Mono, monospace" font-size="8.8">approval rules &amp; templates</text>
+
+        <line x1="434" y1="76" x2="488" y2="76" stroke="#2b2da8" stroke-width="2" marker-end="url(#arr-indigo-fw)" />
+
+        <rect x="492" y="34" width="174" height="84" rx="10" fill="#eef2ff" stroke="#22c55e" stroke-width="2" />
+        <rect x="492" y="34" width="174" height="22" rx="8" fill="#22c55e" />
+        <text x="579" y="49" text-anchor="middle" fill="#062814" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">OVERTIME DATA</text>
+        <text x="579" y="79" text-anchor="middle" fill="#0c1033" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">Relational Store</text>
+        <text x="579" y="98" text-anchor="middle" fill="#2b3363" font-family="IBM Plex Mono, monospace" font-size="8.8">deduplicated recaps</text>
+
+        <rect x="148" y="136" width="384" height="26" rx="6" fill="#ffffff" stroke="#2b2da8" stroke-opacity="0.3" stroke-dasharray="4 3" />
+        <text x="340" y="153" text-anchor="middle" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600">
+          SINGLE SOURCE OF TRUTH · FAST TEAM DELIVERY
+        </text>
+      </svg>
+    )}
+  </div>
+</figure>

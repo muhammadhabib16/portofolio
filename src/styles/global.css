@@ -483,6 +483,25 @@
     animation: walkman-eq 0.84s ease-in-out 0.24s infinite alternate;
   }
 
+  #walkman-player[data-playing='true'][data-reactive='true'] .walkman-eq-1 {
+    animation: none;
+    transform: scaleY(var(--eq-1, 0.3));
+    transition: transform 75ms linear;
+  }
+
+  #walkman-player[data-playing='true'][data-reactive='true'] .walkman-eq-2 {
+    animation: none;
+    background: var(--accent-yellow);
+    transform: scaleY(var(--eq-2, 0.3));
+    transition: transform 75ms linear;
+  }
+
+  #walkman-player[data-playing='true'][data-reactive='true'] .walkman-eq-3 {
+    animation: none;
+    transform: scaleY(var(--eq-3, 0.3));
+    transition: transform 75ms linear;
+  }
+
   /* Persona Toast Notification (1-click Copy Email & Walkman status) */
   .persona-toast {
     position: fixed;
@@ -785,13 +804,288 @@
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .persona-nav-link:hover {
+  .persona-nav-link:hover,
+  .persona-nav-link.is-active {
     color: #ffffff;
     transform: translate3d(0, -1px, 0);
   }
 
-  .persona-nav-link:hover::before {
+  .persona-nav-link:hover::before,
+  .persona-nav-link.is-active::before {
     transform: skewX(-12deg) scaleX(1);
+  }
+
+  /* Mobile Navigation Drawer (zero backdrop-filter) */
+  .mobile-nav-drawer {
+    border-radius: 18px;
+    border: 1.5px solid rgba(43, 45, 168, 0.32);
+    background: #ffffff;
+    box-shadow:
+      0 14px 32px rgba(43, 45, 168, 0.16),
+      4px 4px 0 rgba(43, 45, 168, 0.14);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mobile-nav-item:hover,
+  .mobile-nav-item:focus-visible {
+    background: var(--brand-indigo);
+    color: #ffffff;
+  }
+
+  /* Persona Command Palette (Ctrl+K / ⌘K, zero backdrop-filter) */
+  html.cmd-palette-lock {
+    overflow: hidden;
+  }
+
+  .cmd-palette-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 11vh 16px 24px;
+  }
+
+  .cmd-palette-backdrop[hidden] {
+    display: none !important;
+  }
+
+  .cmd-palette-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 16, 51, 0.56);
+  }
+
+  .cmd-palette-panel {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 580px;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 2px solid var(--brand-indigo);
+    background: #ffffff;
+    box-shadow:
+      0 24px 64px rgba(12, 16, 51, 0.34),
+      6px 6px 0 var(--accent-yellow);
+    animation: cmd-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cmd-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    color: var(--text-primary);
+    transition: background-color 130ms ease, color 130ms ease, transform 130ms ease;
+    cursor: pointer;
+  }
+
+  .cmd-item[hidden] {
+    display: none !important;
+  }
+
+  .cmd-item.is-selected,
+  .cmd-item:hover {
+    background: var(--brand-indigo);
+    color: #ffffff;
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .cmd-item-tag {
+    display: inline-flex;
+    height: 22px;
+    min-width: 28px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .cmd-item-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .cmd-item-meta {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .cmd-item.is-selected .cmd-item-meta,
+  .cmd-item:hover .cmd-item-meta {
+    color: #facc15;
+  }
+
+  /* Disable native browser root crossfade in AERO mode so the 3-layer wipe owns the swap */
+  html[data-perf='aero']::view-transition-old(root),
+  html[data-perf='aero']::view-transition-new(root) {
+    animation: none;
+  }
+
+  /* Persona 3-Layer Direction-Aware Diagonal Route Transition Wipe (pure GPU, zero backdrop-filter) */
+  .persona-route-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .persona-wipe-layer {
+    position: absolute;
+    inset: -14% -26%;
+    transform: translate3d(-128%, 0, 0) skewX(-16deg);
+    transition: none;
+    will-change: transform;
+  }
+
+  .persona-route-wipe[data-dir='back'] .persona-wipe-layer {
+    transform: translate3d(128%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-wipe-yellow {
+    background: #facc15;
+  }
+
+  .persona-wipe-cyan {
+    background: #28c4ff;
+  }
+
+  .persona-wipe-primary {
+    background: linear-gradient(112deg, #181a6b 0%, #2b2da8 64%, #4346d9 100%);
+  }
+
+  /* Entering (~340ms total until full cover) */
+  .persona-route-wipe.is-entering .persona-wipe-yellow {
+    transition: transform 260ms cubic-bezier(0.76, 0, 0.24, 1) 0ms;
+    transform: translate3d(0%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe.is-entering .persona-wipe-cyan {
+    transition: transform 290ms cubic-bezier(0.76, 0, 0.24, 1) 35ms;
+    transform: translate3d(0%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe.is-entering .persona-wipe-primary {
+    transition: transform 310ms cubic-bezier(0.76, 0, 0.24, 1) 65ms;
+    transform: translate3d(0%, 0, 0) skewX(-16deg);
+  }
+
+  /* Leaving forward (~470ms sweeping out to the right) */
+  .persona-route-wipe.is-leaving .persona-wipe-primary {
+    transition: transform 390ms cubic-bezier(0.22, 1, 0.36, 1) 30ms;
+    transform: translate3d(128%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe.is-leaving .persona-wipe-cyan {
+    transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1) 75ms;
+    transform: translate3d(128%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe.is-leaving .persona-wipe-yellow {
+    transition: transform 470ms cubic-bezier(0.22, 1, 0.36, 1) 115ms;
+    transform: translate3d(128%, 0, 0) skewX(-16deg);
+  }
+
+  /* Leaving back (~470ms sweeping out to the left) */
+  .persona-route-wipe[data-dir='back'].is-leaving .persona-wipe-primary {
+    transition: transform 390ms cubic-bezier(0.22, 1, 0.36, 1) 30ms;
+    transform: translate3d(-128%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe[data-dir='back'].is-leaving .persona-wipe-cyan {
+    transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1) 75ms;
+    transform: translate3d(-128%, 0, 0) skewX(-16deg);
+  }
+
+  .persona-route-wipe[data-dir='back'].is-leaving .persona-wipe-yellow {
+    transition: transform 470ms cubic-bezier(0.22, 1, 0.36, 1) 115ms;
+    transform: translate3d(-128%, 0, 0) skewX(-16deg);
+  }
+
+  /* Interactive Destination Badge */
+  .persona-wipe-badge {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    max-width: min(92vw, 480px);
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.95rem 1.35rem;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: rgba(12, 16, 51, 0.34);
+    box-shadow: 5px 5px 0 #facc15;
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) skewX(-6deg);
+    transition: none;
+    will-change: transform, opacity;
+  }
+
+  .persona-route-wipe[data-dir='back'] .persona-wipe-badge {
+    transform: translate3d(24px, 0, 0) skewX(-6deg);
+  }
+
+  .persona-route-wipe.is-entering .persona-wipe-badge {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(-6deg);
+    transition:
+      opacity 200ms ease 120ms,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+  }
+
+  .persona-route-wipe.is-leaving .persona-wipe-badge {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) skewX(-6deg);
+    transition:
+      opacity 130ms ease 0ms,
+      transform 140ms cubic-bezier(0.55, 0, 1, 0.45) 0ms;
+  }
+
+  .persona-route-wipe[data-dir='back'].is-leaving .persona-wipe-badge {
+    transform: translate3d(-24px, 0, 0) skewX(-6deg);
+  }
+
+  .persona-wipe-disc {
+    animation: walkman-spin 1.8s linear infinite;
+    animation-play-state: paused;
+    transform-origin: center;
+  }
+
+  .persona-route-wipe.is-entering .persona-wipe-disc,
+  .persona-route-wipe.is-leaving .persona-wipe-disc {
+    animation-play-state: running;
   }
 
   /* Kinetic Tilted Persona Ribbon Divider */
@@ -1090,6 +1384,10 @@ html[data-perf='lite'] .exp-row {
   opacity: 1 !important;
 }
 
+html[data-perf='lite'] .persona-route-wipe {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1134,8 +1432,28 @@ html[data-perf='lite'] .exp-row {
   }
 
   .walkman-disc,
-  .walkman-eq-bar {
+  .walkman-eq-bar,
+  .persona-wipe-disc {
     animation: none !important;
+  }
+
+  .persona-route-wipe {
+    display: none !important;
+  }
+
+  .cmd-palette-panel {
+    animation: none !important;
+  }
+}
+
+@keyframes cmd-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

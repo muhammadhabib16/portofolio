@@ -7,10 +7,11 @@ interface Props {
 
 const { currentPath = '/' } = Astro.props;
 const isHome = currentPath === '/';
+const isNotes = currentPath.startsWith('/notes');
 ---
 
 <header class="pointer-events-none sticky top-0 z-40 w-full px-3 pt-3 sm:px-6 sm:pt-4">
-  <div class="aero-navbar pointer-events-auto relative mx-auto flex h-[54px] w-full max-w-[940px] items-center justify-between gap-2 overflow-hidden rounded-full px-3 sm:h-[58px] sm:gap-4 sm:px-5">
+  <div class="aero-navbar pointer-events-auto relative mx-auto flex h-[54px] w-full max-w-[940px] items-center justify-between gap-2 overflow-hidden rounded-full px-3 sm:h-[58px] sm:gap-3 sm:px-5">
     <a
       href="/"
       class="group inline-flex min-w-0 items-center gap-2.5 text-ink-primary transition-colors hover:text-[#2b2da8]"
@@ -35,26 +36,58 @@ const isHome = currentPath === '/';
         <span class="truncate font-mono text-[12px] font-semibold tracking-[0.04em] sm:text-[13px]">
           {contactLinks.domainLabel}
         </span>
-        <span class="hidden font-display text-[10px] font-bold tracking-[0.14em] text-[#2b2da8]/70 md:inline">
+        <span class="hidden font-display text-[10px] font-bold tracking-[0.14em] text-[#2b2da8]/70 lg:inline">
           制作記録
         </span>
       </span>
       <span class="sr-only">{profileIdentity.name}</span>
     </a>
 
-    <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-      <a href={isHome ? '#work' : '/#work'} class="persona-nav-link hidden sm:inline-block">
+    <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-1 sm:gap-2">
+      <a
+        href={isHome ? '#work' : '/#work'}
+        data-nav-section="work"
+        class="persona-nav-link hidden sm:inline-block"
+      >
         WORK
       </a>
-      <a href={isHome ? '#stack' : '/#stack'} class="persona-nav-link hidden md:inline-block">
+      <a
+        href={isHome ? '#stack' : '/#stack'}
+        data-nav-section="stack"
+        class="persona-nav-link hidden md:inline-block"
+      >
         STACK
       </a>
-      <a href={isHome ? '#log' : '/#log'} class="persona-nav-link hidden sm:inline-block">
+      <a
+        href={isHome ? '#log' : '/#log'}
+        data-nav-section="log"
+        class="persona-nav-link hidden sm:inline-block"
+      >
         LOG
       </a>
-      <a href="#connect" class="persona-nav-link hidden sm:inline-block">
+      <a
+        href="/notes"
+        class={`persona-nav-link hidden lg:inline-block ${isNotes ? 'is-active' : ''}`}
+      >
+        NOTES
+      </a>
+      <a
+        href="#connect"
+        data-nav-section="connect"
+        class="persona-nav-link hidden sm:inline-block"
+      >
         CONNECT
       </a>
+
+      <button
+        type="button"
+        data-open-cmd
+        aria-label="Open command palette (Ctrl+K)"
+        title="Quick Jump (Ctrl+K / ⌘K)"
+        class="hidden shrink-0 items-center gap-1 rounded-full border border-[#2b2da8]/30 bg-[#eef2ff] px-2.5 py-1 font-mono text-[10.5px] font-semibold leading-none tracking-[0.04em] text-[#2b2da8] transition-colors hover:border-[#2b2da8] hover:bg-[#2b2da8] hover:text-white md:inline-flex"
+      >
+        <span>&#8984;K</span>
+      </button>
 
       <span
         class="hidden h-4 w-px bg-[rgba(43,45,168,0.22)] sm:inline-block"
@@ -67,7 +100,7 @@ const isHome = currentPath === '/';
         aria-pressed="false"
         aria-label="Toggle between Full 3D Aero and Lightweight Heisei Mode"
         title="Toggle between Full 3D Aero and Lightweight Heisei Mode"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[#2b2da8]/45 bg-white px-3 py-1.5 font-mono text-[10.5px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8] sm:px-3.5 sm:text-[11px]"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[#2b2da8]/45 bg-white px-2.5 py-1.5 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8] sm:px-3.5 sm:text-[11px]"
       >
         <span
           class="perf-indicator h-2 w-2 shrink-0 rounded-full"
@@ -76,9 +109,78 @@ const isHome = currentPath === '/';
         <span class="perf-label-aero whitespace-nowrap">MODE: AERO</span>
         <span class="perf-label-lite whitespace-nowrap">MODE: LITE</span>
       </button>
+
+      <!-- Mobile Drawer Trigger -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#2b2da8]/45 bg-white text-[#2b2da8] transition-colors hover:border-[#2b2da8] hover:bg-[#eef2ff] sm:hidden"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
     </nav>
 
     <!-- Bottom Rim Optical Scroll Progress Bar (clipped neatly inside pill) -->
     <div class="nav-progress-bar" data-nav-progress aria-hidden="true"></div>
   </div>
+
+  <!-- Mobile Navigation Drawer (sibling outside overflow-hidden pill, zero backdrop-filter) -->
+  <nav
+    id="mobile-nav-drawer"
+    hidden
+    aria-label="Mobile navigation"
+    class="mobile-nav-drawer pointer-events-auto mx-auto mt-2 w-full max-w-[940px] sm:hidden"
+  >
+    <div class="flex flex-col gap-1 p-2.5">
+      <a href={isHome ? '#work' : '/#work'} data-mobile-nav-link class="mobile-nav-item">
+        <span>01 // Selected Work</span>
+        <span class="font-display text-[10px] opacity-70">実績</span>
+      </a>
+      <a href={isHome ? '#stack' : '/#stack'} data-mobile-nav-link class="mobile-nav-item">
+        <span>02 // Tech Stack</span>
+        <span class="font-display text-[10px] opacity-70">構成</span>
+      </a>
+      <a href={isHome ? '#highlights' : '/#highlights'} data-mobile-nav-link class="mobile-nav-item">
+        <span>03 // Honors &amp; Lab</span>
+        <span class="font-display text-[10px] opacity-70">受賞</span>
+      </a>
+      <a href={isHome ? '#log' : '/#log'} data-mobile-nav-link class="mobile-nav-item">
+        <span>04 // Experience Log</span>
+        <span class="font-display text-[10px] opacity-70">履歴</span>
+      </a>
+      <a href="/notes" data-mobile-nav-link class="mobile-nav-item">
+        <span>05 // Engineering Notes</span>
+        <span class="font-display text-[10px] opacity-70">記録</span>
+      </a>
+      <a href="#connect" data-mobile-nav-link class="mobile-nav-item">
+        <span>06 // Connect</span>
+        <span class="font-display text-[10px] opacity-70">連絡</span>
+      </a>
+      <button
+        type="button"
+        data-open-cmd
+        data-mobile-nav-link
+        class="mobile-nav-item mt-1 border-t border-[#2b2da8]/15 pt-2 text-left text-[#2b2da8]"
+      >
+        <span>Quick Jump (Search)</span>
+        <span class="rounded bg-[#eef2ff] px-1.5 py-0.5 text-[10px]">&#8984;K</span>
+      </button>
+    </div>
+  </nav>
 </header>

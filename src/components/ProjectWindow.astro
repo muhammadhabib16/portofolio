@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import artSiagaPadang from '../assets/art-siagapadang.jpg';
-import artEvaCore from '../assets/art-eva-core.jpg';
+import artSiagaPadang from '../assets/art-siagapadang-map.jpg';
+import EvaHardwarePlate from './EvaHardwarePlate.astro';
 import type { ProjectItem } from '../data/profile';
 
 interface Props {
@@ -103,13 +103,13 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                       sizes="(max-width: 1024px) 100vw, 520px"
                       format="webp"
                       quality={90}
-                      alt="Stylized isometric coastal city map illustrating an offline tsunami evacuation route in indigo, cyan, and emerald green"
+                      alt="Flat 2D top-down Swiss-Japanese risograph coastal topographic map showing cobalt halftone ocean contours, geometric city blocks, elevation rings, and a green safe-zone marker"
                       loading="lazy"
                       decoding="async"
                       class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
 
-                    {/* Subtle animated evacuation route line overlay */}
+                    {/* Crisp high-contrast animated evacuation route line overlay */}
                     <svg
                       viewBox="0 0 360 225"
                       fill="none"
@@ -117,8 +117,16 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                       class="pointer-events-none absolute inset-0 h-full w-full"
                     >
                       <polyline
+                        points="146,154 184,124 214,114 248,86 276,72 300,48"
+                        stroke="#2b2da8"
+                        stroke-opacity="0.88"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></polyline>
+                      <polyline
                         data-evac-route
-                        points="96,170 150,136 196,132 232,96 296,54"
+                        points="146,154 184,124 214,114 248,86 276,72 300,48"
                         stroke="#facc15"
                         stroke-width="2.6"
                         stroke-linecap="round"
@@ -141,17 +149,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
               <>
                 <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[#2b2da8]/15 bg-[#eef2ff]">
                   {project.slug === 'eva' ? (
-                    <Image
-                      src={artEvaCore}
-                      widths={[480, 720]}
-                      sizes="(max-width: 768px) 100vw, 360px"
-                      format="webp"
-                      quality={90}
-                      alt="Neo-Y2K editorial illustration of a crystalline cyan AI voice core sphere emitting geometric soundwave rings over indigo grid lines"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
+                    <EvaHardwarePlate className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
                   ) : project.slug === 'portal-proteksi-tanaman' ? (
                     /* Bespoke Graphic Editorial Banner for Portal Unand */
                     <div

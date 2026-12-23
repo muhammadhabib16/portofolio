@@ -1,0 +1,240 @@
+---
+import { contactLinks, engineeringNotes, projects } from '../data/profile';
+---
+
+<div
+  id="cmd-palette"
+  hidden
+  data-open="false"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmd-palette-title"
+  class="cmd-palette-backdrop"
+>
+  <div class="cmd-palette-scrim" data-cmd-close aria-hidden="true"></div>
+
+  <div class="cmd-palette-panel" role="document">
+    <!-- Top Folder Bar -->
+    <div class="flex items-center justify-between gap-3 border-b-[1.5px] border-[#2b2da8]/20 bg-[#eef2ff] px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 -skew-x-[18deg] bg-[#2b2da8]" aria-hidden="true"></span>
+        <span id="cmd-palette-title" class="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2b2da8]">
+          CMD://QUICK_JUMP
+        </span>
+        <span class="hidden font-display text-[10.5px] font-bold tracking-[0.14em] text-[#2b2da8]/70 sm:inline">
+          高速検索
+        </span>
+      </div>
+
+      <button
+        type="button"
+        data-cmd-close
+        aria-label="Close command palette"
+        class="inline-flex items-center gap-1 rounded border border-[#2b2da8]/30 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#2b2da8] transition-colors hover:bg-[#2b2da8] hover:text-white"
+      >
+        <span>ESC</span>
+      </button>
+    </div>
+
+    <!-- Search Input -->
+    <div class="flex items-center gap-3 border-b border-[#2b2da8]/15 bg-white px-4 py-3">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="shrink-0 text-[#2b2da8]"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="cmd-palette-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Cari section, proyek, catatan teknis, atau aksi..."
+        aria-label="Search commands and pages"
+        class="w-full bg-transparent font-sans text-sm text-[#0c1033] placeholder:text-[#5b6494]/80 focus:outline-none"
+      />
+    </div>
+
+    <!-- Command Groups -->
+    <div class="max-h-[56vh] overflow-y-auto bg-white p-2.5" role="listbox" aria-label="Command results">
+      <!-- Navigation -->
+      <div data-cmd-group class="mb-2">
+        <p class="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#5b6494]">
+          NAVIGATION // 移動
+        </p>
+        <a href="/" data-cmd-item data-cmd-keywords="home top beranda hero" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#2b2da8] text-white">00</span>
+          <span class="cmd-item-title">Home / Overview</span>
+          <span class="cmd-item-meta">/</span>
+        </a>
+        <a href="/#work" data-cmd-item data-cmd-keywords="work projects portfolio karya" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#2b2da8] text-white">01</span>
+          <span class="cmd-item-title">Selected Work</span>
+          <span class="cmd-item-meta">#work</span>
+        </a>
+        <a href="/#stack" data-cmd-item data-cmd-keywords="tech stack languages tools folder" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#0ea5e9] text-white">02</span>
+          <span class="cmd-item-title">Tech Stack Matrix</span>
+          <span class="cmd-item-meta">#stack</span>
+        </a>
+        <a href="/#highlights" data-cmd-item data-cmd-keywords="honors achievements gemastik education now" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#facc15] text-[#0c1033]">03</span>
+          <span class="cmd-item-title">Honors &amp; Active Lab</span>
+          <span class="cmd-item-meta">#highlights</span>
+        </a>
+        <a href="/#log" data-cmd-item data-cmd-keywords="experience log teaching mentor lsd" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#22c55e] text-[#062814]">04</span>
+          <span class="cmd-item-title">Experience Log</span>
+          <span class="cmd-item-meta">#log</span>
+        </a>
+        <a href="/notes" data-cmd-item data-cmd-keywords="notes engineering articles blog tulisan catatan" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#181a6b] text-white">05</span>
+          <span class="cmd-item-title">Engineering Notes</span>
+          <span class="cmd-item-meta">/notes</span>
+        </a>
+        <a href="#connect" data-cmd-item data-cmd-keywords="connect contact email github linkedin" role="option" aria-selected="false" class="cmd-item">
+          <span class="cmd-item-tag bg-[#2b2da8] text-white">06</span>
+          <span class="cmd-item-title">Connect &amp; Contact</span>
+          <span class="cmd-item-meta">#connect</span>
+        </a>
+      </div>
+
+      <!-- Case Studies -->
+      <div data-cmd-group class="mb-2 border-t border-[#2b2da8]/12 pt-2">
+        <p class="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#5b6494]">
+          CASE STUDIES // 実績
+        </p>
+        {
+          projects.map((project) => (
+            <a
+              href={`/work/${project.slug}`}
+              data-cmd-item
+              data-cmd-keywords={`${project.title} ${project.slug} ${project.tags.join(' ')} ${project.badge}`}
+              role="option"
+              aria-selected="false"
+              class="cmd-item"
+            >
+              <span class="cmd-item-tag bg-[#eef2ff] text-[#2b2da8] border border-[#2b2da8]/25">
+                {project.circledIndex}
+              </span>
+              <span class="cmd-item-title">{project.title}</span>
+              <span class="cmd-item-meta">{project.year}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Engineering Notes -->
+      <div data-cmd-group class="mb-2 border-t border-[#2b2da8]/12 pt-2">
+        <p class="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#5b6494]">
+          ENGINEERING NOTES // 技術記録
+        </p>
+        {
+          engineeringNotes.map((note) => (
+            <a
+              href={`/notes/${note.slug}`}
+              data-cmd-item
+              data-cmd-keywords={`${note.title} ${note.slug} ${note.tags.join(' ')} ${note.category}`}
+              role="option"
+              aria-selected="false"
+              class="cmd-item"
+            >
+              <span class="cmd-item-tag bg-[#eef2ff] text-[#2b2da8] border border-[#2b2da8]/25">
+                {note.index}
+              </span>
+              <span class="cmd-item-title truncate">{note.title}</span>
+              <span class="cmd-item-meta">{note.readTime}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Quick Actions -->
+      <div data-cmd-group class="border-t border-[#2b2da8]/12 pt-2">
+        <p class="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#5b6494]">
+          ACTIONS // 操作
+        </p>
+        <button
+          type="button"
+          data-cmd-item
+          data-cmd-action="toggle-walkman"
+          data-cmd-keywords="play pause music audio walkman color your night persona"
+          role="option"
+          aria-selected="false"
+          class="cmd-item w-full text-left"
+        >
+          <span class="cmd-item-tag bg-[#28c4ff] text-[#0c1033]">♪</span>
+          <span class="cmd-item-title" data-cmd-walkman-label>Play Color Your Night (Walkman)</span>
+          <span class="cmd-item-meta">AUDIO</span>
+        </button>
+
+        <button
+          type="button"
+          data-cmd-item
+          data-cmd-action="toggle-perf"
+          data-cmd-keywords="mode aero lite performance 3d toggle"
+          role="option"
+          aria-selected="false"
+          class="cmd-item w-full text-left"
+        >
+          <span class="cmd-item-tag bg-[#facc15] text-[#0c1033]">FX</span>
+          <span class="cmd-item-title" data-cmd-perf-label>Switch to MODE: LITE (0 KB 3D)</span>
+          <span class="cmd-item-meta">MODE</span>
+        </button>
+
+        <button
+          type="button"
+          data-cmd-item
+          data-cmd-action="copy-email"
+          data-cmd-value={contactLinks.email}
+          data-cmd-keywords="copy email mail contact"
+          role="option"
+          aria-selected="false"
+          class="cmd-item w-full text-left"
+        >
+          <span class="cmd-item-tag bg-[#22c55e] text-[#062814]">@</span>
+          <span class="cmd-item-title">Copy Email ({contactLinks.email})</span>
+          <span class="cmd-item-meta">COPY</span>
+        </button>
+
+        <button
+          type="button"
+          data-cmd-item
+          data-cmd-action="open-resume"
+          data-cmd-keywords="resume cv pdf download"
+          role="option"
+          aria-selected="false"
+          class="cmd-item w-full text-left"
+        >
+          <span class="cmd-item-tag bg-[#2b2da8] text-white">CV</span>
+          <span class="cmd-item-title">Open Resume PDF</span>
+          <span class="cmd-item-meta">PDF &#8599;</span>
+        </button>
+      </div>
+
+      <p id="cmd-palette-empty" hidden class="px-3 py-8 text-center font-mono text-xs text-[#5b6494]">
+        Tidak ada hasil yang cocok. Coba kata kunci lain.
+      </p>
+    </div>
+
+    <!-- Bottom Keyboard Hint Bar -->
+    <div class="flex items-center justify-between gap-2 border-t border-[#2b2da8]/15 bg-[#f5f7ff] px-4 py-2 font-mono text-[10px] text-[#5b6494]">
+      <span>&#8593;&#8595; Navigate &middot; &#8629; Open</span>
+      <span>Ctrl+K / &#8984;K</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initCommandPalette } from '../scripts/commandPalette';
+  initCommandPalette();
+</script>

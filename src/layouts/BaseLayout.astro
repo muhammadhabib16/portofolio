@@ -4,6 +4,7 @@ import '../styles/global.css';
 import EditorialBackdrop from '../components/EditorialBackdrop.astro';
 import Navbar from '../components/Navbar.astro';
 import WalkmanPlayer from '../components/WalkmanPlayer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import FooterConnect from '../components/FooterConnect.astro';
 import AeroCanvas from '../components/AeroCanvas.astro';
 import { contactLinks } from '../data/profile';
@@ -108,6 +109,51 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
 
     <!-- Layer 50: Persistent Portable CD Walkman Player (upper-right corner) -->
     <WalkmanPlayer />
+
+    <!-- Layer 70: Command Palette (Ctrl+K / ⌘K, zero backdrop-filter) -->
+    <CommandPalette />
+
+    <!-- Layer 80: Persisted Persona 3-Layer Diagonal Route Transition Wipe -->
+    <div
+      id="persona-route-wipe"
+      transition:persist="route-wipe"
+      data-dir="forward"
+      aria-hidden="true"
+      class="persona-route-wipe"
+    >
+      <span class="persona-wipe-layer persona-wipe-yellow"></span>
+      <span class="persona-wipe-layer persona-wipe-cyan"></span>
+      <span class="persona-wipe-layer persona-wipe-primary"></span>
+
+      <div class="persona-wipe-badge">
+        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            class="persona-wipe-disc h-6 w-6"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9.5" stroke="#28c4ff" stroke-width="1.8" stroke-dasharray="14 6"></circle>
+            <circle cx="12" cy="12" r="5" fill="#facc15" fill-opacity="0.9"></circle>
+            <circle cx="12" cy="12" r="2" fill="#181a6b"></circle>
+          </svg>
+        </span>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span data-wipe-kicker class="font-mono text-[10.5px] font-semibold tracking-[0.12em] text-[#28c4ff]">
+              ROUTE // TRANSFER
+            </span>
+            <span data-wipe-jp class="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.14em] text-[#facc15]">
+              移動中
+            </span>
+          </div>
+          <p data-wipe-title class="mt-0.5 truncate font-eva-display text-2xl tracking-[-0.02em] text-white sm:text-3xl">
+            HABIBDEV.SITE
+          </p>
+        </div>
+      </div>
+    </div>
 
     <!-- Layer 10: Transparent Content Shell (NEVER apply opaque bg here) -->
     <main class="relative z-10 w-full flex-1 bg-transparent">

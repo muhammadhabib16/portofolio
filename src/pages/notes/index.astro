@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { engineeringNotes } from '../../data/profile';
+---
+
+<BaseLayout
+  title="Engineering Notes — Muhammad Habib"
+  description="Catatan teknis seputar arsitektur sistem offline-first, AI lokal berbasis Rust/Tauri, dan keputusan pengembangan web pragmatis."
+  routeMode="detail"
+>
+  <section class="relative z-10 overflow-x-clip bg-transparent">
+    <div class="heisei-frame pb-16 pt-10 md:pb-24 md:pt-14">
+      <div class="mb-8" data-reveal style="--reveal-delay: 0ms">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 rounded-full border border-[rgba(43,45,168,0.28)] bg-white px-3.5 py-1.5 font-mono text-xs tracking-[0.04em] text-ink-secondary shadow-[2px_2px_0_rgba(43,45,168,0.12)] transition-all hover:border-[#2b2da8] hover:text-[#2b2da8]"
+        >
+          <span aria-hidden="true">&lt;-</span>
+          <span>RETURN://HOME</span>
+        </a>
+      </div>
+
+      <header class="mb-12" data-reveal style="--reveal-delay: 60ms">
+        <div class="mb-3 flex flex-wrap items-center gap-2.5">
+          <span class="graphic-stamp">
+            <span>ARCHIVE</span>
+            <span class="opacity-45">//</span>
+            <span>NOTES</span>
+          </span>
+          <span class="jp-kicker">技術記録</span>
+        </div>
+
+        <h1 class="font-eva-display text-3xl sm:text-5xl">
+          <span class="font-eva-condensed">Engineering Notes</span>
+        </h1>
+
+        <p class="mt-4 max-w-[64ch] text-[15px] leading-[1.68] text-ink-secondary sm:text-base">
+          Catatan ringkas mengenai trade-off arsitektur, eksperimen perangkat lunak, dan pelajaran
+          teknis dari proyek yang saya bangun serta ajarkan.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+        {
+          engineeringNotes.map((note, idx) => (
+            <div
+              class="folder-card-wrap h-full"
+              data-reveal
+              style={`--reveal-delay: ${(idx + 1) * 70}ms`}
+            >
+              <span class={`folder-tab ${note.tabClass}`} aria-hidden="true">
+                <span>{note.code}</span>
+              </span>
+
+              <a
+                href={`/notes/${note.slug}`}
+                class="aero-panel aero-panel-interactive group flex h-full flex-col justify-between p-6"
+                data-tilt-card
+              >
+                <div>
+                  <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-ink-muted">
+                    <span>{note.date}</span>
+                    <span>{note.readTime}</span>
+                  </div>
+
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <span class="rounded border border-[#2b2da8]/20 bg-[#eef2ff] px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]">
+                      {note.jpTag}
+                    </span>
+                    <span class="font-mono text-[10.5px] font-semibold text-[#2b2da8]">
+                      {note.category}
+                    </span>
+                  </div>
+
+                  <h2 class="mt-3 font-sans text-lg font-bold leading-snug text-ink-primary transition-colors group-hover:text-[#2b2da8]">
+                    {note.title}
+                  </h2>
+
+                  <p class="mt-3 text-sm leading-[1.65] text-ink-secondary">
+                    {note.excerpt}
+                  </p>
+                </div>
+
+                <div class="mt-6 space-y-3 border-t border-[rgba(43,45,168,0.14)] pt-4">
+                  <ul class="flex flex-wrap gap-1.5" aria-label="Note topics">
+                    {note.tags.map((tag) => (
+                      <li class="mono-chip !text-[10.5px]">{tag}</li>
+                    ))}
+                  </ul>
+                  <div class="flex items-center justify-end font-mono text-[11px] font-semibold text-[#2b2da8]">
+                    <span class="transition-transform duration-200 group-hover:translate-x-1">
+                      OPEN NOTE -&gt;
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
