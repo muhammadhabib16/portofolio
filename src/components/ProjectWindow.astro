@@ -1,0 +1,240 @@
+---
+import type { ProjectItem } from '../data/profile';
+
+interface Props {
+  project: ProjectItem;
+  revealIndex?: number;
+}
+
+const { project, revealIndex = 0 } = Astro.props;
+const delayMs = revealIndex * 70;
+---
+
+<article
+  class={`aero-panel aero-panel-interactive group h-full ${
+    project.featured ? 'md:col-span-2 lg:col-span-3' : 'lg:col-span-1'
+  }`}
+  data-reveal
+  style={`--reveal-delay: ${delayMs}ms`}
+>
+  <a
+    href={`/work/${project.slug}`}
+    class="flex h-full flex-col focus-visible:rounded-[16px]"
+    aria-label={`Open case study for ${project.title}`}
+  >
+    <!-- Brushed Silver Hardware Window Bar -->
+    <div class="retro-window-bar">
+      <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
+        <span class="shrink-0 text-cobalt">{project.circledIndex}</span>
+        <span class="truncate">{project.index}</span>
+      </span>
+      <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+        <span class="window-dot window-dot-pearl"></span>
+        <span class="window-dot window-dot-aqua"></span>
+        <span class="window-dot window-dot-silver"></span>
+      </div>
+    </div>
+
+    {
+      project.featured ? (
+        /* Featured Row 1: Full-width split with technical routing schematic */
+        <div class="grid flex-1 grid-cols-1 gap-6 p-6 md:p-7 lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8">
+          <div class="flex flex-col lg:col-span-7">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px]">
+              <span class="inline-flex items-center rounded-full border border-[rgba(29,91,255,0.2)] bg-[rgba(29,91,255,0.06)] px-2.5 py-0.5 text-cobalt">
+                {project.badge}
+              </span>
+              <span class="text-ink-muted">{project.year}</span>
+            </div>
+
+            <h3 class="mt-4 text-2xl font-bold tracking-[-0.028em] text-ink-primary transition-colors group-hover:text-cobalt sm:text-[1.85rem]">
+              {project.title}
+            </h3>
+
+            <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.68] text-ink-secondary">
+              {project.summary}
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
+              <ul
+                class="flex flex-wrap items-center gap-2"
+                aria-label={`Technologies used in ${project.title}`}
+              >
+                {project.tags.slice(0, 3).map((tag) => (
+                  <li class="mono-chip">{tag}</li>
+                ))}
+              </ul>
+
+              <span class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium tracking-[0.04em] text-cobalt transition-transform duration-200 group-hover:translate-x-1">
+                <span>OPEN_LOG</span>
+                <span aria-hidden="true">-&gt;</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            {project.previewImage ? (
+              <div class="aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[rgba(148,174,204,0.44)] bg-[rgba(232,242,252,0.5)]">
+                <img
+                  src={project.previewImage}
+                  alt={`${project.title} preview`}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                />
+              </div>
+            ) : (
+              /* Recessed Frosted Glass Offline Graph Routing Schematic */
+              <div
+                aria-hidden="true"
+                class="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[rgba(148,174,204,0.44)] bg-[linear-gradient(145deg,rgba(255,255,255,0.72)_0%,rgba(232,242,252,0.58)_60%,rgba(220,232,246,0.68)_100%)] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),inset_0_2px_10px_rgba(15,39,77,0.04)]"
+              >
+                <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.06em] text-ink-muted">
+                  <span>GRAPH // OFFLINE_EVAC</span>
+                  <span class="text-cobalt">0.946ms</span>
+                </div>
+
+                <svg viewBox="0 0 360 185" fill="none" class="mt-2 h-[calc(100%-18px)] w-full">
+                  <defs>
+                    <pattern id="schemGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path
+                        d="M 24 0 L 0 0 0 24"
+                        fill="none"
+                        stroke="#94aecc"
+                        stroke-opacity="0.22"
+                        stroke-width="0.75"
+                      ></path>
+                    </pattern>
+                  </defs>
+                  <rect width="360" height="185" fill="url(#schemGrid)"></rect>
+
+                  {/* Coastline & contour wash */}
+                  <path
+                    d="M0 148 Q70 128 118 140 T242 126 T360 112 L360 185 L0 185 Z"
+                    fill="#38bdf8"
+                    fill-opacity="0.12"
+                  ></path>
+                  <path
+                    d="M0 148 Q70 128 118 140 T242 126 T360 112"
+                    stroke="#0ea5e9"
+                    stroke-opacity="0.4"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"
+                  ></path>
+
+                  {/* Secondary road graph edges */}
+                  <g stroke="#94aecc" stroke-opacity="0.65" stroke-width="1.2">
+                    <line x1="48" y1="126" x2="108" y2="92"></line>
+                    <line x1="48" y1="126" x2="132" y2="128"></line>
+                    <line x1="108" y1="92" x2="176" y2="104"></line>
+                    <line x1="132" y1="128" x2="176" y2="104"></line>
+                    <line x1="108" y1="92" x2="152" y2="52"></line>
+                    <line x1="152" y1="52" x2="226" y2="68"></line>
+                    <line x1="176" y1="104" x2="254" y2="96"></line>
+                    <line x1="226" y1="68" x2="294" y2="44"></line>
+                    <line x1="254" y1="96" x2="294" y2="44"></line>
+                    <line x1="176" y1="104" x2="226" y2="68"></line>
+                  </g>
+
+                  {/* Active shortest-path evacuation route */}
+                  <polyline
+                    points="48,126 108,92 152,52 226,68 294,44"
+                    stroke="#1d5bff"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></polyline>
+
+                  {/* Graph nodes */}
+                  <circle cx="132" cy="128" r="3.5" fill="#ffffff" stroke="#94aecc" stroke-width="1.4"></circle>
+                  <circle cx="176" cy="104" r="3.5" fill="#ffffff" stroke="#94aecc" stroke-width="1.4"></circle>
+                  <circle cx="254" cy="96" r="3.5" fill="#ffffff" stroke="#94aecc" stroke-width="1.4"></circle>
+
+                  {/* Active route waypoints */}
+                  <circle cx="108" cy="92" r="4" fill="#ffffff" stroke="#1d5bff" stroke-width="2"></circle>
+                  <circle cx="152" cy="52" r="4" fill="#ffffff" stroke="#1d5bff" stroke-width="2"></circle>
+                  <circle cx="226" cy="68" r="4" fill="#ffffff" stroke="#1d5bff" stroke-width="2"></circle>
+
+                  {/* Origin node */}
+                  <circle cx="48" cy="126" r="9" fill="#1d5bff" fill-opacity="0.14"></circle>
+                  <circle cx="48" cy="126" r="4.5" fill="#1d5bff"></circle>
+                  <text
+                    x="32"
+                    y="150"
+                    fill="#334155"
+                    font-family="IBM Plex Mono, monospace"
+                    font-size="9"
+                  >
+                    ORIGIN
+                  </text>
+
+                  {/* Safe zone beacon */}
+                  <circle cx="294" cy="44" r="12" fill="#14b8a6" fill-opacity="0.16"></circle>
+                  <circle cx="294" cy="44" r="5" fill="#14b8a6"></circle>
+                  <text
+                    x="252"
+                    y="24"
+                    fill="#0b1324"
+                    font-family="IBM Plex Mono, monospace"
+                    font-size="9"
+                    font-weight="500"
+                  >
+                    SAFE_ZONE
+                  </text>
+                </svg>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* Standard Cards Row 2: Clean 3-column balanced cards */
+        <>
+          {project.previewImage && (
+            <div class="px-5 pt-5">
+              <div class="aspect-[16/10] w-full overflow-hidden rounded-[10px] border border-[rgba(148,174,204,0.42)] bg-[rgba(232,242,252,0.5)]">
+                <img
+                  src={project.previewImage}
+                  alt={`${project.title} preview`}
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                />
+              </div>
+            </div>
+          )}
+
+          <div class="flex flex-1 flex-col p-5 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px]">
+              <span class="text-orchid">{project.badge}</span>
+              <span class="text-ink-muted">{project.year}</span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-semibold tracking-[-0.025em] text-ink-primary transition-colors group-hover:text-cobalt">
+              {project.title}
+            </h3>
+
+            <p class="mt-3 max-w-[60ch] text-sm leading-[1.65] text-ink-secondary">
+              {project.summary}
+            </p>
+
+            <div class="mt-auto flex flex-col gap-4 pt-6">
+              <ul
+                class="flex flex-wrap items-center gap-1.5"
+                aria-label={`Technologies used in ${project.title}`}
+              >
+                {project.tags.slice(0, 3).map((tag) => (
+                  <li class="mono-chip">{tag}</li>
+                ))}
+              </ul>
+
+              <div class="flex items-center justify-end border-t border-[rgba(148,174,204,0.28)] pt-3.5">
+                <span class="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium tracking-[0.04em] text-cobalt transition-transform duration-200 group-hover:translate-x-1">
+                  <span>OPEN_LOG</span>
+                  <span aria-hidden="true">-&gt;</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </>
+      )
+    }
+  </a>
+</article>

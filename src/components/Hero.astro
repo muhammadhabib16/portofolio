@@ -1,0 +1,168 @@
+---
+import { contactLinks, profileIdentity } from '../data/profile';
+---
+
+<section
+  id="top"
+  aria-labelledby="hero-heading"
+  class="relative z-10 flex min-h-[78vh] items-center bg-transparent pb-14 pt-16 md:min-h-[82vh] md:pb-20 md:pt-20"
+>
+  <div class="layout-container">
+    <div class="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
+      <div class="md:col-span-7">
+        <!-- Y2K Soft Club HUD Eyebrow -->
+        <div
+          class="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.06em] text-ink-muted sm:text-xs"
+          data-reveal
+          style="--reveal-delay: 0ms"
+        >
+          <!-- Crosshair / Star Reticle Inline SVG -->
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            class="h-5 w-5 shrink-0 text-cobalt opacity-60"
+          >
+            <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1"></circle>
+            <line x1="12" y1="1.5" x2="12" y2="5.5" stroke="currentColor" stroke-width="1"></line>
+            <line x1="12" y1="18.5" x2="12" y2="22.5" stroke="currentColor" stroke-width="1"></line>
+            <line x1="1.5" y1="12" x2="5.5" y2="12" stroke="currentColor" stroke-width="1"></line>
+            <line x1="18.5" y1="12" x2="22.5" y2="12" stroke="currentColor" stroke-width="1"></line>
+            <path
+              d="M12 7.5 L13.1 10.9 L16.5 12 L13.1 13.1 L12 16.5 L10.9 13.1 L7.5 12 L10.9 10.9 Z"
+              fill="currentColor"
+            ></path>
+          </svg>
+
+          <span>{profileIdentity.locationTag}</span>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-[rgba(148,174,204,0.48)] bg-[rgba(255,255,255,0.72)] px-3 py-1 text-[10.5px] text-ink-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] sm:text-[11px]"
+          >
+            <!-- Strictly 6px online status dot (#14B8A6) -->
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true"></span>
+            <span>{profileIdentity.statusLabel}</span>
+          </span>
+        </div>
+
+        <h1
+          id="hero-heading"
+          class="text-4xl font-bold tracking-[-0.03em] text-ink-primary sm:text-5xl md:text-[3.65rem] md:leading-[1.06]"
+          data-reveal
+          style="--reveal-delay: 70ms"
+        >
+          {profileIdentity.name}
+        </h1>
+
+        <p
+          class="mt-4 font-mono text-xs leading-relaxed tracking-[0.03em] text-cobalt sm:text-[13.5px]"
+          data-reveal
+          style="--reveal-delay: 140ms"
+        >
+          {profileIdentity.role}
+        </p>
+
+        <p
+          class="mt-6 max-w-[62ch] text-[15px] leading-[1.68] text-ink-secondary sm:text-base"
+          data-reveal
+          style="--reveal-delay: 210ms"
+        >
+          {profileIdentity.heroBio}
+        </p>
+
+        <div
+          class="mt-9 flex flex-wrap items-center gap-3"
+          data-reveal
+          style="--reveal-delay: 280ms"
+        >
+          <a href="#work" class="aero-btn aero-btn-primary">
+            <span>Explore Work</span>
+            <span class="font-mono text-xs" aria-hidden="true">-&gt;</span>
+          </a>
+
+          <a
+            href={contactLinks.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="aero-btn aero-btn-secondary"
+          >
+            <span>GitHub</span>
+            <span class="font-mono text-xs text-ink-muted" aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+
+        <!-- Soft Club Atmospheric Micro Mood Tiles & Barcode/Dot-Matrix Strip (Desktop) -->
+        <div
+          class="mt-12 hidden items-center gap-5 md:flex"
+          aria-hidden="true"
+          data-reveal
+          style="--reveal-delay: 340ms"
+        >
+          <div class="flex items-center gap-2">
+            <div class="mood-tile mood-tile-clouds"></div>
+            <div class="mood-tile mood-tile-horizon"></div>
+            <div class="mood-tile mood-tile-ripples"></div>
+          </div>
+
+          <span class="h-7 w-px bg-[rgba(148,174,204,0.45)]"></span>
+
+          <!-- Minimalist Inline SVG Barcode -->
+          <svg
+            width="64"
+            height="24"
+            viewBox="0 0 64 24"
+            fill="currentColor"
+            class="text-ink-muted opacity-40"
+          >
+            <rect x="0" y="2" width="2" height="20"></rect>
+            <rect x="4" y="2" width="1" height="20"></rect>
+            <rect x="7" y="2" width="3" height="20"></rect>
+            <rect x="12" y="2" width="1.5" height="20"></rect>
+            <rect x="16" y="2" width="2.5" height="20"></rect>
+            <rect x="21" y="2" width="1" height="20"></rect>
+            <rect x="24" y="2" width="4" height="20"></rect>
+            <rect x="30" y="2" width="1.5" height="20"></rect>
+            <rect x="34" y="2" width="2" height="20"></rect>
+            <rect x="38" y="2" width="1" height="20"></rect>
+            <rect x="41" y="2" width="3" height="20"></rect>
+            <rect x="46" y="2" width="1.5" height="20"></rect>
+            <rect x="50" y="2" width="2.5" height="20"></rect>
+            <rect x="55" y="2" width="1" height="20"></rect>
+            <rect x="58" y="2" width="2" height="20"></rect>
+            <rect x="62" y="2" width="1.5" height="20"></rect>
+          </svg>
+
+          <!-- Subtle 4x6 Dot-Matrix Accent -->
+          <svg width="26" height="36" viewBox="0 0 26 36" fill="currentColor" class="text-cobalt opacity-30">
+            <circle cx="3" cy="3" r="1.2"></circle><circle cx="9.5" cy="3" r="1.2"></circle><circle cx="16" cy="3" r="1.2"></circle><circle cx="22.5" cy="3" r="1.2"></circle>
+            <circle cx="3" cy="9" r="1.2"></circle><circle cx="9.5" cy="9" r="1.2"></circle><circle cx="16" cy="9" r="1.2"></circle><circle cx="22.5" cy="9" r="1.2"></circle>
+            <circle cx="3" cy="15" r="1.2"></circle><circle cx="9.5" cy="15" r="1.2"></circle><circle cx="16" cy="15" r="1.2"></circle><circle cx="22.5" cy="15" r="1.2"></circle>
+            <circle cx="3" cy="21" r="1.2"></circle><circle cx="9.5" cy="21" r="1.2"></circle><circle cx="16" cy="21" r="1.2"></circle><circle cx="22.5" cy="21" r="1.2"></circle>
+            <circle cx="3" cy="27" r="1.2"></circle><circle cx="9.5" cy="27" r="1.2"></circle><circle cx="16" cy="27" r="1.2"></circle><circle cx="22.5" cy="27" r="1.2"></circle>
+            <circle cx="3" cy="33" r="1.2"></circle><circle cx="9.5" cy="33" r="1.2"></circle><circle cx="16" cy="33" r="1.2"></circle><circle cx="22.5" cy="33" r="1.2"></circle>
+          </svg>
+
+          <div class="font-mono text-[10px] leading-tight tracking-[0.08em] text-ink-muted">
+            <span class="block">OPTICAL.INDEX</span>
+            <span class="block text-cobalt/75">REV // 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columns 8-12 open breathing room framed by delicate crosshair corner ticks -->
+      <div class="relative hidden h-[360px] md:col-span-5 md:block" aria-hidden="true">
+        <span class="absolute left-0 top-0 h-4 w-4 border-l border-t border-cobalt/30"></span>
+        <span class="absolute right-0 top-0 h-4 w-4 border-r border-t border-cobalt/30"></span>
+        <span class="absolute bottom-0 left-0 h-4 w-4 border-b border-l border-cobalt/30"></span>
+        <span class="absolute bottom-0 right-0 h-4 w-4 border-b border-r border-cobalt/30"></span>
+        <span
+          class="absolute bottom-2 right-4 font-mono text-[10px] tracking-[0.08em] text-ink-muted/70"
+        >
+          OPTIC_CD // LIVE_3D
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

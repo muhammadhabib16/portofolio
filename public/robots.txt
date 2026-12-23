@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://habib.dev/sitemap-index.xml
+Sitemap: https://habibdev.site/sitemap-index.xml

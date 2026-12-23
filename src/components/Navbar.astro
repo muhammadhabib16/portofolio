@@ -1,180 +1,85 @@
 ---
-import ThemeToggle from './ThemeToggle.astro';
+import { profileIdentity } from '../data/profile';
 
 interface Props {
   currentPath?: string;
 }
 
 const { currentPath = '/' } = Astro.props;
-
-const navLinks = [
-  { name: 'About', href: '/#about' },
-  { name: 'Projects', href: '/projects' },
-  { name: 'Experience', href: '/#experience' },
-  { name: 'Resume', href: '/Muhammad%20Habib-resume.pdf', external: true },
-];
+const isHome = currentPath === '/';
 ---
 
-<header class="sticky top-0 z-50 w-full border-b border-light-border dark:border-dark-border bg-light-bg/85 dark:bg-dark-bg/85 backdrop-blur-md transition-colors">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-    <!-- Terminal Brand Title -->
+<header class="sticky top-0 z-40 w-full system-navbar">
+  <div class="layout-container flex h-14 items-center justify-between gap-3">
     <a
       href="/"
-      class="group flex items-center gap-2 font-mono text-sm tracking-tight font-semibold text-light-text dark:text-dark-text hover:text-light-accent dark:hover:text-dark-accent transition-colors"
+      class="inline-flex min-w-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.06em] text-ink-primary transition-colors hover:text-cobalt sm:text-[13px]"
     >
-      <span class="text-light-accent dark:text-dark-accent">❯</span>
-      <!-- Compact brand name on mobile, full on sm+ -->
-      <span class="sm:hidden">~/habib</span>
-      <span class="hidden sm:inline">~/muhammad-habib</span>
-      <span class="inline-block w-2 h-4 bg-light-accent dark:bg-dark-accent animate-pulse"></span>
+      <!-- Wireframe Globe Glyph (Inline SVG) -->
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+        class="h-4 w-4 shrink-0 text-cobalt"
+      >
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse>
+        <line x1="2.8" y1="9" x2="21.2" y2="9"></line>
+        <line x1="2.8" y1="15" x2="21.2" y2="15"></line>
+      </svg>
+      <span class="truncate">{profileIdentity.nodeId}</span>
     </a>
 
-    <!-- Right Side: Desktop Nav, Separator, Theme Switcher & Mobile Hamburger -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <!-- Desktop Navigation Links -->
-      <nav class="hidden md:flex items-center gap-1 sm:gap-2">
-        {navLinks.map((link) => {
-          const isActive = currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href));
-          return (
-            <a
-              href={link.href}
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noopener noreferrer' : undefined}
-              class={`px-3 py-1.5 rounded-md font-mono text-xs sm:text-sm font-medium transition-colors ${
-                isActive
-                  ? 'text-light-accent dark:text-dark-accent bg-light-accent/10 dark:bg-dark-accent/10 font-semibold'
-                  : 'text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'
-              }`}
-            >
-              {link.name}
-              {link.external && <span class="text-[10px] ml-0.5 opacity-70">↗</span>}
-            </a>
-          );
-        })}
-      </nav>
-
-      <div class="hidden md:block h-4 w-px bg-light-border dark:bg-dark-border"></div>
-
-      <!-- Theme Switcher (always visible) -->
-      <ThemeToggle />
-
-      <!-- Mobile Hamburger Button -->
-      <button
-        id="mobile-menu-btn"
-        type="button"
-        class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover border border-light-border dark:border-dark-border transition-colors focus:outline-none"
-        aria-label="Buka Menu Navigasi"
-        aria-expanded="false"
-        aria-controls="mobile-nav-panel"
+    <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-3 sm:gap-5">
+      <a
+        href={isHome ? '#work' : '/#work'}
+        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
       >
-        <!-- Hamburger Icon -->
-        <svg id="menu-icon-open" class="w-4 h-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-        <!-- Close Icon -->
-        <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        WORK
+      </a>
+      <a
+        href={isHome ? '#log' : '/#log'}
+        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
+      >
+        LOG
+      </a>
+      <a
+        href="#connect"
+        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-secondary transition-colors hover:text-cobalt sm:inline-block"
+      >
+        CONNECT
+      </a>
+
+      <span
+        class="hidden h-3.5 w-px bg-[rgba(148,174,204,0.5)] md:inline-block"
+        aria-hidden="true"
+      ></span>
+
+      <span
+        id="session-timer"
+        aria-label="Session elapsed time"
+        class="hidden font-mono text-[11px] tracking-[0.06em] text-ink-muted tabular-nums md:inline-flex"
+      >
+        &#9654; 00:00:00
+      </span>
+
+      <button
+        id="fx-toggle"
+        type="button"
+        aria-pressed="true"
+        aria-label="Toggle 3D optical background"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[rgba(148,174,204,0.58)] bg-[linear-gradient(180deg,#ffffff_0%,#edf3fa_55%,#dce6f4_100%)] px-3 py-1.5 font-mono text-[11px] font-medium leading-none tracking-[0.05em] text-ink-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,39,77,0.06)] transition-all hover:border-[rgba(29,91,255,0.45)] hover:text-cobalt"
+      >
+        <span
+          class="fx-indicator h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt"
+          aria-hidden="true"
+        ></span>
+        <span class="fx-label">3D: ON</span>
       </button>
-    </div>
-  </div>
-
-  <!-- Mobile Dropdown Navigation Panel -->
-  <div
-    id="mobile-nav-panel"
-    class="md:hidden hidden border-b border-light-border dark:border-dark-border bg-light-bg/95 dark:bg-dark-bg/95 backdrop-blur-xl px-4 pt-2 pb-4 space-y-1 shadow-lg transition-all"
-  >
-    <div class="font-mono text-[10px] uppercase tracking-wider text-light-muted dark:text-dark-muted px-3 py-1 mb-1 border-b border-light-border-subtle dark:border-dark-border-subtle flex items-center justify-between">
-      <span>// navigation_links</span>
-      <span class="text-[9px] text-light-accent dark:text-dark-accent">ESC_TO_CLOSE</span>
-    </div>
-
-    {navLinks.map((link) => {
-      const isActive = currentPath === link.href || (link.href !== '/' && currentPath.startsWith(link.href));
-      return (
-        <a
-          href={link.href}
-          target={link.external ? '_blank' : undefined}
-          rel={link.external ? 'noopener noreferrer' : undefined}
-          class={`mobile-nav-item flex items-center justify-between px-3.5 py-2.5 rounded-md font-mono text-sm font-medium transition-colors ${
-            isActive
-              ? 'text-light-accent dark:text-dark-accent bg-light-accent/10 dark:bg-dark-accent/10 font-semibold'
-              : 'text-light-muted dark:text-dark-muted hover:text-light-text dark:hover:text-dark-text hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'
-          }`}
-        >
-          <span class="flex items-center gap-2">
-            <span class={isActive ? 'text-light-accent dark:text-dark-accent' : 'opacity-40'}>❯</span>
-            <span>{link.name}</span>
-          </span>
-          {link.external ? (
-            <span class="text-xs opacity-70">↗ [PDF]</span>
-          ) : (
-            isActive && (
-              <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-light-accent/20 dark:bg-dark-accent/20">
-                ACTIVE
-              </span>
-            )
-          )}
-        </a>
-      );
-    })}
+    </nav>
   </div>
 </header>
-
-<!-- Lightweight Zero-dependency Mobile Menu Handler -->
-<script is:inline>
-  (function () {
-    const menuBtn = document.getElementById('mobile-menu-btn');
-    const navPanel = document.getElementById('mobile-nav-panel');
-    const iconOpen = document.getElementById('menu-icon-open');
-    const iconClose = document.getElementById('menu-icon-close');
-    const navItems = document.querySelectorAll('.mobile-nav-item');
-
-    if (!menuBtn || !navPanel) return;
-
-    function openMenu() {
-      navPanel.classList.remove('hidden');
-      menuBtn.setAttribute('aria-expanded', 'true');
-      iconOpen.classList.add('hidden');
-      iconClose.classList.remove('hidden');
-    }
-
-    function closeMenu() {
-      navPanel.classList.add('hidden');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      iconOpen.classList.remove('hidden');
-      iconClose.classList.add('hidden');
-    }
-
-    menuBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
-      if (isExpanded) {
-        closeMenu();
-      } else {
-        openMenu();
-      }
-    });
-
-    // Close when clicking any nav item
-    navItems.forEach(function (item) {
-      item.addEventListener('click', function () {
-        closeMenu();
-      });
-    });
-
-    // Close on Escape key
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        closeMenu();
-      }
-    });
-
-    // Close when clicking outside
-    document.addEventListener('click', function (e) {
-      if (!navPanel.contains(e.target) && !menuBtn.contains(e.target)) {
-        closeMenu();
-      }
-    });
-  })();
-</script>

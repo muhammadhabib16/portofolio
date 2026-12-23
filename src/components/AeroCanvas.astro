@@ -1,0 +1,160 @@
+<div
+  id="aero-canvas-root"
+  transition:persist="aero-canvas"
+  aria-hidden="true"
+  class="fixed inset-0 z-0 pointer-events-none"
+></div>
+
+<script>
+  import {
+    mountAeroScene,
+    type AeroMemoryInfo,
+    type AeroSceneController,
+    type RouteMode,
+  } from '../scripts/aeroScene';
+
+  const STORAGE_KEY = 'habibdev_webgl_fx';
+
+  interface AeroDebugHandle {
+    getMemoryInfo: () => AeroMemoryInfo | null;
+    getCanvasCount: () => number;
+    getRouteMode: () => RouteMode;
+  }
+
+  declare global {
+    interface Window {
+      __aeroDebug?: AeroDebugHandle;
+    }
+  }
+
+  let controller: AeroSceneController | null = null;
+  let webglAvailable = true;
+  let pageLoadBound = false;
+  let toggleAbort: AbortController | null = null;
+
+  function readStoredEnabled(): boolean {
+    try {
+      const value = window.localStorage.getItem(STORAGE_KEY);
+      if (value === 'off') {
+        return false;
+      }
+      if (value === 'on') {
+        return true;
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    return true;
+  }
+
+  function writeStoredEnabled(enabled: boolean): void {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  function readCurrentRouteMode(): RouteMode {
+    const mode = document.body.getAttribute('data-route-mode');
+    return mode === 'detail' ? 'detail' : 'home';
+  }
+
+  function updateToggleUI(button: HTMLButtonElement | null, enabled: boolean): void {
+    if (!button) {
+      return;
+    }
+    if (!webglAvailable) {
+      button.hidden = true;
+      return;
+    }
+    button.hidden = false;
+    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+
+    const label = button.querySelector('.fx-label');
+    if (label) {
+      label.textContent = enabled ? '3D: ON' : '3D: OFF';
+    }
+
+    const indicator = button.querySelector('.fx-indicator');
+    if (indicator instanceof HTMLElement) {
+      indicator.style.opacity = enabled ? '1' : '0.3';
+    }
+  }
+
+  function bindToggleButton(): void {
+    toggleAbort?.abort();
+    toggleAbort = new AbortController();
+
+    const toggleBtn = document.getElementById('fx-toggle');
+    if (!(toggleBtn instanceof HTMLButtonElement)) {
+      return;
+    }
+
+    if (!webglAvailable || !controller) {
+      toggleBtn.hidden = true;
+      return;
+    }
+
+    const currentEnabled = readStoredEnabled();
+    updateToggleUI(toggleBtn, currentEnabled);
+
+    toggleBtn.addEventListener(
+      'click',
+      () => {
+        if (!controller) {
+          return;
+        }
+        const nextEnabled = toggleBtn.getAttribute('aria-pressed') !== 'true';
+        writeStoredEnabled(nextEnabled);
+        controller.setEnabled(nextEnabled);
+        updateToggleUI(toggleBtn, nextEnabled);
+      },
+      { signal: toggleAbort.signal }
+    );
+  }
+
+  function initOrSyncAeroCanvas(): void {
+    const container = document.getElementById('aero-canvas-root');
+    if (!(container instanceof HTMLElement)) {
+      return;
+    }
+
+    const routeMode = readCurrentRouteMode();
+    const initialEnabled = readStoredEnabled();
+
+    if (!controller && webglAvailable) {
+      controller = mountAeroScene(container, {
+        initialEnabled,
+        initialRouteMode: routeMode,
+      });
+      if (!controller) {
+        webglAvailable = false;
+      }
+    } else if (controller) {
+      controller.setRouteMode(routeMode);
+      controller.resize();
+      controller.setEnabled(initialEnabled);
+    }
+
+    bindToggleButton();
+
+    window.__aeroDebug = {
+      getMemoryInfo: () => controller?.getMemoryInfo() ?? null,
+      getCanvasCount: () => document.querySelectorAll('#aero-canvas-root canvas').length,
+      getRouteMode: () => readCurrentRouteMode(),
+    };
+  }
+
+  if (!pageLoadBound) {
+    pageLoadBound = true;
+    document.addEventListener('astro:page-load', initOrSyncAeroCanvas);
+    window.addEventListener('beforeunload', () => {
+      toggleAbort?.abort();
+      controller?.destroy();
+      controller = null;
+    });
+  }
+
+  initOrSyncAeroCanvas();
+</script>

@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, type ProjectItem } from '../../data/profile';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prevProject: index > 0 ? projects[index - 1] : null,
+      nextProject: index < projects.length - 1 ? projects[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+  prevProject: ProjectItem | null;
+  nextProject: ProjectItem | null;
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+---
+
+<BaseLayout
+  title={`${project.title} — Muhammad Habib`}
+  description={project.summary}
+  routeMode="detail"
+>
+  <section class="relative z-10 bg-transparent pb-12 pt-10 md:pb-16 md:pt-14">
+    <div class="layout-container">
+      <!-- Back link -->
+      <div class="mb-8" data-reveal style="--reveal-delay: 0ms">
+        <a
+          href="/#work"
+          class="inline-flex items-center gap-2 rounded-full border border-[rgba(148,174,204,0.48)] bg-[rgba(255,255,255,0.68)] px-3.5 py-1.5 font-mono text-xs tracking-[0.04em] text-ink-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] transition-all hover:border-[rgba(29,91,255,0.42)] hover:text-cobalt"
+        >
+          <span aria-hidden="true">&lt;-</span>
+          <span>RETURN://HOME</span>
+        </a>
+      </div>
+
+      <!-- Case Study Frosted Window -->
+      <article class="aero-panel group" data-reveal style="--reveal-delay: 70ms">
+        <div class="retro-window-bar">
+          <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-secondary">
+            <span class="shrink-0 text-cobalt">{project.circledIndex}</span>
+            <span class="truncate">{project.index}</span>
+          </span>
+          <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+            <span class="window-dot window-dot-pearl"></span>
+            <span class="window-dot window-dot-aqua"></span>
+            <span class="window-dot window-dot-silver"></span>
+          </div>
+        </div>
+
+        {
+          project.previewImage && (
+            <div class="px-6 pt-6 md:px-10 md:pt-10">
+              <div class="aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[rgba(148,174,204,0.44)] bg-[rgba(232,242,252,0.5)]">
+                <img
+                  src={project.previewImage}
+                  alt={`${project.title} preview`}
+                  class="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+          )
+        }
+
+        <div class="p-6 md:p-10">
+          <header class="border-b border-[rgba(148,174,204,0.34)] pb-8">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs">
+              <span class="inline-flex items-center rounded-full border border-[rgba(29,91,255,0.2)] bg-[rgba(29,91,255,0.06)] px-2.5 py-0.5 text-cobalt">
+                {project.badge}
+              </span>
+              <span class="text-ink-muted" aria-hidden="true">/</span>
+              <span class="text-ink-muted">{project.year}</span>
+            </div>
+
+            <h1 class="mt-4 text-3xl font-bold tracking-[-0.03em] text-ink-primary sm:text-4xl md:text-[2.65rem] md:leading-[1.12]">
+              {project.title}
+            </h1>
+
+            <p class="mt-4 max-w-[66ch] text-[15px] leading-[1.68] text-ink-secondary sm:text-base">
+              {project.summary}
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <ul class="flex flex-wrap items-center gap-2" aria-label="Architecture stack">
+                {project.tags.map((tag) => (
+                  <li class="mono-chip">{tag}</li>
+                ))}
+              </ul>
+
+              <div class="flex flex-wrap items-center gap-3">
+                {
+                  project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="aero-btn aero-btn-secondary !min-h-[38px] !px-4 !text-xs font-mono"
+                    >
+                      <span>Source / Profile</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  )
+                }
+                {
+                  project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="aero-btn aero-btn-primary !min-h-[38px] !px-4 !text-xs font-mono"
+                    >
+                      <span>Live Deployment</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  )
+                }
+              </div>
+            </div>
+          </header>
+
+          <!-- Narrative Case Study Sections -->
+          <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
+            <div class="space-y-8 md:col-span-8">
+              <div>
+                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
+                  01 // CONTEXT &amp; PROBLEM
+                </p>
+                <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-ink-secondary">
+                  {project.caseStudy.contextProblem}
+                </p>
+              </div>
+
+              <div>
+                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
+                  02 // APPROACH &amp; ARCHITECTURE
+                </p>
+                <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-ink-secondary">
+                  {project.caseStudy.approachArchitecture}
+                </p>
+              </div>
+
+              <div>
+                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
+                  03 // KEY OUTCOMES &amp; TECHNICAL HIGHLIGHTS
+                </p>
+                <ul class="mt-3 space-y-3">
+                  {
+                    project.caseStudy.highlights.map((item) => (
+                      <li class="flex items-start gap-3 text-[15px] leading-[1.65] text-ink-secondary">
+                        <span
+                          class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-aqua"
+                          aria-hidden="true"
+                        ></span>
+                        <span>{item}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            </div>
+
+            <aside class="space-y-6 md:col-span-4 md:border-l md:border-[rgba(148,174,204,0.34)] md:pl-8">
+              <div>
+                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-orchid">
+                  {project.caseStudy.roleLabel.toUpperCase()}
+                </p>
+                <p class="mt-2.5 text-sm leading-[1.65] text-ink-secondary">
+                  {project.caseStudy.roleAndFocus}
+                </p>
+              </div>
+
+              <div class="border-t border-[rgba(148,174,204,0.34)] pt-5">
+                <p class="font-mono text-[11px] tracking-[0.08em] text-ink-muted">
+                  NODE METADATA
+                </p>
+                <dl class="mt-3 space-y-2 font-mono text-xs">
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-ink-muted">INDEX</dt>
+                    <dd class="text-cobalt">{project.circledIndex}</dd>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-ink-muted">YEAR</dt>
+                    <dd class="text-ink-primary">{project.year}</dd>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-ink-muted">SLUG</dt>
+                    <dd class="truncate text-ink-primary">{project.slug}</dd>
+                  </div>
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-ink-muted">STATUS</dt>
+                    <dd class="text-right text-cobalt">
+                      {project.featured ? 'FEATURED' : 'ARCHIVED_LOG'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </article>
+
+      <!-- Previous / Next System Logs -->
+      {
+        (prevProject || nextProject) && (
+          <nav
+            aria-label="Adjacent case studies"
+            class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
+            data-reveal
+            style="--reveal-delay: 140ms"
+          >
+            {prevProject ? (
+              <a
+                href={`/work/${prevProject.slug}`}
+                class="aero-panel aero-panel-interactive group flex flex-col gap-1.5 p-5"
+              >
+                <span class="font-mono text-[11px] tracking-[0.06em] text-ink-muted transition-colors group-hover:text-cobalt">
+                  &lt;- PREV_LOG {prevProject.circledIndex}
+                </span>
+                <span class="text-sm font-semibold text-ink-primary sm:text-[15px]">
+                  {prevProject.title}
+                </span>
+              </a>
+            ) : (
+              <div class="hidden sm:block" aria-hidden="true"></div>
+            )}
+
+            {nextProject && (
+              <a
+                href={`/work/${nextProject.slug}`}
+                class="aero-panel aero-panel-interactive group flex flex-col gap-1.5 p-5 sm:items-end sm:text-right"
+              >
+                <span class="font-mono text-[11px] tracking-[0.06em] text-ink-muted transition-colors group-hover:text-cobalt">
+                  {nextProject.circledIndex} NEXT_LOG -&gt;
+                </span>
+                <span class="text-sm font-semibold text-ink-primary sm:text-[15px]">
+                  {nextProject.title}
+                </span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
