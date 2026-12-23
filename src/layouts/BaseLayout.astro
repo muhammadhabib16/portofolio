@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import EditorialBackdrop from '../components/EditorialBackdrop.astro';
 import Navbar from '../components/Navbar.astro';
 import FooterConnect from '../components/FooterConnect.astro';
 import AeroCanvas from '../components/AeroCanvas.astro';
@@ -95,7 +96,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <ClientRouter />
   </head>
   <body id="top" data-route-mode={routeMode} class="min-h-screen flex flex-col">
-    <!-- Layer 0: Persistent 3D Optical CD & Frutiger Aqua Canvas -->
+    <!-- Layer 0a: Artistic Graphic Editorial Backdrop (pure SVG, both AERO & LITE) -->
+    <EditorialBackdrop />
+
+    <!-- Layer 0b: Persistent 3D Optical CD & Frutiger Aqua Canvas -->
     <AeroCanvas />
 
     <!-- Layer 40: Sticky Frosted Ice-Silver System Bar -->

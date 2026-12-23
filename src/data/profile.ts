@@ -50,6 +50,40 @@ export interface ContactLinks {
   linkedinLabel: string;
 }
 
+export interface TechStackEntry {
+  name: string;
+  role: string;
+}
+
+export interface TechStackCategory {
+  id: string;
+  tabCode: string;
+  title: string;
+  jpLabel: string;
+  tabClass: 'folder-tab-indigo' | 'folder-tab-green' | 'folder-tab-cyan' | 'folder-tab-yellow';
+  focus: string;
+  items: readonly TechStackEntry[];
+}
+
+export interface HonorHighlight {
+  index: string;
+  year: string;
+  jpTag: string;
+  title: string;
+  context: string;
+  accentClass: string;
+}
+
+export interface EducationAndNow {
+  education: {
+    degree: string;
+    institution: string;
+    location: string;
+    focus: string;
+  };
+  nowBuilding: readonly string[];
+}
+
 export const profileIdentity: ProfileIdentity = {
   nodeId: 'NODE://HABIBDEV',
   coordinatesTag: "0° 56' S · 100° 21' E // PADANG, ID",
@@ -203,6 +237,121 @@ export const contactLinks: ContactLinks = {
   email: 'mhabibmhabib05@gmail.com',
   linkedin: 'https://www.linkedin.com/in/muhammadhabib16',
   linkedinLabel: 'linkedin.com/in/muhammadhabib16',
+};
+
+export const techStackCategories: readonly TechStackCategory[] = [
+  {
+    id: 'languages',
+    tabCode: '01 // LANGUAGES',
+    title: 'Core Languages',
+    jpLabel: '言語',
+    tabClass: 'folder-tab-indigo',
+    focus: 'Type-safe systems programming, web architecture, dan fondasi algoritma.',
+    items: [
+      { name: 'TypeScript', role: 'Strict frontend & Node.js tooling' },
+      { name: 'Rust', role: 'Local-first desktop backend (EVA)' },
+      { name: 'Kotlin', role: 'Offline-first Android & mentoring' },
+      { name: 'Java', role: 'Teaching assistant & workshop OOP' },
+      { name: 'SQL', role: 'Relational & vector data modeling' },
+    ],
+  },
+  {
+    id: 'fullstack',
+    tabCode: '02 // FULL-STACK',
+    title: 'Web & Content Systems',
+    jpLabel: 'ウェブ',
+    tabClass: 'folder-tab-green',
+    focus: 'Dari portal akademik headless CMS hingga aplikasi web server-rendered cepat.',
+    items: [
+      { name: 'Next.js', role: 'Production academic web portal' },
+      { name: 'Astro', role: 'Fast static & creative web sites' },
+      { name: 'Express.js', role: 'REST APIs & backend web services' },
+      { name: 'HTMX', role: 'Lightweight partial DOM updates' },
+      { name: 'Strapi', role: 'Headless CMS content workflows' },
+      { name: 'Meilisearch', role: 'Instant full-text search engine' },
+    ],
+  },
+  {
+    id: 'mobile-ai',
+    tabCode: '03 // MOBILE & AI',
+    title: 'Offline-First & Local AI',
+    jpLabel: '応用',
+    tabClass: 'folder-tab-cyan',
+    focus: 'Sistem tangguh tanpa ketergantungan cloud penuh dan latensi rendah di perangkat.',
+    items: [
+      { name: 'Android', role: 'Evacuation routing mobile app' },
+      { name: 'Flutter', role: 'Bootcamp mobile mentoring stack' },
+      { name: 'Tauri v2', role: 'Lightweight desktop AI shell' },
+      { name: 'Ollama', role: 'Local LLM inference runtime' },
+      { name: 'sqlite-vec', role: 'On-device semantic vector memory' },
+      { name: 'OSMnx / NetworkX', role: 'Precomputed road-graph pipeline' },
+    ],
+  },
+  {
+    id: 'infra',
+    tabCode: '04 // INFRA',
+    title: 'Deployment & Data Layer',
+    jpLabel: '基盤',
+    tabClass: 'folder-tab-yellow',
+    focus: 'Containerization, reverse proxy, dan penyimpanan reliabel untuk deployment nyata.',
+    items: [
+      { name: 'Docker', role: 'Multi-service app containers' },
+      { name: 'Nginx', role: 'Reverse proxy & static routing' },
+      { name: 'Linux', role: 'Server ops & dev environments' },
+      { name: 'Git', role: 'Team collaboration & versioning' },
+      { name: 'MySQL', role: 'Production CMS relational store' },
+      { name: 'SQLite', role: 'Embedded offline & desktop DB' },
+    ],
+  },
+];
+
+export const honorHighlights: readonly HonorHighlight[] = [
+  {
+    index: '01',
+    year: '2026',
+    jpTag: '全国決勝',
+    title: 'Finalis Nasional GEMASTIK XIX',
+    context: 'Divisi Pengembangan Perangkat Lunak bersama tim AkuSukaProject (SiagaPadang).',
+    accentClass: 'bg-[#2b2da8] text-white',
+  },
+  {
+    index: '02',
+    year: '2026',
+    jpTag: '研究室',
+    title: 'Asisten Lab LSD Unand',
+    context: 'Menyusun modul & mengajar praktikum Dasar Pemrograman serta Struktur Data & Algoritma.',
+    accentClass: 'bg-[#22c55e] text-[#062814]',
+  },
+  {
+    index: '03',
+    year: '2025–2026',
+    jpTag: '指導',
+    title: 'Mentor Mobile UKM Neo Telemetri',
+    context: 'Membimbing bootcamp Android (Kotlin & Flutter) dan kesekretariatan organisasi IT.',
+    accentClass: 'bg-[#28c4ff] text-[#0c1033]',
+  },
+  {
+    index: '04',
+    year: '2026',
+    jpTag: '講師',
+    title: 'Instruktur Metro Institute',
+    context: 'Mengajar workshop Java & HTML/CSS serta merancang rubrik capstone e-commerce.',
+    accentClass: 'bg-[#facc15] text-[#0c1033]',
+  },
+];
+
+export const educationAndNow: EducationAndNow = {
+  education: {
+    degree: 'S1 Sistem Informasi',
+    institution: 'Universitas Andalas',
+    location: 'Padang, Indonesia',
+    focus: 'Rekayasa Perangkat Lunak, Sistem Informasi Enterprise, dan Sistem Terapan.',
+  },
+  nowBuilding: [
+    'Merancang memori semantik lokal & hybrid LLM routing pada EVA (Rust + Tauri v2 + sqlite-vec).',
+    'Mengembangkan sistem & modul praktikum di Laboratory of Systems Development (LSD) Unand.',
+    'Terbuka untuk kolaborasi proyek perangkat lunak & kesempatan magang SWE 2026.',
+  ],
 };
 
 export function getProjectBySlug(slug: string): ProjectItem | undefined {

@@ -18,7 +18,166 @@ const MAX_VELOCITY_SKEW_DEG = 1.6;
 
 let lifecycleBound = false;
 let toggleAbort: AbortController | null = null;
+let widgetAbort: AbortController | null = null;
+let toastTimerId: number | null = null;
+let copyResetTimerId: number | null = null;
 let currentCleanup: (() => void) | null = null;
+
+function teardownWidgets(): void {
+  widgetAbort?.abort();
+  widgetAbort = null;
+  if (toastTimerId !== null) {
+    window.clearTimeout(toastTimerId);
+    toastTimerId = null;
+  }
+  if (copyResetTimerId !== null) {
+    window.clearTimeout(copyResetTimerId);
+    copyResetTimerId = null;
+  }
+}
+
+async function copyTextSafe(text: string): Promise<boolean> {
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    return false;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function bindInteractiveWidgets(): void {
+  teardownWidgets();
+  widgetAbort = new AbortController();
+  const { signal } = widgetAbort;
+
+  // 1. Tech Stack Interactive Folder Tabs (works in BOTH MODE: AERO & MODE: LITE)
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stack-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-panel]'));
+
+  const activateTab = (targetId: string, shouldFocus: boolean): void => {
+    tabs.forEach((tab) => {
+      const isSelected = tab.dataset.stackTab === targetId;
+      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      tab.tabIndex = isSelected ? 0 : -1;
+      if (isSelected && shouldFocus) {
+        tab.focus();
+      }
+    });
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panels.forEach((panel) => {
+      const isMatch = panel.dataset.stackPanel === targetId;
+      panel.hidden = !isMatch;
+      if (isMatch && getPerfMode() === 'aero' && !reduceMotion) {
+        gsap.fromTo(
+          panel,
+          { x: 18, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.32,
+            ease: 'expo.out',
+            clearProps: 'transform,opacity',
+          }
+        );
+      }
+    });
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener(
+      'click',
+      () => {
+        const id = tab.dataset.stackTab;
+        if (id) {
+          activateTab(id, false);
+        }
+      },
+      { signal }
+    );
+
+    tab.addEventListener(
+      'keydown',
+      (event: KeyboardEvent) => {
+        if (tabs.length === 0) {
+          return;
+        }
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        }
+        if (nextIndex >= 0) {
+          event.preventDefault();
+          const nextId = tabs[nextIndex]?.dataset.stackTab;
+          if (nextId) {
+            activateTab(nextId, true);
+          }
+        }
+      },
+      { signal }
+    );
+  });
+
+  // 2. 1-Click Copy Email + Persona Toast (works in BOTH MODE: AERO & MODE: LITE)
+  const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-email]'));
+  const toastEl = document.getElementById('persona-toast');
+  const toastTextEl = toastEl?.querySelector<HTMLElement>('[data-toast-text]');
+
+  const showToast = (message: string): void => {
+    if (!toastEl) {
+      return;
+    }
+    if (toastTextEl) {
+      toastTextEl.textContent = message;
+    }
+    toastEl.classList.add('is-visible');
+    if (toastTimerId !== null) {
+      window.clearTimeout(toastTimerId);
+    }
+    toastTimerId = window.setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+      toastTimerId = null;
+    }, 2400);
+  };
+
+  for (const btn of copyButtons) {
+    btn.addEventListener(
+      'click',
+      async () => {
+        const email = btn.dataset.copyEmail;
+        if (!email) {
+          return;
+        }
+        const ok = await copyTextSafe(email);
+        const labelEl = btn.querySelector<HTMLElement>('[data-copy-label]');
+        if (labelEl) {
+          labelEl.textContent = ok ? 'COPIED ✓' : 'COPY FAILED';
+        }
+        showToast(ok ? 'EMAIL COPIED // コピー完了' : 'PLEASE COPY MANUALLY');
+
+        if (copyResetTimerId !== null) {
+          window.clearTimeout(copyResetTimerId);
+        }
+        copyResetTimerId = window.setTimeout(() => {
+          if (labelEl) {
+            labelEl.textContent = 'COPY EMAIL';
+          }
+          copyResetTimerId = null;
+        }, 2000);
+      },
+      { signal }
+    );
+  }
+}
 
 function readRouteMode(): RouteMode {
   return document.body.getAttribute('data-route-mode') === 'detail' ? 'detail' : 'home';
@@ -709,6 +868,7 @@ export function setupScrollChoreographyLifecycle(): void {
   lifecycleBound = true;
 
   document.addEventListener('astro:before-swap', () => {
+    teardownWidgets();
     teardownCurrent();
   });
 
@@ -719,6 +879,7 @@ export function setupScrollChoreographyLifecycle(): void {
   document.addEventListener('astro:page-load', () => {
     syncPerfAttribute();
     bindPerfToggle();
+    bindInteractiveWidgets();
     teardownCurrent();
     currentCleanup = initScrollChoreography();
   });

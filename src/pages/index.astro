@@ -2,20 +2,22 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ProjectWindow from '../components/ProjectWindow.astro';
+import TechStackMatrix from '../components/TechStackMatrix.astro';
+import HonorsAndLab from '../components/HonorsAndLab.astro';
 import ExperienceLog from '../components/ExperienceLog.astro';
 import { projects } from '../data/profile';
 
 const ribbonItems = [
-  'FULL-STACK SYSTEMS',
-  'OFFLINE-FIRST MOBILE',
-  'LOCAL-FIRST AI',
-  'CREATIVE WEB ENGINEERING',
-  'GRAPH ROUTING',
-  'UI / UX SYSTEMS',
-  'FULL-STACK SYSTEMS',
-  'OFFLINE-FIRST MOBILE',
-  'LOCAL-FIRST AI',
-  'CREATIVE WEB ENGINEERING',
+  { text: 'FULL-STACK SYSTEMS', jp: '設計' },
+  { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
+  { text: 'LOCAL-FIRST AI', jp: '応用' },
+  { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
+  { text: 'GRAPH ROUTING', jp: '探索' },
+  { text: 'UI / UX SYSTEMS', jp: '表現' },
+  { text: 'FULL-STACK SYSTEMS', jp: '設計' },
+  { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
+  { text: 'LOCAL-FIRST AI', jp: '応用' },
+  { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
 ] as const;
 ---
 
@@ -27,9 +29,12 @@ const ribbonItems = [
     <div class="persona-ribbon-track" data-kinetic-track>
       {
         ribbonItems.map((item, idx) => (
-          <span class="inline-flex items-center gap-4 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+          <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
             <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
-            <span>{item}</span>
+            <span>{item.text}</span>
+            <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+              {item.jp}
+            </span>
           </span>
         ))
       }
@@ -75,15 +80,18 @@ const ribbonItems = [
 
       <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span class="graphic-stamp mb-3">
-            <span>CATALOG</span>
-            <span class="opacity-45">//</span>
-            <span>{String(projects.length).padStart(2, '0')}</span>
-          </span>
+          <div class="mb-3 flex flex-wrap items-center gap-2.5">
+            <span class="graphic-stamp">
+              <span>CATALOG</span>
+              <span class="opacity-45">//</span>
+              <span>{String(projects.length).padStart(2, '0')}</span>
+            </span>
+            <span class="jp-kicker">制作実績</span>
+          </div>
           <h2
             id="work-heading"
             data-persona-heading
-            class="mt-2 font-eva-display text-3xl sm:text-[2.65rem]"
+            class="font-eva-display text-3xl sm:text-[2.65rem]"
           >
             <span class="font-eva-condensed">Selected Work</span>
           </h2>
@@ -106,5 +114,7 @@ const ribbonItems = [
     </div>
   </section>
 
+  <TechStackMatrix />
+  <HonorsAndLab />
   <ExperienceLog />
 </BaseLayout>

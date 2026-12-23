@@ -39,7 +39,7 @@ const isHome = currentPath === '/';
           {contactLinks.domainLabel}
         </span>
         <span class="hidden font-mono text-[9.5px] tracking-[0.12em] text-ink-muted sm:block">
-          PORTFOLIO // 2026
+          PORTFOLIO · 制作記録
         </span>
       </span>
       <span class="sr-only">{profileIdentity.name}</span>
@@ -48,6 +48,9 @@ const isHome = currentPath === '/';
     <nav aria-label="Primary navigation" class="flex shrink-0 items-center gap-2 sm:gap-3">
       <a href={isHome ? '#work' : '/#work'} class="persona-nav-link hidden sm:inline-block">
         WORK
+      </a>
+      <a href={isHome ? '#stack' : '/#stack'} class="persona-nav-link hidden md:inline-block">
+        STACK
       </a>
       <a href={isHome ? '#log' : '/#log'} class="persona-nav-link hidden sm:inline-block">
         LOG
