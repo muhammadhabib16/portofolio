@@ -246,46 +246,196 @@
     pointer-events: none;
   }
 
-  /* Interactive Tech Stack Folder Tab Buttons */
-  .stack-tab-btn {
+  /* Staggered Physical File Folder Deck (inspired by layered showcase folders) */
+  .folder-deck {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    isolation: isolate;
+  }
+
+  .folder-sheet {
+    position: relative;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .folder-sheet + .folder-sheet {
+    margin-top: -42px;
+  }
+
+  .folder-sheet[data-open='false']:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+
+  .folder-sheet-ear-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    cursor: pointer;
+  }
+
+  .folder-sheet-ear {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.5rem 0.9rem;
-    border-radius: 10px 14px 0 0;
-    border: 1.5px solid rgba(43, 45, 168, 0.24);
-    border-bottom: 0;
-    background: #eef2ff;
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    height: 36px;
+    padding: 0 18px;
+    margin-left: var(--tab-offset-mobile, 4%);
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--sheet-bg);
+    color: var(--sheet-fg);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
     cursor: pointer;
-    transition:
-      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease;
+    box-shadow: 0 -6px 18px rgba(12, 16, 51, 0.1);
   }
 
-  .stack-tab-btn:hover {
-    transform: translate3d(0, -2px, 0);
-    color: var(--brand-indigo);
-    border-color: var(--brand-indigo);
+  @media (min-width: 640px) {
+    .folder-sheet-ear {
+      margin-left: var(--tab-offset-desktop, 4%);
+      padding: 0 22px;
+      font-size: 13px;
+    }
   }
 
-  .stack-tab-btn[aria-selected='true'] {
-    background: var(--brand-indigo);
-    border-color: var(--brand-indigo);
-    color: #ffffff;
-    transform: translate3d(0, -2px, 0);
-    box-shadow: 0 -4px 14px rgba(43, 45, 168, 0.18);
+  /* Smooth concave inverse-fillet shoulder curves left & right */
+  .folder-sheet-ear::before,
+  .folder-sheet-ear::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
   }
 
-  .stack-tab-btn[aria-selected='true'] .stack-tab-jp {
-    color: var(--accent-yellow);
+  .folder-sheet-ear::before {
+    left: -16px;
+    background: radial-gradient(circle at 0 0, transparent 15.5px, var(--sheet-bg) 16px);
+  }
+
+  .folder-sheet-ear::after {
+    right: -16px;
+    background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--sheet-bg) 16px);
+  }
+
+  .folder-sheet-ear:focus-visible {
+    outline: 2px solid var(--accent-yellow);
+    outline-offset: 2px;
+  }
+
+  .folder-sheet-body {
+    position: relative;
+    z-index: 1;
+    margin-top: -1px;
+    overflow: hidden;
+    border-radius: 16px 16px 0 0;
+    background-color: var(--sheet-bg);
+    background-image: var(--sheet-gradient);
+    background-size: 100% 100%;
+    color: var(--sheet-fg);
+    box-shadow:
+      inset 0 1px 0 var(--sheet-highlight),
+      0 -8px 20px rgba(12, 16, 51, 0.14),
+      0 12px 26px rgba(43, 45, 168, 0.12);
+  }
+
+  .folder-sheet:last-child .folder-sheet-body {
+    border-radius: 16px;
+  }
+
+  .folder-sheet-body h3 {
+    color: var(--sheet-fg);
+  }
+
+  .folder-sheet-shoulder {
+    height: 54px;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .folder-sheet:last-child[data-open='false'] .folder-sheet-shoulder {
+    height: 32px;
+  }
+
+  .folder-sheet[data-open='true'] .folder-sheet-shoulder {
+    height: 16px;
+    cursor: default;
+  }
+
+  .folder-sheet[data-open='true']:not(:last-child) .folder-sheet-body {
+    padding-bottom: 44px;
+  }
+
+  /* 4 Cascading Folder Color Themes (Deep Indigo -> White -> Sky Cyan -> Brand Indigo) */
+  .folder-theme-deep {
+    --sheet-bg: #1b1e82;
+    --sheet-fg: #ffffff;
+    --sheet-muted: #c7d2fe;
+    --sheet-highlight: rgba(255, 255, 255, 0.18);
+    --sheet-gradient: linear-gradient(180deg, #1b1e82 0%, #141664 100%);
+    --sheet-chip-bg: rgba(255, 255, 255, 0.1);
+    --sheet-chip-border: rgba(255, 255, 255, 0.24);
+    --sheet-chip-accent: #facc15;
+    --sheet-divider: rgba(255, 255, 255, 0.18);
+  }
+
+  .folder-theme-white {
+    --sheet-bg: #ffffff;
+    --sheet-fg: #0c1033;
+    --sheet-muted: #4b5582;
+    --sheet-highlight: #ffffff;
+    --sheet-gradient: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+    --sheet-chip-bg: #eef2ff;
+    --sheet-chip-border: rgba(43, 45, 168, 0.22);
+    --sheet-chip-accent: #2b2da8;
+    --sheet-divider: rgba(43, 45, 168, 0.15);
+  }
+
+  .folder-theme-cyan {
+    --sheet-bg: #0ea5e9;
+    --sheet-fg: #ffffff;
+    --sheet-muted: #e0f2fe;
+    --sheet-highlight: rgba(255, 255, 255, 0.34);
+    --sheet-gradient: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+    --sheet-chip-bg: rgba(255, 255, 255, 0.14);
+    --sheet-chip-border: rgba(255, 255, 255, 0.32);
+    --sheet-chip-accent: #facc15;
+    --sheet-divider: rgba(255, 255, 255, 0.24);
+  }
+
+  .folder-theme-indigo {
+    --sheet-bg: #2b2da8;
+    --sheet-fg: #ffffff;
+    --sheet-muted: #dbeafe;
+    --sheet-highlight: rgba(255, 255, 255, 0.22);
+    --sheet-gradient: linear-gradient(180deg, #2b2da8 0%, #1d208a 100%);
+    --sheet-chip-bg: rgba(255, 255, 255, 0.11);
+    --sheet-chip-border: rgba(255, 255, 255, 0.24);
+    --sheet-chip-accent: #28c4ff;
+    --sheet-divider: rgba(255, 255, 255, 0.18);
+  }
+
+  .folder-item-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--sheet-chip-border);
+    background: var(--sheet-chip-bg);
+    transition: transform 180ms ease, border-color 180ms ease;
+  }
+
+  .folder-item-tile:hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: var(--sheet-chip-accent);
   }
 
   /* Persona Toast Notification (1-click Copy Email) */
@@ -681,32 +831,32 @@
     transition: opacity 450ms ease;
   }
 
-  /* Full-Section 11-Stop Cubic S-Curve Descent into Royal-Cobalt Footer (#002f9b) */
+  /* Full-Section 11-Stop Cubic S-Curve Descent into Indigo Footer (#292ea7) */
   .connect-sky-descent {
     background: linear-gradient(
       180deg,
-      rgba(0, 47, 155, 0) 0%,
-      rgba(43, 45, 168, 0.03) 14%,
-      rgba(43, 45, 168, 0.08) 26%,
-      rgba(36, 46, 166, 0.16) 38%,
-      rgba(28, 46, 163, 0.28) 50%,
-      rgba(20, 46, 160, 0.44) 61%,
-      rgba(12, 46, 158, 0.62) 71%,
-      rgba(6, 47, 156, 0.78) 80%,
-      rgba(2, 47, 155, 0.9) 88%,
-      rgba(0, 47, 155, 0.97) 95%,
-      #002f9b 100%
+      rgba(41, 46, 167, 0) 0%,
+      rgba(41, 46, 167, 0.015) 14%,
+      rgba(41, 46, 167, 0.05) 26%,
+      rgba(41, 46, 167, 0.12) 38%,
+      rgba(41, 46, 167, 0.23) 50%,
+      rgba(41, 46, 167, 0.38) 61%,
+      rgba(41, 46, 167, 0.56) 71%,
+      rgba(41, 46, 167, 0.74) 80%,
+      rgba(41, 46, 167, 0.89) 88%,
+      rgba(41, 46, 167, 0.97) 95%,
+      #292ea7 100%
     );
   }
 
-  /* Solid Royal-Cobalt Sky Footer (matched 1:1 to coastal_city_v3 sky #002f9b) */
+  /* Solid Electric-Indigo Footer (matched 1:1 to restyled panorama sky #292ea7) */
   .site-footer {
-    background: #002f9b;
+    background: #292ea7;
     color: #eef6ff;
   }
 
   .site-footer-bottom-scrim {
-    background: linear-gradient(180deg, transparent 0%, rgba(2, 24, 94, 0.72) 100%);
+    background: linear-gradient(180deg, transparent 0%, rgba(12, 16, 51, 0.72) 100%);
   }
 
   /* Crisp Metadata Tag Chip */
@@ -829,7 +979,7 @@ html[data-perf='aero'][data-webgl-ready='true'] .hero-lite-ring {
 
 /* Graceful MODE: LITE CSS Contract — Crisp Editorial Print White + #2b2da8 */
 html[data-perf='lite'] .site-footer {
-  background: #002f9b;
+  background: #292ea7;
 }
 
 html[data-perf='lite'] .aero-panel {

@@ -53,79 +53,101 @@ function bindInteractiveWidgets(): void {
   widgetAbort = new AbortController();
   const { signal } = widgetAbort;
 
-  // 1. Tech Stack Interactive Folder Tabs (works in BOTH MODE: AERO & MODE: LITE)
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stack-tab]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-panel]'));
+  // 1. Staggered Physical Folder Deck (works in BOTH MODE: AERO & MODE: LITE)
+  const sheets = Array.from(document.querySelectorAll<HTMLElement>('[data-folder-sheet]'));
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-folder-trigger]'));
+  const shoulders = Array.from(document.querySelectorAll<HTMLElement>('[data-folder-shoulder]'));
 
-  const activateTab = (targetId: string, shouldFocus: boolean): void => {
-    tabs.forEach((tab) => {
-      const isSelected = tab.dataset.stackTab === targetId;
-      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-      tab.tabIndex = isSelected ? 0 : -1;
-      if (isSelected && shouldFocus) {
-        tab.focus();
-      }
-    });
-
+  const openFolder = (targetId: string, shouldFocus: boolean): void => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    panels.forEach((panel) => {
-      const isMatch = panel.dataset.stackPanel === targetId;
-      panel.hidden = !isMatch;
-      if (isMatch && getPerfMode() === 'aero' && !reduceMotion) {
-        gsap.fromTo(
-          panel,
-          { x: 18, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.32,
-            ease: 'expo.out',
-            clearProps: 'transform,opacity',
-          }
-        );
+
+    for (const sheet of sheets) {
+      const sheetId = sheet.dataset.folderSheet;
+      const isMatch = sheetId === targetId;
+      sheet.dataset.open = isMatch ? 'true' : 'false';
+
+      const content = sheet.querySelector<HTMLElement>('[data-folder-content]');
+      if (content) {
+        const wasHidden = content.hidden;
+        content.hidden = !isMatch;
+        if (isMatch && wasHidden && getPerfMode() === 'aero' && !reduceMotion) {
+          gsap.fromTo(
+            content,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.34,
+              ease: 'expo.out',
+              clearProps: 'transform,opacity',
+            }
+          );
+        }
       }
-    });
+    }
+
+    for (const trigger of triggers) {
+      const isMatch = trigger.dataset.folderTrigger === targetId;
+      trigger.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+      if (isMatch && shouldFocus) {
+        trigger.focus();
+      }
+    }
   };
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener(
+  triggers.forEach((trigger, index) => {
+    trigger.addEventListener(
       'click',
-      () => {
-        const id = tab.dataset.stackTab;
+      (event) => {
+        event.stopPropagation();
+        const id = trigger.dataset.folderTrigger;
         if (id) {
-          activateTab(id, false);
+          openFolder(id, false);
         }
       },
       { signal }
     );
 
-    tab.addEventListener(
+    trigger.addEventListener(
       'keydown',
       (event: KeyboardEvent) => {
-        if (tabs.length === 0) {
+        if (triggers.length === 0) {
           return;
         }
         let nextIndex = -1;
-        if (event.key === 'ArrowRight') {
-          nextIndex = (index + 1) % tabs.length;
-        } else if (event.key === 'ArrowLeft') {
-          nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % triggers.length;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + triggers.length) % triggers.length;
         } else if (event.key === 'Home') {
           nextIndex = 0;
         } else if (event.key === 'End') {
-          nextIndex = tabs.length - 1;
+          nextIndex = triggers.length - 1;
         }
         if (nextIndex >= 0) {
           event.preventDefault();
-          const nextId = tabs[nextIndex]?.dataset.stackTab;
+          const nextId = triggers[nextIndex]?.dataset.folderTrigger;
           if (nextId) {
-            activateTab(nextId, true);
+            openFolder(nextId, true);
           }
         }
       },
       { signal }
     );
   });
+
+  for (const shoulder of shoulders) {
+    shoulder.addEventListener(
+      'click',
+      () => {
+        const id = shoulder.dataset.folderShoulder;
+        if (id) {
+          openFolder(id, false);
+        }
+      },
+      { signal }
+    );
+  }
 
   // 2. 1-Click Copy Email + Persona Toast (works in BOTH MODE: AERO & MODE: LITE)
   const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-email]'));

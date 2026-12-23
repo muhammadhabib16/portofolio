@@ -58,9 +58,14 @@ export interface TechStackEntry {
 export interface TechStackCategory {
   id: string;
   tabCode: string;
+  shortLabel: string;
   title: string;
   jpLabel: string;
-  tabClass: 'folder-tab-indigo' | 'folder-tab-green' | 'folder-tab-cyan' | 'folder-tab-yellow';
+  sheetTheme:
+    | 'folder-theme-deep'
+    | 'folder-theme-white'
+    | 'folder-theme-cyan'
+    | 'folder-theme-indigo';
   focus: string;
   items: readonly TechStackEntry[];
 }
@@ -242,10 +247,11 @@ export const contactLinks: ContactLinks = {
 export const techStackCategories: readonly TechStackCategory[] = [
   {
     id: 'languages',
-    tabCode: '01 // LANGUAGES',
+    tabCode: '01',
+    shortLabel: 'Languages',
     title: 'Core Languages',
     jpLabel: '言語',
-    tabClass: 'folder-tab-indigo',
+    sheetTheme: 'folder-theme-deep',
     focus: 'Type-safe systems programming, web architecture, dan fondasi algoritma.',
     items: [
       { name: 'TypeScript', role: 'Strict frontend & Node.js tooling' },
@@ -256,27 +262,29 @@ export const techStackCategories: readonly TechStackCategory[] = [
     ],
   },
   {
-    id: 'fullstack',
-    tabCode: '02 // FULL-STACK',
-    title: 'Web & Content Systems',
-    jpLabel: 'ウェブ',
-    tabClass: 'folder-tab-green',
-    focus: 'Dari portal akademik headless CMS hingga aplikasi web server-rendered cepat.',
+    id: 'infra',
+    tabCode: '02',
+    shortLabel: 'Infra & Data',
+    title: 'Deployment & Data Layer',
+    jpLabel: '基盤',
+    sheetTheme: 'folder-theme-white',
+    focus: 'Containerization, reverse proxy, dan penyimpanan reliabel untuk deployment nyata.',
     items: [
-      { name: 'Next.js', role: 'Production academic web portal' },
-      { name: 'Astro', role: 'Fast static & creative web sites' },
-      { name: 'Express.js', role: 'REST APIs & backend web services' },
-      { name: 'HTMX', role: 'Lightweight partial DOM updates' },
-      { name: 'Strapi', role: 'Headless CMS content workflows' },
-      { name: 'Meilisearch', role: 'Instant full-text search engine' },
+      { name: 'Docker', role: 'Multi-service app containers' },
+      { name: 'Nginx', role: 'Reverse proxy & static routing' },
+      { name: 'Linux', role: 'Server ops & dev environments' },
+      { name: 'Git', role: 'Team collaboration & versioning' },
+      { name: 'MySQL', role: 'Production CMS relational store' },
+      { name: 'SQLite', role: 'Embedded offline & desktop DB' },
     ],
   },
   {
     id: 'mobile-ai',
-    tabCode: '03 // MOBILE & AI',
+    tabCode: '03',
+    shortLabel: 'Mobile & AI',
     title: 'Offline-First & Local AI',
     jpLabel: '応用',
-    tabClass: 'folder-tab-cyan',
+    sheetTheme: 'folder-theme-cyan',
     focus: 'Sistem tangguh tanpa ketergantungan cloud penuh dan latensi rendah di perangkat.',
     items: [
       { name: 'Android', role: 'Evacuation routing mobile app' },
@@ -288,19 +296,20 @@ export const techStackCategories: readonly TechStackCategory[] = [
     ],
   },
   {
-    id: 'infra',
-    tabCode: '04 // INFRA',
-    title: 'Deployment & Data Layer',
-    jpLabel: '基盤',
-    tabClass: 'folder-tab-yellow',
-    focus: 'Containerization, reverse proxy, dan penyimpanan reliabel untuk deployment nyata.',
+    id: 'fullstack',
+    tabCode: '04',
+    shortLabel: 'Full-Stack',
+    title: 'Web & Content Systems',
+    jpLabel: 'ウェブ',
+    sheetTheme: 'folder-theme-indigo',
+    focus: 'Dari portal akademik headless CMS hingga aplikasi web server-rendered cepat.',
     items: [
-      { name: 'Docker', role: 'Multi-service app containers' },
-      { name: 'Nginx', role: 'Reverse proxy & static routing' },
-      { name: 'Linux', role: 'Server ops & dev environments' },
-      { name: 'Git', role: 'Team collaboration & versioning' },
-      { name: 'MySQL', role: 'Production CMS relational store' },
-      { name: 'SQLite', role: 'Embedded offline & desktop DB' },
+      { name: 'Next.js', role: 'Production academic web portal' },
+      { name: 'Astro', role: 'Fast static & creative web sites' },
+      { name: 'Express.js', role: 'REST APIs & backend web services' },
+      { name: 'HTMX', role: 'Lightweight partial DOM updates' },
+      { name: 'Strapi', role: 'Headless CMS content workflows' },
+      { name: 'Meilisearch', role: 'Instant full-text search engine' },
     ],
   },
 ];
