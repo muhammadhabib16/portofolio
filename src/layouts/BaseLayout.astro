@@ -3,6 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import EditorialBackdrop from '../components/EditorialBackdrop.astro';
 import Navbar from '../components/Navbar.astro';
+import WalkmanPlayer from '../components/WalkmanPlayer.astro';
 import FooterConnect from '../components/FooterConnect.astro';
 import AeroCanvas from '../components/AeroCanvas.astro';
 import { contactLinks } from '../data/profile';
@@ -102,8 +103,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <!-- Layer 0b: Persistent 3D Optical CD & Frutiger Aqua Canvas -->
     <AeroCanvas />
 
-    <!-- Layer 40: Sticky Frosted Ice-Silver System Bar -->
+    <!-- Layer 40: Sticky Floating Pill Navigation Bar -->
     <Navbar currentPath={Astro.url.pathname} />
+
+    <!-- Layer 50: Persistent Portable CD Walkman Player (upper-right corner) -->
+    <WalkmanPlayer />
 
     <!-- Layer 10: Transparent Content Shell (NEVER apply opaque bg here) -->
     <main class="relative z-10 w-full flex-1 bg-transparent">
