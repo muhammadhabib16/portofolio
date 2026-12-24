@@ -532,6 +532,21 @@ import { contactLinks, engineeringNotes, projects } from '../data/profile';
             type="button"
             data-cmd-item
             data-cmd-search-item
+            data-cmd-action="toggle-theme"
+            data-cmd-keywords="theme dark light mode night midnight persona color"
+            role="option"
+            aria-selected="false"
+            class="cmd-item w-full text-left"
+          >
+            <span class="cmd-item-tag bg-[#0c1033] text-[#28c4ff] border border-[#28c4ff]/40">☾</span>
+            <span class="cmd-item-title" data-cmd-theme-label>Switch to Dark Theme</span>
+            <span class="cmd-item-meta" data-cmd-theme-jp>暗黒</span>
+          </button>
+
+          <button
+            type="button"
+            data-cmd-item
+            data-cmd-search-item
             data-cmd-action="copy-email"
             data-cmd-value={contactLinks.email}
             data-cmd-keywords="copy email mail contact"

@@ -1,4 +1,5 @@
 import { getPerfMode, togglePerfMode } from './perfMode';
+import { getThemeMode, toggleThemeMode } from './themeMode';
 import { getCurrentWalkmanTrack, isWalkmanPlaying, toggleWalkmanPlayback } from './walkmanPlayer';
 
 const CLOSE_ANIM_MS = 170;
@@ -98,6 +99,17 @@ function syncDynamicLabels(): void {
   const perfJp = document.querySelector<HTMLElement>('[data-cmd-perf-jp]');
   if (perfJp) {
     perfJp.textContent = isAero ? '軽量モードへ' : '立体モードへ';
+  }
+
+  const isDark = getThemeMode() === 'dark';
+  const themeLabel = document.querySelector<HTMLElement>('[data-cmd-theme-label]');
+  if (themeLabel) {
+    themeLabel.textContent = isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+  }
+
+  const themeJp = document.querySelector<HTMLElement>('[data-cmd-theme-jp]');
+  if (themeJp) {
+    themeJp.textContent = isDark ? '明色' : '暗黒';
   }
 
   const discBtn = getDiscBtn();
@@ -291,6 +303,15 @@ async function runAction(action: string, emailValue?: string): Promise<void> {
   if (action === 'toggle-perf') {
     const next = togglePerfMode();
     showPaletteToast(`MODE SWITCHED // ${next.toUpperCase()}`);
+    syncDynamicLabels();
+    return;
+  }
+
+  if (action === 'toggle-theme') {
+    const next = toggleThemeMode();
+    showPaletteToast(
+      next === 'dark' ? '☾ THEME // MIDNIGHT DARK' : '☀ THEME // ICE-SILVER LIGHT'
+    );
     syncDynamicLabels();
     return;
   }

@@ -51,6 +51,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
         var root = document.documentElement;
         var mode = resolveMode();
         root.dataset.perf = mode;
+        var THEME_KEY = 'habibdev_theme';
+        var resolvedTheme = 'light';
+        try {
+          var savedTheme = window.localStorage.getItem(THEME_KEY);
+          if (savedTheme === 'dark' || savedTheme === 'light') resolvedTheme = savedTheme;
+        } catch (e) {}
+        root.dataset.theme = resolvedTheme;
         var reducedMotion =
           window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!window.__habibIntroPlayed && mode === 'aero' && !reducedMotion) {
@@ -76,6 +83,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               var next = ev.newDocument.documentElement;
               if (current.dataset.perf) next.dataset.perf = current.dataset.perf;
+              if (current.dataset.theme) next.dataset.theme = current.dataset.theme;
               if (current.dataset.webglReady) next.dataset.webglReady = current.dataset.webglReady;
               delete next.dataset.tvNavHidden;
               delete next.dataset.bootIntro;
@@ -85,6 +93,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
           document.addEventListener('astro:after-swap', function () {
             if (!document.documentElement.dataset.perf) {
               document.documentElement.dataset.perf = resolveMode();
+            }
+            if (!document.documentElement.dataset.theme) {
+              try {
+                var t = window.localStorage.getItem(THEME_KEY);
+                document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+              } catch (e) {
+                document.documentElement.dataset.theme = 'light';
+              }
             }
           });
         }

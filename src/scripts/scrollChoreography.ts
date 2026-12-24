@@ -8,9 +8,12 @@ import {
   togglePerfMode,
   type PerfModeChangeDetail,
 } from './perfMode';
+import { syncThemeAttribute, syncThemeToggleButtons, toggleThemeMode } from './themeMode';
 import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.config({ force3D: true });
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 declare global {
   interface Window {
@@ -40,6 +43,7 @@ const ROUTE_WIPE_LEAVE_CLEAN_MS = 540;
 
 let lifecycleBound = false;
 let toggleAbort: AbortController | null = null;
+let themeToggleAbort: AbortController | null = null;
 let widgetAbort: AbortController | null = null;
 let toastTimerId: number | null = null;
 let copyResetTimerId: number | null = null;
@@ -626,6 +630,50 @@ function bindPerfToggle(): void {
   );
 }
 
+function showThemeToast(message: string): void {
+  const toastEl = document.getElementById('persona-toast');
+  if (!toastEl) {
+    return;
+  }
+  const textEl = toastEl.querySelector<HTMLElement>('[data-toast-text]');
+  if (textEl) {
+    textEl.textContent = message;
+  }
+  toastEl.classList.add('is-visible');
+  if (toastTimerId !== null) {
+    window.clearTimeout(toastTimerId);
+  }
+  toastTimerId = window.setTimeout(() => {
+    toastEl.classList.remove('is-visible');
+    toastTimerId = null;
+  }, 2400);
+}
+
+function bindThemeToggles(): void {
+  themeToggleAbort?.abort();
+  themeToggleAbort = new AbortController();
+
+  syncThemeToggleButtons();
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  for (const btn of buttons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const next = toggleThemeMode();
+        gsap.fromTo(
+          scrollState,
+          { spinBoost: next === 'dark' ? -0.9 : 0.9 },
+          { spinBoost: 0, duration: 0.7, ease: 'power3.out', overwrite: 'auto' }
+        );
+        showThemeToast(
+          next === 'dark' ? '☾ THEME // MIDNIGHT DARK' : '☀ THEME // ICE-SILVER LIGHT'
+        );
+      },
+      { signal: themeToggleAbort.signal }
+    );
+  }
+}
+
 function bindCardTilt(): () => void {
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (!finePointer) {
@@ -639,12 +687,19 @@ function bindCardTilt(): () => void {
 
   const abort = new AbortController();
   const { signal } = abort;
+  const cachedRects = new Map<HTMLElement, DOMRect>();
+
+  const invalidateRects = (): void => {
+    cachedRects.clear();
+  };
+  window.addEventListener('scroll', invalidateRects, { signal, passive: true });
+  window.addEventListener('resize', invalidateRects, { signal, passive: true });
 
   for (const card of cards) {
     gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
 
-    const rotateXTo = gsap.quickTo(card, 'rotateX', { duration: 0.3, ease: 'power2.out' });
-    const rotateYTo = gsap.quickTo(card, 'rotateY', { duration: 0.3, ease: 'power2.out' });
+    const rotateXTo = gsap.quickTo(card, 'rotateX', { duration: 0.28, ease: 'power2.out' });
+    const rotateYTo = gsap.quickTo(card, 'rotateY', { duration: 0.28, ease: 'power2.out' });
 
     card.addEventListener(
       'pointerenter',
@@ -653,6 +708,7 @@ function bindCardTilt(): () => void {
           return;
         }
         card.style.willChange = 'transform';
+        cachedRects.set(card, card.getBoundingClientRect());
       },
       { signal, passive: true }
     );
@@ -663,7 +719,11 @@ function bindCardTilt(): () => void {
         if (getPerfMode() !== 'aero') {
           return;
         }
-        const rect = card.getBoundingClientRect();
+        let rect = cachedRects.get(card);
+        if (!rect) {
+          rect = card.getBoundingClientRect();
+          cachedRects.set(card, rect);
+        }
         if (rect.width <= 0 || rect.height <= 0) {
           return;
         }
@@ -685,6 +745,7 @@ function bindCardTilt(): () => void {
     card.addEventListener(
       'pointerleave',
       () => {
+        cachedRects.delete(card);
         rotateXTo(0);
         rotateYTo(0);
         card.style.willChange = '';
@@ -695,6 +756,7 @@ function bindCardTilt(): () => void {
 
   return () => {
     abort.abort();
+    cachedRects.clear();
     for (const card of cards) {
       card.style.willChange = '';
       card.style.removeProperty('--mouse-x');
@@ -717,10 +779,28 @@ function bindMagneticHover(): () => void {
 
   const abort = new AbortController();
   const { signal } = abort;
+  const cachedRects = new Map<HTMLElement, DOMRect>();
+
+  const invalidateRects = (): void => {
+    cachedRects.clear();
+  };
+  window.addEventListener('scroll', invalidateRects, { signal, passive: true });
+  window.addEventListener('resize', invalidateRects, { signal, passive: true });
 
   for (const el of targets) {
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3.out' });
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.26, ease: 'power3.out' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.26, ease: 'power3.out' });
+
+    el.addEventListener(
+      'pointerenter',
+      () => {
+        if (getPerfMode() !== 'aero') {
+          return;
+        }
+        cachedRects.set(el, el.getBoundingClientRect());
+      },
+      { signal, passive: true }
+    );
 
     el.addEventListener(
       'pointermove',
@@ -728,7 +808,11 @@ function bindMagneticHover(): () => void {
         if (getPerfMode() !== 'aero') {
           return;
         }
-        const rect = el.getBoundingClientRect();
+        let rect = cachedRects.get(el);
+        if (!rect) {
+          rect = el.getBoundingClientRect();
+          cachedRects.set(el, rect);
+        }
         if (rect.width <= 0 || rect.height <= 0) {
           return;
         }
@@ -743,6 +827,7 @@ function bindMagneticHover(): () => void {
     el.addEventListener(
       'pointerleave',
       () => {
+        cachedRects.delete(el);
         xTo(0);
         yTo(0);
       },
@@ -752,6 +837,7 @@ function bindMagneticHover(): () => void {
 
   return () => {
     abort.abort();
+    cachedRects.clear();
     for (const el of targets) {
       gsap.set(el, { clearProps: 'transform' });
     }
@@ -985,6 +1071,7 @@ function setupHeroTvZoom(): () => void {
   const portal = runway?.querySelector<HTMLElement>('[data-tv-portal]');
   const heroContent = runway?.querySelector<HTMLElement>('[data-tv-hero-content]');
   const shell = runway?.querySelector<HTMLElement>('[data-tv-shell]');
+  const shellInner = shell?.querySelector<HTMLElement>('.hero-tv-shell-inner') ?? null;
   const aperture = runway?.querySelector<HTMLElement>('[data-tv-aperture]');
   const crtFx = runway?.querySelector<HTMLElement>('[data-tv-crt-fx]');
   const screenBg = runway?.querySelector<HTMLElement>('[data-tv-screen-bg]');
@@ -1009,6 +1096,7 @@ function setupHeroTvZoom(): () => void {
   let apCy = 0;
   let targetScale = 1;
   let heroMinScale = 0.58;
+  let lastAppliedP = -1;
 
   const measure = (): void => {
     const prevShellTransform = shell.style.transform;
@@ -1062,7 +1150,12 @@ function setupHeroTvZoom(): () => void {
     heroContent.style.transform = prevContentTransform;
   };
 
-  const applyProgress = (rawProgress: number): void => {
+  const applyProgress = (rawProgress: number, force = false): void => {
+    if (!force && Math.abs(rawProgress - lastAppliedP) < 0.0002) {
+      return;
+    }
+    lastAppliedP = rawProgress;
+
     const u = gsap.utils.clamp(0, 1, rawProgress / 0.8);
     const t = ease(u);
     const tvScale = Math.pow(targetScale, t);
@@ -1075,6 +1168,10 @@ function setupHeroTvZoom(): () => void {
     shell.style.transform = `translate3d(${curCx - apCx}px, ${curCy - apCy}px, 0) scale(${tvScale})`;
     shell.style.opacity = shellOpacity.toFixed(3);
     shell.style.visibility = shellOpacity <= 0.005 ? 'hidden' : 'visible';
+
+    if (shellInner) {
+      shellInner.style.filter = t > 0.28 ? 'none' : '';
+    }
 
     if (t >= 0.992) {
       portal.style.clipPath = 'none';
@@ -1108,42 +1205,65 @@ function setupHeroTvZoom(): () => void {
       const bgOpacity = t < 0.5 ? 1 : gsap.utils.clamp(0, 1, 1 - (t - 0.5) / 0.38);
       backdrop.style.opacity = bgOpacity.toFixed(3);
       backdrop.style.visibility = bgOpacity <= 0.005 ? 'hidden' : 'visible';
+      backdrop.dataset.paused = bgOpacity <= 0.005 ? 'true' : 'false';
+      scrollState.occluded = bgOpacity >= 0.995;
+    } else {
+      scrollState.occluded = false;
     }
     if (scrollCue) {
       const cueOpacity = gsap.utils.clamp(0, 1, 1 - t / 0.22);
       scrollCue.style.opacity = cueOpacity.toFixed(3);
       scrollCue.style.pointerEvents = t > 0.18 ? 'none' : 'auto';
     }
-    document.documentElement.dataset.tvNavHidden = t < 0.72 ? 'true' : 'false';
+    const shouldHideNav = t < 0.72 ? 'true' : 'false';
+    if (document.documentElement.dataset.tvNavHidden !== shouldHideNav) {
+      document.documentElement.dataset.tvNavHidden = shouldHideNav;
+    }
   };
 
   measure();
-  applyProgress(0);
+  applyProgress(0, true);
   stage.setAttribute('data-tv-ready', 'true');
 
-  const st = ScrollTrigger.create({
-    trigger: runway,
-    start: 'top top',
-    end: 'bottom bottom',
-    scrub: true,
-    onUpdate: (self) => {
-      applyProgress(self.progress);
+  const zoomProxy = { p: 0 };
+  const zoomTween = gsap.to(zoomProxy, {
+    p: 1,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: runway,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.42,
+      onRefresh: (self) => {
+        measure();
+        zoomProxy.p = self.progress;
+        applyProgress(self.progress, true);
+      },
     },
-    onRefresh: (self) => {
-      measure();
-      applyProgress(self.progress);
+    onUpdate: () => {
+      applyProgress(zoomProxy.p);
     },
   });
 
   // Sync immediately if page loads already scrolled
-  if (st.progress > 0) {
-    applyProgress(st.progress);
+  const initialProgress = zoomTween.scrollTrigger?.progress ?? 0;
+  if (initialProgress > 0) {
+    zoomProxy.p = initialProgress;
+    applyProgress(initialProgress, true);
   }
 
   return () => {
-    st.kill();
+    zoomTween.scrollTrigger?.kill();
+    zoomTween.kill();
+    scrollState.occluded = false;
     stage.removeAttribute('data-tv-ready');
     delete document.documentElement.dataset.tvNavHidden;
+    if (backdrop) {
+      delete backdrop.dataset.paused;
+    }
+    if (shellInner) {
+      shellInner.style.removeProperty('filter');
+    }
     for (const el of [shell, portal, heroContent, crtFx, screenBg, backdrop, scrollCue]) {
       if (!el) {
         continue;
@@ -1177,17 +1297,41 @@ function setupExperienceFocusRail(): () => void {
   const railYTo = gsap.quickTo(railEl, 'y', { duration: 0.3, ease: 'expo.out' });
   const railScaleYTo = gsap.quickTo(railEl, 'scaleY', { duration: 0.3, ease: 'expo.out' });
 
+  const rowMetrics = new Map<HTMLElement, { top: number; height: number }>();
+  let activeRow: HTMLElement = rows[0];
+
+  const measureRows = (): void => {
+    const listRect = listEl.getBoundingClientRect();
+    rowMetrics.clear();
+    for (const row of rows) {
+      const rect = row.getBoundingClientRect();
+      rowMetrics.set(row, {
+        top: rect.top - listRect.top,
+        height: Math.max(rect.height, 1),
+      });
+    }
+  };
+
   const focusRow = (targetRow: HTMLElement): void => {
+    activeRow = targetRow;
     for (const row of rows) {
       row.classList.toggle('is-focused', row === targetRow);
     }
-    const listRect = listEl.getBoundingClientRect();
-    const rowRect = targetRow.getBoundingClientRect();
-    const offsetTop = rowRect.top - listRect.top;
+    const metric = rowMetrics.get(targetRow);
+    const offsetTop = metric ? metric.top : 0;
+    const height = metric ? metric.height : 1;
     railEl.classList.add('is-active');
     railYTo(offsetTop);
-    railScaleYTo(Math.max(rowRect.height, 1));
+    railScaleYTo(height);
   };
+
+  const handleRefresh = (): void => {
+    measureRows();
+    focusRow(activeRow);
+  };
+
+  measureRows();
+  ScrollTrigger.addEventListener('refresh', handleRefresh);
 
   const triggers: ScrollTrigger[] = [];
   for (const row of rows) {
@@ -1204,9 +1348,11 @@ function setupExperienceFocusRail(): () => void {
   focusRow(rows[0]);
 
   return () => {
+    ScrollTrigger.removeEventListener('refresh', handleRefresh);
     for (const st of triggers) {
       st.kill();
     }
+    rowMetrics.clear();
     listEl.classList.remove('has-focus-rail');
     railEl.classList.remove('is-active');
     for (const row of rows) {
@@ -1293,7 +1439,7 @@ export function initScrollChoreography(): () => void {
             trigger: track,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.7,
+            scrub: 0.55,
           },
         }
       );
@@ -1466,7 +1612,7 @@ export function initScrollChoreography(): () => void {
           trigger: shotSection,
           start: 'top 90%',
           end: 'top 30%',
-          scrub: 0.55,
+          scrub: 0.45,
           onEnter: () => {
             gsap.fromTo(
               scrollState,
@@ -1557,7 +1703,7 @@ export function initScrollChoreography(): () => void {
           trigger: diceSection,
           start: 'top 90%',
           end: 'top 22%',
-          scrub: 0.6,
+          scrub: 0.48,
           onEnter: () => {
             gsap.fromTo(
               scrollState,
@@ -1744,7 +1890,7 @@ export function initScrollChoreography(): () => void {
           trigger: 'main',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.0,
+          scrub: 0.75,
           onUpdate: (self) => {
             scrollState.progress = self.progress;
             updateSkySwatch(self.progress);
@@ -2047,12 +2193,15 @@ export function setupScrollChoreographyLifecycle(): void {
 
   document.addEventListener('astro:after-swap', () => {
     syncPerfAttribute();
+    syncThemeAttribute();
   });
 
   document.addEventListener('astro:page-load', () => {
     triggerRouteWipeLeave();
     syncPerfAttribute();
+    syncThemeAttribute();
     bindPerfToggle();
+    bindThemeToggles();
     bindInteractiveWidgets();
     teardownCurrent();
     currentCleanup = initScrollChoreography();
@@ -2072,6 +2221,8 @@ export function setupScrollChoreographyLifecycle(): void {
   });
 
   syncPerfAttribute();
+  syncThemeAttribute();
   runInitialBootIntro();
   bindPerfToggle();
+  bindThemeToggles();
 }

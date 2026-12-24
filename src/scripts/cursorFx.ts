@@ -31,14 +31,20 @@ const TRAIL_LIFETIME_MS = 280;
 const TRAIL_MAX_POINTS = 18;
 const PARTICLE_MAX = 48;
 const BURST_LIFE_MS = 420;
-const RETICLE_LERP = 0.2;
+const RETICLE_SMOOTH_RATE = 15;
 const PARTICLE_COLORS: readonly string[] = ['#2b2da8', '#28c4ff', '#facc15'];
 
 let initialized = false;
 let rafId: number | null = null;
+let lastFrameTime = 0;
 let dpr = 1;
 let viewW = 1;
 let viewH = 1;
+
+let cachedCanvas: HTMLCanvasElement | null = null;
+let cachedCtx: CanvasRenderingContext2D | null = null;
+let cachedReticle: HTMLElement | null = null;
+let cachedLabelEl: HTMLElement | null = null;
 
 let pointerX = -200;
 let pointerY = -200;
@@ -56,13 +62,28 @@ const trail: TrailPoint[] = [];
 const particles: PixelParticle[] = [];
 const bursts: ClickBurst[] = [];
 
+function refreshDomCache(): void {
+  const canvasEl = document.getElementById('cursor-fx-canvas');
+  cachedCanvas = canvasEl instanceof HTMLCanvasElement ? canvasEl : null;
+  cachedCtx = cachedCanvas ? cachedCanvas.getContext('2d') : null;
+  cachedReticle = document.getElementById('cursor-fx-reticle');
+  cachedLabelEl = cachedReticle
+    ? cachedReticle.querySelector<HTMLElement>('[data-cursor-label]')
+    : null;
+}
+
 function getCanvas(): HTMLCanvasElement | null {
-  const el = document.getElementById('cursor-fx-canvas');
-  return el instanceof HTMLCanvasElement ? el : null;
+  if (!cachedCanvas || !cachedCanvas.isConnected) {
+    refreshDomCache();
+  }
+  return cachedCanvas;
 }
 
 function getReticle(): HTMLElement | null {
-  return document.getElementById('cursor-fx-reticle');
+  if (!cachedReticle || !cachedReticle.isConnected) {
+    refreshDomCache();
+  }
+  return cachedReticle;
 }
 
 function isFxEnabled(): boolean {
@@ -76,17 +97,17 @@ function isFxEnabled(): boolean {
 }
 
 function resizeCanvas(): void {
-  const canvas = getCanvas();
-  if (!canvas) {
+  refreshDomCache();
+  if (!cachedCanvas) {
     return;
   }
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   viewW = Math.max(window.innerWidth, 1);
   viewH = Math.max(window.innerHeight, 1);
-  canvas.width = Math.round(viewW * dpr);
-  canvas.height = Math.round(viewH * dpr);
-  canvas.style.width = `${viewW}px`;
-  canvas.style.height = `${viewH}px`;
+  cachedCanvas.width = Math.round(viewW * dpr);
+  cachedCanvas.height = Math.round(viewH * dpr);
+  cachedCanvas.style.width = `${viewW}px`;
+  cachedCanvas.style.height = `${viewH}px`;
 }
 
 function clearCanvasAndState(): void {
@@ -94,23 +115,21 @@ function clearCanvasAndState(): void {
     window.cancelAnimationFrame(rafId);
     rafId = null;
   }
+  lastFrameTime = 0;
   trail.length = 0;
   particles.length = 0;
   bursts.length = 0;
 
-  const canvas = getCanvas();
-  const ctx = canvas?.getContext('2d');
-  if (canvas && ctx) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (cachedCanvas && cachedCtx) {
+    cachedCtx.setTransform(1, 0, 0, 1, 0, 0);
+    cachedCtx.clearRect(0, 0, cachedCanvas.width, cachedCanvas.height);
   }
 
   const reticle = getReticle();
   if (reticle) {
     reticle.dataset.state = 'idle';
-    const labelEl = reticle.querySelector<HTMLElement>('[data-cursor-label]');
-    if (labelEl) {
-      labelEl.textContent = '';
+    if (cachedLabelEl) {
+      cachedLabelEl.textContent = '';
     }
   }
 }
@@ -149,9 +168,8 @@ function applyReticleState(state: ReticleState, label: string): void {
     return;
   }
   reticle.dataset.state = state;
-  const labelEl = reticle.querySelector<HTMLElement>('[data-cursor-label]');
-  if (labelEl && labelEl.textContent !== label) {
-    labelEl.textContent = label;
+  if (cachedLabelEl && cachedLabelEl.textContent !== label) {
+    cachedLabelEl.textContent = label;
   }
 }
 
@@ -186,11 +204,16 @@ function spawnPixelParticles(
 
 function drawFrame(now: number): void {
   const canvas = getCanvas();
-  const ctx = canvas?.getContext('2d');
+  const ctx = cachedCtx;
   if (!canvas || !ctx || !isFxEnabled()) {
     clearCanvasAndState();
     return;
   }
+
+  const dt = lastFrameTime === 0 ? 1 / 60 : Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+  const frameDecay = Math.pow(0.92, dt * 60);
+  const reticleAlpha = 1 - Math.exp(-RETICLE_SMOOTH_RATE * dt);
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, viewW, viewH);
@@ -257,23 +280,24 @@ function drawFrame(now: number): void {
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Thin diagonal crosshair burst ticks
+    // Thin diagonal crosshair burst ticks (batched single draw call)
     const tickIn = 6 + eased * 14;
     const tickOut = 12 + eased * 26;
     ctx.strokeStyle = `rgba(40, 196, 255, ${(alpha * 0.9).toFixed(3)})`;
     ctx.lineWidth = 1.2;
+    ctx.beginPath();
     for (let k = 0; k < 4; k += 1) {
       const ang = Math.PI / 4 + (k * Math.PI) / 2;
       const ca = Math.cos(ang);
       const sa = Math.sin(ang);
-      ctx.beginPath();
       ctx.moveTo(burst.x + ca * tickIn, burst.y + sa * tickIn);
       ctx.lineTo(burst.x + ca * tickOut, burst.y + sa * tickOut);
-      ctx.stroke();
     }
+    ctx.stroke();
   }
 
-  // 4. Render crisp Y2K pixel square particles
+  // 4. Render crisp Y2K pixel square particles (delta-normalized velocity decay)
+  const stepScale = dt * 60;
   for (let i = particles.length - 1; i >= 0; i -= 1) {
     const p = particles[i];
     const t = (now - p.born) / p.life;
@@ -282,10 +306,10 @@ function drawFrame(now: number): void {
       continue;
     }
 
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vx *= 0.92;
-    p.vy *= 0.92;
+    p.x += p.vx * stepScale;
+    p.y += p.vy * stepScale;
+    p.vx *= frameDecay;
+    p.vy *= frameDecay;
 
     ctx.globalAlpha = (1 - t) * 0.92;
     ctx.fillStyle = p.color;
@@ -299,8 +323,8 @@ function drawFrame(now: number): void {
   if (reticle && hasPointer) {
     const dx = pointerX - reticleX;
     const dy = pointerY - reticleY;
-    reticleX += dx * RETICLE_LERP;
-    reticleY += dy * RETICLE_LERP;
+    reticleX += dx * reticleAlpha;
+    reticleY += dy * reticleAlpha;
     if (Math.abs(dx) >= 0.2 || Math.abs(dy) >= 0.2) {
       reticleMoving = true;
     } else {
@@ -313,6 +337,7 @@ function drawFrame(now: number): void {
   // Auto-sleep RAF when nothing needs animating (0% idle CPU)
   if (trail.length === 0 && particles.length === 0 && bursts.length === 0 && !reticleMoving) {
     rafId = null;
+    lastFrameTime = 0;
     return;
   }
 

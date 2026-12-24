@@ -6,8 +6,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#f5f7ff',
-        ice: '#eef2ff',
+        canvas: 'var(--bg-canvas)',
+        ice: 'var(--bg-ice)',
         'sky-wash': '#e0e7ff',
         'silver-wash': '#c7d2fe',
         'indigo-brand': '#2b2da8',
@@ -15,9 +15,9 @@ export default {
         'indigo-bright': '#4346d9',
         cobalt: '#2b2da8',
         'cobalt-deep': '#181a6b',
-        'ink-primary': '#0c1033',
-        'ink-secondary': '#2b3363',
-        'ink-muted': '#5b6494',
+        'ink-primary': 'var(--text-primary)',
+        'ink-secondary': 'var(--text-secondary)',
+        'ink-muted': 'var(--text-muted)',
         aqua: '#0ea5e9',
         'aqua-light': '#28c4ff',
         'signal-yellow': '#facc15',

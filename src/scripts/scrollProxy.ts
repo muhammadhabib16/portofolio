@@ -10,6 +10,7 @@ export interface ScrollProxyState {
   rotXOffset: number;
   rotYOffset: number;
   spinBoost: number;
+  occluded: boolean;
 }
 
 export function getDefaultScrollState(
@@ -28,6 +29,7 @@ export function getDefaultScrollState(
         rotXOffset: 0,
         rotYOffset: 0.3,
         spinBoost: 0,
+        occluded: false,
       };
     }
 
@@ -41,6 +43,7 @@ export function getDefaultScrollState(
       rotXOffset: 0,
       rotYOffset: 0.2,
       spinBoost: 0,
+      occluded: false,
     };
   }
 
@@ -55,6 +58,7 @@ export function getDefaultScrollState(
       rotXOffset: 0,
       rotYOffset: 0,
       spinBoost: 0,
+      occluded: false,
     };
   }
 
@@ -68,6 +72,7 @@ export function getDefaultScrollState(
     rotXOffset: 0,
     rotYOffset: 0,
     spinBoost: 0,
+    occluded: false,
   };
 }
 
@@ -84,4 +89,5 @@ export function resetScrollState(routeMode: RouteMode, isDesktop: boolean): void
   scrollState.rotXOffset = next.rotXOffset;
   scrollState.rotYOffset = next.rotYOffset;
   scrollState.spinBoost = next.spinBoost;
+  scrollState.occluded = next.occluded;
 }

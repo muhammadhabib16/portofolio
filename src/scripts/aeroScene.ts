@@ -30,7 +30,9 @@ interface BubbleState {
 }
 
 const MOBILE_BREAKPOINT = 768;
-const POINTER_LERP = 0.05;
+const POINTER_SMOOTH_RATE = 3.6;
+const REACTIVE_ENERGY_RATE = 9.0;
+const REACTIVE_BASS_RATE = 12.0;
 const MAX_DELTA_SECONDS = 0.05;
 const BASE_CAMERA_Z = 6.4;
 
@@ -333,7 +335,7 @@ function isDisposableObject(
 }
 
 function getPixelRatioCap(): number {
-  const cap = window.innerWidth < MOBILE_BREAKPOINT ? 1.5 : 2;
+  const cap = window.innerWidth < MOBILE_BREAKPOINT ? 1.5 : 1.75;
   return Math.min(window.devicePixelRatio || 1, cap);
 }
 
@@ -657,15 +659,26 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     const rawDelta = (timestamp - lastTimestamp) / 1000;
     lastTimestamp = timestamp;
     const delta = clamp(rawDelta, 0, MAX_DELTA_SECONDS);
+
+    // Skip WebGL rendering completely while fully occluded (e.g., CRT TV backdrop covers 100% viewport)
+    if (scrollState.occluded) {
+      rafId = window.requestAnimationFrame(tick);
+      return;
+    }
+
     elapsed += delta;
 
-    pointerCurrent.x = lerp(pointerCurrent.x, pointerTarget.x, POINTER_LERP);
-    pointerCurrent.y = lerp(pointerCurrent.y, pointerTarget.y, POINTER_LERP);
+    const pointerAlpha = 1 - Math.exp(-POINTER_SMOOTH_RATE * delta);
+    const energyAlpha = 1 - Math.exp(-REACTIVE_ENERGY_RATE * delta);
+    const bassAlpha = 1 - Math.exp(-REACTIVE_BASS_RATE * delta);
+
+    pointerCurrent.x = lerp(pointerCurrent.x, pointerTarget.x, pointerAlpha);
+    pointerCurrent.y = lerp(pointerCurrent.y, pointerTarget.y, pointerAlpha);
 
     const targetEnergy = audioReactiveState.active ? audioReactiveState.energy : 0;
     const targetBass = audioReactiveState.active ? audioReactiveState.bass : 0;
-    reactiveEnergy = lerp(reactiveEnergy, targetEnergy, 0.14);
-    reactiveBass = lerp(reactiveBass, targetBass, 0.18);
+    reactiveEnergy = lerp(reactiveEnergy, targetEnergy, energyAlpha);
+    reactiveBass = lerp(reactiveBass, targetBass, bassAlpha);
 
     discSpinAngle +=
       (BASE_SPIN_SPEED + Math.abs(scrollState.spinBoost) * 2.4 + reactiveEnergy * 1.35) * delta;

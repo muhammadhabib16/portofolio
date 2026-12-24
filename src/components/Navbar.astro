@@ -95,6 +95,51 @@ const isNotes = currentPath.startsWith('/notes');
       ></span>
 
       <button
+        id="theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Switch to Dark Midnight Persona Theme"
+        title="Switch to Dark Theme"
+        class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#2b2da8]/35 bg-[#eef2ff] px-2 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:bg-[#2b2da8] hover:text-white sm:px-2.5 sm:text-[10.5px]"
+      >
+        <svg
+          class="theme-icon-moon h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg
+          class="theme-icon-sun h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <line x1="12" y1="2" x2="12" y2="5"></line>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"></line>
+          <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="5" y2="12"></line>
+          <line x1="19" y1="12" x2="22" y2="12"></line>
+          <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"></line>
+          <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"></line>
+        </svg>
+        <span class="theme-label-dark hidden whitespace-nowrap sm:inline">DARK</span>
+        <span class="theme-label-light hidden whitespace-nowrap sm:inline">LIGHT</span>
+      </button>
+
+      <button
         id="perf-toggle"
         type="button"
         aria-pressed="false"
@@ -172,6 +217,17 @@ const isNotes = currentPath.startsWith('/notes');
         <span>06 // Connect</span>
         <span class="font-display text-[10px] opacity-70">連絡</span>
       </a>
+      <button
+        type="button"
+        data-theme-toggle
+        data-mobile-nav-link
+        aria-pressed="false"
+        aria-label="Switch color theme"
+        class="mobile-nav-item text-left text-[#2b2da8]"
+      >
+        <span>Theme: <span class="theme-label-dark">Dark</span><span class="theme-label-light">Light</span></span>
+        <span class="font-display text-[10px] opacity-70">切替</span>
+      </button>
       <button
         type="button"
         data-open-cmd
