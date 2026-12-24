@@ -218,12 +218,10 @@ function drawFrame(now: number): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, viewW, viewH);
 
-  // 1. Prune expired trail points
   while (trail.length > 0 && now - trail[0].born > TRAIL_LIFETIME_MS) {
     trail.shift();
   }
 
-  // 2. Render tapered Vectorheart kinetic ribbon trail (#2b2da8 -> #28c4ff)
   if (trail.length >= 2) {
     for (let i = 1; i < trail.length; i += 1) {
       const prev = trail[i - 1];
@@ -251,7 +249,6 @@ function drawFrame(now: number): void {
     }
   }
 
-  // 3. Render click bursts (geometric expanding square/ring + diagonal crosshairs)
   for (let i = bursts.length - 1; i >= 0; i -= 1) {
     const burst = bursts[i];
     const t = (now - burst.born) / burst.life;
@@ -264,7 +261,6 @@ function drawFrame(now: number): void {
     const alpha = 1 - t;
     const radius = 8 + eased * 32;
 
-    // Expanding crisp square frame (Y2K pixel-editorial feel)
     ctx.save();
     ctx.translate(burst.x, burst.y);
     ctx.rotate(eased * 0.38);
@@ -273,14 +269,12 @@ function drawFrame(now: number): void {
     ctx.strokeRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
 
-    // Expanding inner cyan ring
     ctx.beginPath();
     ctx.arc(burst.x, burst.y, 4 + eased * 24, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(40, 196, 255, ${(alpha * 0.72).toFixed(3)})`;
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Thin diagonal crosshair burst ticks (batched single draw call)
     const tickIn = 6 + eased * 14;
     const tickOut = 12 + eased * 26;
     ctx.strokeStyle = `rgba(40, 196, 255, ${(alpha * 0.9).toFixed(3)})`;
@@ -296,7 +290,6 @@ function drawFrame(now: number): void {
     ctx.stroke();
   }
 
-  // 4. Render crisp Y2K pixel square particles (delta-normalized velocity decay)
   const stepScale = dt * 60;
   for (let i = particles.length - 1; i >= 0; i -= 1) {
     const p = particles[i];
@@ -317,7 +310,6 @@ function drawFrame(now: number): void {
   }
   ctx.globalAlpha = 1;
 
-  // 5. Update contextual DOM reticle via GPU translate3d
   const reticle = getReticle();
   let reticleMoving = false;
   if (reticle && hasPointer) {
@@ -334,7 +326,6 @@ function drawFrame(now: number): void {
     reticle.style.transform = `translate3d(${reticleX.toFixed(1)}px, ${reticleY.toFixed(1)}px, 0)`;
   }
 
-  // Auto-sleep RAF when nothing needs animating (0% idle CPU)
   if (trail.length === 0 && particles.length === 0 && bursts.length === 0 && !reticleMoving) {
     rafId = null;
     lastFrameTime = 0;
@@ -379,7 +370,6 @@ function handlePointerMove(event: PointerEvent): void {
     trail.shift();
   }
 
-  // Spawn Y2K pixel sparks during brisk swipes
   if (speed > 14) {
     spawnPixelParticles(x, y, speed > 30 ? 2 : 1, 0.5, 1.9);
   }

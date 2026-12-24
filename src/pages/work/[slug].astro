@@ -53,7 +53,7 @@ const bannerAsset = bannerBySlug[project.slug];
 >
   <section class="relative z-10 overflow-x-clip bg-transparent">
     <div class="heisei-frame pb-12 pt-10 md:pb-16 md:pt-14">
-      <!-- Back link -->
+
       <div class="mb-8" data-reveal style="--reveal-delay: 0ms">
         <a
           href="/#work"
@@ -64,7 +64,6 @@ const bannerAsset = bannerBySlug[project.slug];
         </a>
       </div>
 
-      <!-- Case Study Folder-Tab Window -->
       <div class="folder-card-wrap" data-reveal style="--reveal-delay: 75ms">
         <span class="folder-tab folder-tab-indigo" aria-hidden="true">
           <span>CASE_LOG // {project.circledIndex}</span>
@@ -188,7 +187,6 @@ const bannerAsset = bannerBySlug[project.slug];
             </div>
           </header>
 
-          <!-- Narrative Case Study Sections -->
           <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
             <div class="space-y-8 md:col-span-8">
               <div>
@@ -265,7 +263,6 @@ const bannerAsset = bannerBySlug[project.slug];
         </article>
       </div>
 
-      <!-- Previous / Next System Logs -->
       {
         (prevProject || nextProject) && (
           <nav

@@ -17,13 +17,12 @@
  */
 
 :root {
-  /* Luminous Gallery-White + Electric Indigo (#2b2da8) Editorial Canvas */
+
   --bg-canvas: #f5f7ff;
   --bg-ice: #eef2ff;
   --bg-sky-wash: #e0e7ff;
   --bg-silver-wash: #c7d2fe;
 
-  /* Brand Palette: #2b2da8 + White + Graphic Accent Pops */
   --brand-indigo: #2b2da8;
   --brand-indigo-deep: #181a6b;
   --brand-indigo-bright: #4346d9;
@@ -34,12 +33,10 @@
   --accent-yellow: #facc15;
   --accent-mint: #14b8a6;
 
-  /* Editorial Hairline Grid */
   --grid-line: rgba(43, 45, 168, 0.16);
   --grid-line-strong: rgba(43, 45, 168, 0.36);
   --grid-crosshair: rgba(43, 45, 168, 0.62);
 
-  /* Crisp White Glass & Folder Surfaces */
   --silver-bar-start: rgba(255, 255, 255, 0.98);
   --silver-bar-mid: rgba(238, 242, 255, 0.94);
   --silver-bar-end: rgba(224, 231, 255, 0.9);
@@ -53,12 +50,10 @@
   --glass-inner-highlight: rgba(255, 255, 255, 1);
   --glass-shadow: rgba(43, 45, 168, 0.12);
 
-  /* High-Contrast Typography */
   --text-primary: #0c1033;
   --text-secondary: #2b3363;
   --text-muted: #5b6494;
 
-  /* 6-Step Editorial Calibration Swatch */
   --swatch-1: #181a6b;
   --swatch-2: #2b2da8;
   --swatch-3: #4346d9;
@@ -66,7 +61,6 @@
   --swatch-5: #22c55e;
   --swatch-6: #facc15;
 
-  /* Typography Stacks */
   --font-display:
     'EVA-Matisse-Local', 'Shippori Mincho', 'Hiragino Mincho ProN', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -105,7 +99,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* GPU-composited fixed gradient wash (eliminates background-attachment: fixed scroll repaints) */
   body::before {
     content: '';
     position: fixed;
@@ -167,7 +160,7 @@
 }
 
 @layer components {
-  /* Disciplined Mincho Display Typography */
+
   .font-eva-display {
     font-family: var(--font-display);
     font-weight: 800;
@@ -183,7 +176,6 @@
     max-width: 100%;
   }
 
-  /* Heisei Editorial Hairline Grid Frame */
   .heisei-frame {
     position: relative;
     width: 100%;
@@ -237,7 +229,6 @@
     }
   }
 
-  /* Tasteful Japanese Editorial Micro-Typography */
   .jp-kicker {
     display: inline-flex;
     align-items: center;
@@ -257,7 +248,6 @@
     pointer-events: none;
   }
 
-  /* Staggered Physical File Folder Deck (inspired by layered showcase folders) */
   .folder-deck {
     position: relative;
     display: flex;
@@ -315,7 +305,6 @@
     }
   }
 
-  /* Smooth concave inverse-fillet shoulder curves left & right */
   .folder-sheet-ear::before,
   .folder-sheet-ear::after {
     content: '';
@@ -384,7 +373,6 @@
     padding-bottom: 44px;
   }
 
-  /* 4 Cascading Folder Color Themes (Deep Indigo -> White -> Sky Cyan -> Brand Indigo) */
   .folder-theme-deep {
     --sheet-bg: #1b1e82;
     --sheet-fg: #ffffff;
@@ -449,7 +437,6 @@
     border-color: var(--sheet-chip-accent);
   }
 
-  /* Portable CD Walkman Player Animations (pure GPU transform, zero backdrop-filter) */
   .walkman-disc {
     animation: walkman-spin 3.2s linear infinite;
     animation-play-state: paused;
@@ -543,7 +530,6 @@
     outline-offset: 1px;
   }
 
-  /* Persona Toast Notification (1-click Copy Email & Walkman status) */
   .persona-toast {
     position: fixed;
     right: 20px;
@@ -575,7 +561,6 @@
     transform: translate3d(0, 0, 0) skewX(-6deg);
   }
 
-  /* Graphic Stamp Badge (desain terbaikku _].jpg vibe) */
   .graphic-stamp {
     display: inline-flex;
     align-items: center;
@@ -594,7 +579,6 @@
     transform: rotate(-1.2deg);
   }
 
-  /* Stacked Graphic Folder-Tab Card System (download (5).jpg vibe) */
   .folder-card-wrap {
     position: relative;
     padding-top: 28px;
@@ -673,7 +657,6 @@
     display: none;
   }
 
-  /* High-Clarity Frosted Graphic Panel (ZERO nested backdrop-filter inside!) */
   .aero-panel {
     position: relative;
     overflow: hidden;
@@ -737,7 +720,6 @@
     }
   }
 
-  /* Persona-Style Kinetic Slash Buttons */
   .persona-btn,
   .aero-btn {
     position: relative;
@@ -821,7 +803,6 @@
     transform: skewX(-16deg) scaleX(1.2);
   }
 
-  /* Persona-Style Navbar Links (skewed indigo cut-in on hover) */
   .persona-nav-link {
     position: relative;
     padding: 0.3rem 0.65rem;
@@ -856,7 +837,6 @@
     transform: skewX(-12deg) scaleX(1);
   }
 
-  /* Mobile Navigation Drawer (zero backdrop-filter) */
   .mobile-nav-drawer {
     border-radius: 18px;
     border: 1.5px solid rgba(43, 45, 168, 0.32);
@@ -888,7 +868,6 @@
     color: #ffffff;
   }
 
-  /* Persona Radial Fan-Out Quick Jump Menu (Ctrl+K / ⌘K, zero backdrop-filter) */
   html.cmd-palette-lock {
     overflow: hidden;
   }
@@ -930,7 +909,6 @@
     margin: auto 0;
   }
 
-  /* Skewed Search Tape Bar */
   .p5-search-bar {
     display: flex;
     max-width: 760px;
@@ -949,7 +927,6 @@
     transform: skewX(6deg);
   }
 
-  /* Radial Fan-Out Stage with Center Optical Disc */
   .p5-stage {
     position: relative;
     display: grid;
@@ -1151,7 +1128,6 @@
     }
   }
 
-  /* Persona Jagged Ink Blades (wider & zero glyph clipping) */
   .p5-blade {
     position: relative;
     display: inline-flex;
@@ -1174,7 +1150,6 @@
     animation-delay: var(--blade-delay, 0ms);
   }
 
-  /* Kinetic diagonal sheen slash sweeping across active blade */
   .p5-blade::after {
     content: '';
     position: absolute;
@@ -1318,7 +1293,6 @@
     }
   }
 
-  /* Signature ransom-note cut letter inside each blade */
   .p5-cut {
     display: inline-block;
     padding: 0.04em 0.14em;
@@ -1330,7 +1304,6 @@
     line-height: 0.92;
   }
 
-  /* Japanese caption strip tucked tightly beneath command title */
   .p5-jp {
     display: inline-block;
     margin-top: -0.1rem;
@@ -1346,7 +1319,6 @@
     transform: skewX(-8deg);
   }
 
-  /* PlayStation-inspired keycap badges */
   .p5-keycap {
     display: inline-flex;
     flex-shrink: 0;
@@ -1378,7 +1350,6 @@
     font-size: 12.5px;
   }
 
-  /* Hover & keyboard-selected state */
   .p5-blade:hover,
   .p5-blade.is-selected {
     z-index: 6;
@@ -1407,7 +1378,6 @@
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Smooth exit retract (170ms) */
   .cmd-palette-backdrop.is-closing .p5-stage,
   .cmd-palette-backdrop.is-closing .p5-search-bar,
   .cmd-palette-backdrop.is-closing .p5-search-panel,
@@ -1429,7 +1399,6 @@
     }
   }
 
-  /* Bottom Utility Strip */
   .p5-utility-row {
     position: relative;
     z-index: 3;
@@ -1479,7 +1448,6 @@
     color: #0c1033;
   }
 
-  /* High-Contrast Search Results Panel (shown only when user types) */
   .p5-search-panel {
     position: relative;
     z-index: 2;
@@ -1573,7 +1541,6 @@
     transform: skewX(-6deg);
   }
 
-  /* Desktop-Only Cursor FX Canvas & Contextual Reticle (zero backdrop-filter, OS cursor stays visible) */
   .cursor-fx-canvas {
     position: fixed;
     inset: 0;
@@ -1738,13 +1705,11 @@
     }
   }
 
-  /* Disable native browser root crossfade in AERO mode so the 3-layer wipe owns the swap */
   html[data-perf='aero']::view-transition-old(root),
   html[data-perf='aero']::view-transition-new(root) {
     animation: none;
   }
 
-  /* Persona 3-Layer Direction-Aware Diagonal Route Transition Wipe (pure GPU, zero backdrop-filter) */
   .persona-route-wipe {
     position: fixed;
     inset: 0;
@@ -1784,7 +1749,6 @@
     background: linear-gradient(112deg, #181a6b 0%, #2b2da8 64%, #4346d9 100%);
   }
 
-  /* Entering (~340ms total until full cover) */
   .persona-route-wipe.is-entering .persona-wipe-yellow {
     transition: transform 260ms cubic-bezier(0.76, 0, 0.24, 1) 0ms;
     transform: translate3d(0%, 0, 0) skewX(-16deg);
@@ -1800,7 +1764,6 @@
     transform: translate3d(0%, 0, 0) skewX(-16deg);
   }
 
-  /* Leaving forward (~470ms sweeping out to the right) */
   .persona-route-wipe.is-leaving .persona-wipe-primary {
     transition: transform 390ms cubic-bezier(0.22, 1, 0.36, 1) 30ms;
     transform: translate3d(128%, 0, 0) skewX(-16deg);
@@ -1816,7 +1779,6 @@
     transform: translate3d(128%, 0, 0) skewX(-16deg);
   }
 
-  /* Leaving back (~470ms sweeping out to the left) */
   .persona-route-wipe[data-dir='back'].is-leaving .persona-wipe-primary {
     transition: transform 390ms cubic-bezier(0.22, 1, 0.36, 1) 30ms;
     transform: translate3d(-128%, 0, 0) skewX(-16deg);
@@ -1832,7 +1794,6 @@
     transform: translate3d(-128%, 0, 0) skewX(-16deg);
   }
 
-  /* Interactive Destination Badge */
   .persona-wipe-badge {
     position: relative;
     z-index: 2;
@@ -1890,7 +1851,6 @@
     animation-play-state: running;
   }
 
-  /* Persona Gun-Shot Color Transition Section (zero backdrop-filter) */
   .shot-transition-section {
     background: transparent;
   }
@@ -1920,7 +1880,6 @@
     transform-origin: 15% 42%;
   }
 
-  /* Mixed-Media Full-Bleed Dice Toss Transition (zero backdrop-filter) */
   .dice-transition-section {
     background: transparent;
   }
@@ -1950,7 +1909,6 @@
     transform-origin: center center;
   }
 
-  /* Kinetic Tilted Persona Ribbon Divider */
   .persona-ribbon {
     position: relative;
     z-index: 12;
@@ -2000,7 +1958,6 @@
     }
   }
 
-  /* Isolate section layout & style recalculations */
   #work,
   #stack,
   #highlights,
@@ -2009,7 +1966,6 @@
     contain: layout style;
   }
 
-  /* Crisp Top Window Bar (inside folder card) */
   .retro-window-bar {
     height: 36px;
     padding: 0 14px;
@@ -2038,7 +1994,6 @@
     background: var(--accent-yellow);
   }
 
-  /* Floating Frosted Pill Navigation Bar */
   .aero-navbar {
     background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(var(--glass-blur)) saturate(150%);
@@ -2050,7 +2005,6 @@
       3px 3px 0 rgba(43, 45, 168, 0.12);
   }
 
-  /* Vibrant Bottom-Rim Scroll Progress Bar (inside floating pill) */
   .nav-progress-bar {
     position: absolute;
     left: 0;
@@ -2073,7 +2027,6 @@
     transition: opacity 450ms ease;
   }
 
-  /* Full-Section 11-Stop Cubic S-Curve Descent into Indigo Footer (#292ea7) */
   .connect-sky-descent {
     background: linear-gradient(
       180deg,
@@ -2091,7 +2044,6 @@
     );
   }
 
-  /* Solid Electric-Indigo Footer (matched 1:1 to restyled panorama sky #292ea7) */
   .site-footer {
     background: #292ea7;
     color: #eef6ff;
@@ -2102,7 +2054,6 @@
     background: linear-gradient(180deg, transparent 0%, rgba(12, 16, 51, 0.72) 100%);
   }
 
-  /* Crisp Metadata Tag Chip */
   .mono-chip {
     display: inline-flex;
     align-items: center;
@@ -2117,7 +2068,6 @@
     color: var(--brand-indigo);
   }
 
-  /* 6-Step Editorial Calibration Swatch */
   .sky-swatch {
     display: inline-flex;
     align-items: center;
@@ -2147,7 +2097,6 @@
     z-index: 2;
   }
 
-  /* Contained Ordered Halftone Veil (Decorative artwork ONLY) */
   .dither-veil {
     position: absolute;
     inset: 0;
@@ -2156,7 +2105,6 @@
     background-size: 4px 4px;
   }
 
-  /* Experience Log Stacked Catalog Focus Rail (Persona skew slash) */
   .exp-focus-rail {
     position: absolute;
     top: 0;
@@ -2202,7 +2150,6 @@
   }
 }
 
-/* Zero-Flash Toggle State */
 html[data-perf='lite'] .perf-label-aero {
   display: none;
 }
@@ -2220,7 +2167,6 @@ html[data-perf='aero'][data-webgl-ready='true'] .hero-lite-ring {
   opacity: 0.45;
 }
 
-/* Graceful MODE: LITE CSS Contract — Crisp Editorial Print White + #2b2da8 */
 html[data-perf='lite'] .site-footer {
   background: #292ea7;
 }
@@ -2558,11 +2504,6 @@ html[data-perf='lite'] .p5-target-readout {
   }
 }
 
-/* =====================================================================
- * Hero Inside Retro CRT Television -> Smooth Scroll-Expansion Stage
- * Active on desktop (min-width: 768px) in MODE: AERO only.
- * Zero backdrop-filter added.
- * ===================================================================== */
 .hero-tv-backdrop,
 .hero-tv-shell,
 .hero-tv-crt-fx,
@@ -2629,7 +2570,6 @@ html[data-perf='lite'] .p5-target-readout {
     );
   }
 
-  /* Living ambient gradient orbs (GPU transform only) */
   html[data-perf='aero'] .hero-tv-orb {
     position: absolute;
     border-radius: 9999px;
@@ -2685,7 +2625,6 @@ html[data-perf='lite'] .p5-target-readout {
     animation: hero-tv-orb-drift-3 11s ease-in-out infinite alternate;
   }
 
-  /* Slow-rotating studio light sweep */
   html[data-perf='aero'] .hero-tv-sweep {
     position: absolute;
     left: 50%;
@@ -2708,7 +2647,6 @@ html[data-perf='lite'] .p5-target-readout {
     animation: hero-tv-sweep-spin 26s linear infinite;
   }
 
-  /* Delicate pulsing antenna radio-wave rings behind the rabbit-ear dome */
   html[data-perf='aero'] .hero-tv-signal-ring {
     position: absolute;
     left: 50%;
@@ -2759,7 +2697,6 @@ html[data-perf='lite'] .p5-target-readout {
     will-change: transform;
   }
 
-  /* Anti-flash pre-hydration framing (overridden by exact JS lockstep coords on mount) */
   html[data-perf='aero'] .hero-tv-stage:not([data-tv-ready='true']) .hero-tv-content {
     transform: translate3d(-5%, 6%, 0) scale(0.42);
   }
@@ -2873,7 +2810,6 @@ html[data-perf='lite'] .p5-target-readout {
     animation: hero-tv-osd-lock 540ms steps(2, end) 180ms both;
   }
 
-  /* Exact transparent screen aperture coordinates measured from retro-crt-tv-chrome.png */
   html[data-perf='aero'] .hero-tv-aperture {
     position: absolute;
     left: 9.33%;
@@ -2967,10 +2903,6 @@ html[data-perf='lite'] .p5-target-readout {
   }
 }
 
-/* =====================================================================
- * Initial Open/Refresh Signal-Lock Boot Intro Curtain (Layer 90)
- * Zero backdrop-filter added.
- * ===================================================================== */
 .site-boot-intro {
   display: none;
   pointer-events: none;
@@ -3174,10 +3106,6 @@ html[data-boot-intro='active'] .boot-progress-fill {
   }
 }
 
-/* =====================================================================
- * Theme Toggle Icon & Label Visibility
- * Zero backdrop-filter added anywhere below.
- * ===================================================================== */
 .theme-icon-sun,
 .theme-label-light {
   display: none;
@@ -3198,9 +3126,6 @@ html[data-theme='dark'] .theme-label-light {
   display: inline-block;
 }
 
-/* =====================================================================
- * Midnight Persona × Neon Indigo Dark Theme (html[data-theme='dark'])
- * ===================================================================== */
 html[data-theme='dark'] {
   color-scheme: dark;
 
@@ -3266,13 +3191,11 @@ html[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
   background: #28c4ff;
 }
 
-/* Subtle cool luminescence for editorial SVG backdrop in dark mode */
 html[data-theme='dark'] .editorial-backdrop {
   opacity: 0.42;
   filter: saturate(1.15) brightness(1.3);
 }
 
-/* Navbar & Mobile Drawer */
 html[data-theme='dark'] .aero-navbar {
   background: rgba(11, 16, 44, 0.88);
   border-color: rgba(96, 213, 255, 0.34);
@@ -3339,7 +3262,6 @@ html[data-theme='dark'] .mobile-nav-item:focus-visible {
   color: #facc15;
 }
 
-/* Walkman Player */
 html[data-theme='dark'] .walkman-shell {
   background: #10173d;
   border-color: #28c4ff;
@@ -3358,7 +3280,6 @@ html[data-theme='dark'] .walkman-transport-btn:hover {
   color: #0c1033;
 }
 
-/* Retro CRT TV Stage — Midnight Channel Edition */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
   html[data-perf='aero'][data-theme='dark'] .hero-tv-backdrop {
     background: radial-gradient(
@@ -3421,7 +3342,6 @@ html[data-theme='dark'] .walkman-transport-btn:hover {
   }
 }
 
-/* Core Panels, Folder Deck, Buttons & Typography */
 html[data-theme='dark'] .aero-panel {
   background: var(--glass-bg);
   border-color: var(--glass-border-outer);
@@ -3577,7 +3497,6 @@ html[data-theme='dark'] .persona-toast {
   box-shadow: 4px 4px 0 #28c4ff;
 }
 
-/* Targeted Dark Overrides for Hardcoded Light Utilities inside <main> & #connect */
 html[data-theme='dark'] main [class~='bg-white']:not(.aero-panel),
 html[data-theme='dark'] main [class~='bg-white/80']:not(.aero-panel),
 html[data-theme='dark'] main [class~='bg-white/85']:not(.aero-panel),
@@ -3628,7 +3547,6 @@ html[data-theme='dark'] main .dice-sfx-stamp {
   -webkit-text-stroke: 2px #f0f4ff;
 }
 
-/* Smooth blend from dark main canvas into electric indigo coastal footer */
 html[data-theme='dark'] .connect-sky-descent {
   background: linear-gradient(
     180deg,

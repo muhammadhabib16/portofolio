@@ -109,11 +109,6 @@ function normalizePlanarUVs(geometry: THREE.BufferGeometry, outerRadius: number)
   uvAttr.needsUpdate = true;
 }
 
-/**
- * High-resolution 1024x1024 procedural albedo texture modeling real CD/DVD optical zones:
- * mirror clamping ring, lead-in TOC boundary, anisotropic rainbow/cobalt diffraction wedges,
- * concentric pressed data bands, and bright outer bevel catchlight.
- */
 function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 1024;
   const half = size / 2;
@@ -123,7 +118,7 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // 1. Crisp mirror-silver substrate base
+
     const baseGrad = ctx.createRadialGradient(half, half, half * 0.3, half, half, half);
     baseGrad.addColorStop(0.0, '#d8e4f2');
     baseGrad.addColorStop(0.14, '#f8fbff');
@@ -134,7 +129,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, size, size);
 
-    // 2. Anisotropic diffraction butterfly wedges across the data zone (r = 0.38..0.96)
     ctx.save();
     ctx.beginPath();
     ctx.arc(half, half, half * 0.965, 0, Math.PI * 2);
@@ -144,26 +138,25 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     if (typeof ctx.createConicGradient === 'function') {
       const conic = ctx.createConicGradient(-Math.PI * 0.28, half, half);
       conic.addColorStop(0.0, 'rgba(255, 255, 255, 0.98)');
-      conic.addColorStop(0.06, 'rgba(40, 196, 255, 0.88)'); // sky cyan #28c4ff
-      conic.addColorStop(0.13, 'rgba(43, 45, 168, 0.78)'); // brand indigo #2b2da8
-      conic.addColorStop(0.2, 'rgba(24, 26, 107, 0.52)'); // deep indigo #181a6b
+      conic.addColorStop(0.06, 'rgba(40, 196, 255, 0.88)');
+      conic.addColorStop(0.13, 'rgba(43, 45, 168, 0.78)');
+      conic.addColorStop(0.2, 'rgba(24, 26, 107, 0.52)');
       conic.addColorStop(0.28, 'rgba(224, 231, 255, 0.44)');
       conic.addColorStop(0.36, 'rgba(40, 196, 255, 0.65)');
-      conic.addColorStop(0.43, 'rgba(250, 204, 21, 0.24)'); // subtle #facc15 shimmer
+      conic.addColorStop(0.43, 'rgba(250, 204, 21, 0.24)');
       conic.addColorStop(0.47, 'rgba(40, 196, 255, 0.84)');
       conic.addColorStop(0.5, 'rgba(255, 255, 255, 0.98)');
       conic.addColorStop(0.56, 'rgba(40, 196, 255, 0.84)');
       conic.addColorStop(0.63, 'rgba(43, 45, 168, 0.76)');
       conic.addColorStop(0.7, 'rgba(24, 26, 107, 0.48)');
       conic.addColorStop(0.78, 'rgba(224, 231, 255, 0.4)');
-      conic.addColorStop(0.87, 'rgba(34, 197, 94, 0.24)'); // subtle #22c55e kiss
+      conic.addColorStop(0.87, 'rgba(34, 197, 94, 0.24)');
       conic.addColorStop(0.94, 'rgba(67, 70, 217, 0.76)');
       conic.addColorStop(1.0, 'rgba(255, 255, 255, 0.98)');
       ctx.fillStyle = conic;
       ctx.fillRect(0, 0, size, size);
     }
 
-    // Crisp diamond-white opposite specular blades (signature optical disc gleam)
     const drawSpecularBlade = (angleRad: number, widthRatio: number, alpha: number): void => {
       ctx.save();
       ctx.translate(half, half);
@@ -183,7 +176,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     drawSpecularBlade(-0.62, 0.24, 0.9);
     drawSpecularBlade(0.95, 0.14, 0.52);
 
-    // Subtle concentric pressed track-zone bands
     const zoneBands: readonly { r: number; w: number; color: string }[] = [
       { r: 0.43, w: 6, color: 'rgba(148, 163, 184, 0.14)' },
       { r: 0.58, w: 12, color: 'rgba(255, 255, 255, 0.14)' },
@@ -198,7 +190,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    // Ultra-fine concentric data micro-tracks
     for (let r = half * 0.39; r < half * 0.96; r += 2.6) {
       ctx.beginPath();
       ctx.arc(half, half, r, 0, Math.PI * 2);
@@ -210,7 +201,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
     ctx.restore();
 
-    // 3. Mirror clamping ring (r = 0.31..0.37) with subtle radial matrix ticks
     const clampGrad = ctx.createRadialGradient(half, half, half * 0.31, half, half, half * 0.38);
     clampGrad.addColorStop(0.0, '#c8d7e8');
     clampGrad.addColorStop(0.35, '#f1f6fc');
@@ -237,7 +227,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     }
     ctx.restore();
 
-    // 4. Crisp TOC / lead-in boundary ring
     ctx.beginPath();
     ctx.arc(half, half, half * 0.382, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
@@ -250,7 +239,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // 5. Outer bevel catchlight rim (r = 0.96..1.0)
     ctx.beginPath();
     ctx.arc(half, half, half * 0.968, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
@@ -271,10 +259,6 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
   return texture;
 }
 
-/**
- * Paired 512x512 linear roughness & micro-groove bump map (dark = mirror smooth ~0.05,
- * mid = crisp satin metallic ~0.16, clamping ring = satin ~0.28).
- */
 function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 512;
   const half = size / 2;
@@ -284,11 +268,10 @@ function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Satin metallic base (~0.14 roughness)
+
     ctx.fillStyle = 'rgb(36, 36, 36)';
     ctx.fillRect(0, 0, size, size);
 
-    // Anisotropic mirror-smooth wedges matching the specular blades (~0.05 roughness)
     if (typeof ctx.createConicGradient === 'function') {
       const conic = ctx.createConicGradient(-Math.PI * 0.28, half, half);
       conic.addColorStop(0.0, 'rgb(12, 12, 12)');
@@ -304,7 +287,6 @@ function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture
       ctx.fillRect(0, 0, size, size);
     }
 
-    // Fine concentric grooves for subtle bump & reflection breakup
     for (let r = half * 0.39; r < half * 0.965; r += 2.0) {
       ctx.beginPath();
       ctx.arc(half, half, r, 0, Math.PI * 2);
@@ -313,7 +295,6 @@ function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture
       ctx.stroke();
     }
 
-    // Slightly rougher satin clamping ring (~0.28 roughness)
     ctx.beginPath();
     ctx.arc(half, half, half * 0.38, 0, Math.PI * 2);
     ctx.arc(half, half, half * 0.31, 0, Math.PI * 2, true);
@@ -388,11 +369,9 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const camera = new THREE.PerspectiveCamera(42, viewportWidth / viewportHeight, 0.1, 60);
   camera.position.set(0, 0, BASE_CAMERA_Z);
 
-  // Ensemble root group driven exclusively by reading scrollProxy state
   const heroEnsemble = new THREE.Group();
   scene.add(heroEnsemble);
 
-  // --- A. Centerpiece: Crystal-Clear Hollow Iridescent Optical CD ---
   const discGroup = new THREE.Group();
   discGroup.rotation.set(REST_TILT_X, REST_TILT_Y, 0);
   const discSpinGroup = new THREE.Group();
@@ -435,7 +414,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const discMesh = new THREE.Mesh(discGeometry, discMaterial);
   discSpinGroup.add(discMesh);
 
-  // Clear polycarbonate center hub ring (single-pass crystal plastic, fog-free)
   const hubShape = createCircularRingShape(HUB_OUTER_RADIUS, HUB_INNER_RADIUS);
   const hubGeometry = new THREE.ExtrudeGeometry(hubShape, {
     depth: 0.024,
@@ -464,7 +442,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const hubMesh = new THREE.Mesh(hubGeometry, hubMaterial);
   discSpinGroup.add(hubMesh);
 
-  // Shared liquid-chrome material for spindle lip, clamping collar & 2 sweeping arcs
   const chromeMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0.99,
@@ -483,7 +460,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const innerCollarMesh = new THREE.Mesh(innerCollarGeometry, chromeMaterial);
   discSpinGroup.add(innerCollarMesh);
 
-  // Crisp crystal-clear outer polycarbonate edge rim catching bright specular light
   const edgeGlassMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     transparent: true,
@@ -500,7 +476,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const outerRimMesh = new THREE.Mesh(outerRimGeometry, edgeGlassMaterial);
   discSpinGroup.add(outerRimMesh);
 
-  // --- B. Serene Liquid-Chrome Arcs (2 ultra-thin curved metallic tubes) ---
   const splineGroup = new THREE.Group();
   for (const spec of SPLINE_SPECS) {
     const curvePoints = spec.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
@@ -511,7 +486,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   }
   heroEnsemble.add(splineGroup);
 
-  // --- C. Floating Frutiger Aqua Micro-Bubbles (Single-Pass Optimized) ---
   const bubbleGroup = new THREE.Group();
   const bubbleCount = isMobile ? 6 : 12;
   const bubbleGeometry = new THREE.SphereGeometry(1, 20, 16);
@@ -553,7 +527,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   }
   scene.add(bubbleGroup);
 
-  // --- D. Bright Daylight Optical Lighting Rig + #2b2da8 Indigo Accent ---
   const hemiLight = new THREE.HemisphereLight(0xffffff, 0xc7d2fe, 1.3);
   scene.add(hemiLight);
 
@@ -573,7 +546,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   aquaLight.position.set(3.2, -2.2, 2.8);
   scene.add(aquaLight);
 
-  // --- Animation State ---
   let disposed = false;
   let rafId: number | null = null;
   let lastTimestamp = 0;
@@ -660,7 +632,6 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     lastTimestamp = timestamp;
     const delta = clamp(rawDelta, 0, MAX_DELTA_SECONDS);
 
-    // Skip WebGL rendering completely while fully occluded (e.g., CRT TV backdrop covers 100% viewport)
     if (scrollState.occluded) {
       rafId = window.requestAnimationFrame(tick);
       return;

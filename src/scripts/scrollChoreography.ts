@@ -81,7 +81,6 @@ function bindInteractiveWidgets(): void {
   widgetAbort = new AbortController();
   const { signal } = widgetAbort;
 
-  // 1. Staggered Physical Folder Deck (works in BOTH MODE: AERO & MODE: LITE)
   const sheets = Array.from(document.querySelectorAll<HTMLElement>('[data-folder-sheet]'));
   const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-folder-trigger]'));
   const shoulders = Array.from(document.querySelectorAll<HTMLElement>('[data-folder-shoulder]'));
@@ -177,7 +176,6 @@ function bindInteractiveWidgets(): void {
     );
   }
 
-  // 2. 1-Click Copy Email + Persona Toast (works in BOTH MODE: AERO & MODE: LITE)
   const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-email]'));
   const toastEl = document.getElementById('persona-toast');
   const toastTextEl = toastEl?.querySelector<HTMLElement>('[data-toast-text]');
@@ -228,7 +226,6 @@ function bindInteractiveWidgets(): void {
     );
   }
 
-  // 3. Mobile Navigation Drawer (works in BOTH MODE: AERO & MODE: LITE)
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileDrawer = document.getElementById('mobile-nav-drawer');
   if (menuToggle instanceof HTMLButtonElement && mobileDrawer) {
@@ -289,7 +286,6 @@ function bindInteractiveWidgets(): void {
     );
   }
 
-  // 4. Interactive Gun-Shot Replay Trigger (click pistol or FIRE TRIGGER button)
   const shotSection = document.getElementById('shot-transition');
   if (shotSection) {
     const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
@@ -312,9 +308,9 @@ function bindInteractiveWidgets(): void {
           { x: 0, y: 0, rotation: 0 },
           {
             keyframes: [
-              { x: -26, y: -18, rotation: -9, duration: 0.08, ease: 'power4.out' },
-              { x: 4, y: 2, rotation: 1.5, duration: 0.14, ease: 'power2.out' },
-              { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'expo.out' },
+              { x: -26, y: -18, rotation: -9, duration: 0.15, ease: 'power3.out' },
+              { x: 4, y: 2, rotation: 1.5, duration: 0.24, ease: 'power2.out' },
+              { x: 0, y: 0, rotation: 0, duration: 0.42, ease: 'expo.out' },
             ],
             overwrite: 'auto',
           }
@@ -327,8 +323,8 @@ function bindInteractiveWidgets(): void {
           { scale: 0.12, opacity: 0, svgOrigin: '450 287' },
           {
             keyframes: [
-              { scale: 1.25, opacity: 1, duration: 0.09, ease: 'power4.out' },
-              { scale: 0.92, opacity: 0.9, duration: 0.22, ease: 'power2.out' },
+              { scale: 1.25, opacity: 1, duration: 0.16, ease: 'power3.out' },
+              { scale: 0.92, opacity: 0.9, duration: 0.42, ease: 'power2.out' },
             ],
             overwrite: 'auto',
           }
@@ -336,9 +332,9 @@ function bindInteractiveWidgets(): void {
       }
 
       const burstWaves: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
-        { el: waveYellow, delay: 0.0, dur: 0.34 },
-        { el: waveCyan, delay: 0.04, dur: 0.44 },
-        { el: waveIndigo, delay: 0.08, dur: 0.54 },
+        { el: waveYellow, delay: 0.0, dur: 0.68 },
+        { el: waveCyan, delay: 0.09, dur: 0.86 },
+        { el: waveIndigo, delay: 0.18, dur: 1.05 },
       ];
       for (const w of burstWaves) {
         if (!w.el) {
@@ -352,7 +348,7 @@ function bindInteractiveWidgets(): void {
             opacity: 1,
             delay: w.delay,
             duration: w.dur,
-            ease: 'expo.out',
+            ease: 'power3.out',
             overwrite: 'auto',
           }
         );
@@ -366,18 +362,17 @@ function bindInteractiveWidgets(): void {
             scale: 1,
             rotation: -4,
             opacity: 1,
-            duration: 0.32,
-            ease: 'back.out(2.2)',
+            duration: 0.58,
+            ease: 'back.out(1.6)',
             overwrite: 'auto',
           }
         );
       }
 
-      // Spin impulse on the persistent 3D optical CD
       gsap.fromTo(
         scrollState,
-        { spinBoost: 1.9 },
-        { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+        { spinBoost: 1.6 },
+        { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
       );
     };
 
@@ -389,7 +384,6 @@ function bindInteractiveWidgets(): void {
     }
   }
 
-  // 5. Interactive Dice Toss Replay (click hand or ROLL DICE button)
   const diceSection = document.getElementById('dice-transition');
   if (diceSection) {
     const handBtn = diceSection.querySelector<HTMLElement>('[data-dice-hand]');
@@ -415,9 +409,9 @@ function bindInteractiveWidgets(): void {
       }
 
       const bgBands: readonly { el: SVGElement | null; origin: string; delay: number; dur: number }[] = [
-        { el: bandIndigo, origin: '0 260', delay: 0, dur: 0.56 },
-        { el: bandCyan, origin: '140 240', delay: 0.05, dur: 0.52 },
-        { el: bandHalftone, origin: '240 230', delay: 0.09, dur: 0.48 },
+        { el: bandIndigo, origin: '0 260', delay: 0, dur: 0.95 },
+        { el: bandCyan, origin: '140 240', delay: 0.1, dur: 1.02 },
+        { el: bandHalftone, origin: '240 230', delay: 0.2, dur: 0.96 },
       ];
       for (const band of bgBands) {
         if (!band.el) {
@@ -431,7 +425,7 @@ function bindInteractiveWidgets(): void {
             opacity: 1,
             delay: band.delay,
             duration: band.dur,
-            ease: 'expo.out',
+            ease: 'power3.out',
             overwrite: 'auto',
           }
         );
@@ -443,9 +437,9 @@ function bindInteractiveWidgets(): void {
           { x: 0, y: 0, rotation: 0 },
           {
             keyframes: [
-              { x: -18, y: 8, rotation: -7, duration: 0.1, ease: 'power2.in' },
-              { x: 14, y: -4, rotation: 9, duration: 0.14, ease: 'power4.out' },
-              { x: 0, y: 0, rotation: 0, duration: 0.28, ease: 'expo.out' },
+              { x: -18, y: 8, rotation: -7, duration: 0.18, ease: 'power2.in' },
+              { x: 14, y: -4, rotation: 9, duration: 0.24, ease: 'power3.out' },
+              { x: 0, y: 0, rotation: 0, duration: 0.48, ease: 'expo.out' },
             ],
             overwrite: 'auto',
           }
@@ -456,7 +450,7 @@ function bindInteractiveWidgets(): void {
         gsap.fromTo(
           burstEl,
           { scale: 0.45, opacity: 0.35, svgOrigin: '180 210' },
-          { scale: 1, opacity: 1, duration: 0.46, ease: 'back.out(1.6)', overwrite: 'auto' }
+          { scale: 1, opacity: 1, duration: 0.82, ease: 'back.out(1.35)', overwrite: 'auto' }
         );
       }
 
@@ -474,9 +468,9 @@ function bindInteractiveWidgets(): void {
             rotation: endRot,
             scale: 1,
             opacity: 1,
-            delay: idx * 0.055,
-            duration: 0.68,
-            ease: 'back.out(1.35)',
+            delay: idx * 0.11,
+            duration: 1.15,
+            ease: 'back.out(1.2)',
             overwrite: 'auto',
           }
         );
@@ -490,8 +484,8 @@ function bindInteractiveWidgets(): void {
             scale: 1,
             rotation: 4,
             opacity: 1,
-            duration: 0.34,
-            ease: 'back.out(2.2)',
+            duration: 0.62,
+            ease: 'back.out(1.6)',
             overwrite: 'auto',
           }
         );
@@ -499,8 +493,8 @@ function bindInteractiveWidgets(): void {
 
       gsap.fromTo(
         scrollState,
-        { spinBoost: 1.65 },
-        { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+        { spinBoost: 1.45 },
+        { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
       );
     };
 
@@ -512,7 +506,6 @@ function bindInteractiveWidgets(): void {
     }
   }
 
-  // 6. Interactive Retro CRT TV Controls (scroll-to-expand cue & rotary channel dial)
   const tvRunway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');
   if (tvRunway) {
     const expandBtn = tvRunway.querySelector<HTMLElement>('[data-tv-expand-btn]');
@@ -989,20 +982,17 @@ function handleRouteBeforePreparation(event: Event): void {
   }
   isRouteTransitionActive = true;
 
-  // Snap layers cleanly to their entry parking side before starting the transition
   wipe.classList.remove('is-entering', 'is-leaving');
   wipe.dataset.dir = direction;
   void wipe.offsetWidth;
   wipe.classList.add('is-entering');
 
-  // Subtle kinetic spin impulse on the persistent 3D optical CD
   gsap.fromTo(
     scrollState,
     { spinBoost: direction === 'back' ? -1.4 : 1.4 },
     { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
   );
 
-  // Outgoing content subtle lift & settle
   const mainEl = document.querySelector<HTMLElement>('main');
   if (mainEl) {
     gsap.to(mainEl, {
@@ -1015,7 +1005,6 @@ function handleRouteBeforePreparation(event: Event): void {
     });
   }
 
-  // Wait until the 3-layer curtain fully covers the viewport before DOM swap
   if (typeof prepEvent.loader === 'function') {
     const originalLoader = prepEvent.loader;
     prepEvent.loader = async () => {
@@ -1023,7 +1012,6 @@ function handleRouteBeforePreparation(event: Event): void {
     };
   }
 
-  // Safety auto-clear in case navigation is aborted
   routeWipeTimerId = window.setTimeout(() => {
     resetRouteWipe(wipe);
   }, 1800);
@@ -1245,7 +1233,6 @@ function setupHeroTvZoom(): () => void {
     },
   });
 
-  // Sync immediately if page loads already scrolled
   const initialProgress = zoomTween.scrollTrigger?.progress ?? 0;
   if (initialProgress > 0) {
     zoomProxy.p = initialProgress;
@@ -1375,9 +1362,8 @@ export function initScrollChoreography(): () => void {
   let cleaned = false;
   const mm = gsap.matchMedia();
 
-  // --- Shared Branch: Persona Kinetic Reveals & SVG Choreography ---
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    // 1. Vibrant Optical Scroll Progress Bar
+
     const progressBar = document.querySelector<HTMLElement>('[data-nav-progress]');
     if (progressBar) {
       gsap.fromTo(
@@ -1397,7 +1383,6 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 2. Persona Diagonal Clip-Path Cut-In for Section Headings
     const personaHeadings = Array.from(
       document.querySelectorAll<HTMLElement>('[data-persona-heading]')
     );
@@ -1425,7 +1410,6 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 3. Orbital Disc Ring Scrub Rotation (Hero)
     const orbitalRing = document.querySelector<SVGElement>('[data-orbital-ring]');
     if (orbitalRing) {
       gsap.fromTo(
@@ -1445,7 +1429,6 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 5. Heisei SVG Ink-Draw
     const inkPaths = Array.from(
       document.querySelectorAll<SVGGeometryElement>('[data-heisei-arc], [data-heisei-hairline]')
     );
@@ -1467,7 +1450,6 @@ export function initScrollChoreography(): () => void {
       });
     }
 
-    // 6. Corner '+' Crosshair Rotation
     const crosshairs = Array.from(document.querySelectorAll<SVGElement>('[data-crosshair]'));
     for (const crosshair of crosshairs) {
       const parentSection = crosshair.closest('[data-scroll-section]');
@@ -1491,7 +1473,6 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 7. Persona-Energy Folder Card Arrival (springy pop + subtle tilt settle)
     const projectCards = Array.from(
       document.querySelectorAll<HTMLElement>('[data-project-reveal]')
     );
@@ -1516,7 +1497,6 @@ export function initScrollChoreography(): () => void {
       });
     }
 
-    // 8. Sharp Editorial Arrival for non-project blocks
     const revealBlocks = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
     for (const block of revealBlocks) {
       const rawDelay = block.style.getPropertyValue('--reveal-delay').trim();
@@ -1558,7 +1538,6 @@ export function initScrollChoreography(): () => void {
       }
     }
 
-    // 9. SiagaPadang Scroll-Scrubbed Evacuation Route SVG
     const evacRoute = document.querySelector<SVGGeometryElement>('[data-evac-route]');
     if (evacRoute) {
       const length = prepareStrokeDraw(evacRoute);
@@ -1577,7 +1556,6 @@ export function initScrollChoreography(): () => void {
       }
     }
 
-    // 9b. Persona Gun-Shot Color Transition Timeline (before Selected Work)
     const shotSection = document.getElementById('shot-transition');
     if (shotSection) {
       const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
@@ -1590,14 +1568,14 @@ export function initScrollChoreography(): () => void {
       const shotTl = gsap.timeline({
         scrollTrigger: {
           trigger: shotSection,
-          start: 'top 90%',
-          end: 'top 30%',
-          scrub: 0.45,
+          start: 'top 95%',
+          end: 'bottom 45%',
+          scrub: 1.25,
           onEnter: () => {
             gsap.fromTo(
               scrollState,
-              { spinBoost: 1.35 },
-              { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
+              { spinBoost: 1.25 },
+              { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
             );
           },
         },
@@ -1608,29 +1586,29 @@ export function initScrollChoreography(): () => void {
           .fromTo(
             gunBtn,
             { x: -110, y: -12, rotation: -8, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.34, ease: 'power3.out' },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
             0
           )
-          .to(gunBtn, { x: -26, y: -18, rotation: -9, duration: 0.12, ease: 'power4.out' }, 0.36)
-          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.28, ease: 'power2.out' }, 0.5);
+          .to(gunBtn, { x: -26, y: -18, rotation: -9, duration: 0.2, ease: 'power3.out' }, 0.56)
+          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.45, ease: 'power2.out' }, 0.78);
       }
 
       if (flashEl) {
         shotTl.fromTo(
           flashEl,
           { scale: 0.08, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1.15, opacity: 1, duration: 0.14, ease: 'power4.out' },
-          0.36
+          { scale: 1.15, opacity: 1, duration: 0.24, ease: 'power3.out' },
+          0.56
         );
-        shotTl.to(flashEl, { scale: 0.85, opacity: 0.9, duration: 0.22 }, 0.5);
+        shotTl.to(flashEl, { scale: 0.85, opacity: 0.9, duration: 0.36 }, 0.8);
       }
 
       if (waveYellow) {
         shotTl.fromTo(
           waveYellow,
           { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.38, ease: 'power3.out' },
-          0.38
+          { scale: 1, opacity: 1, duration: 0.68, ease: 'power3.out' },
+          0.56
         );
       }
 
@@ -1638,8 +1616,8 @@ export function initScrollChoreography(): () => void {
         shotTl.fromTo(
           waveCyan,
           { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.44, ease: 'power3.out' },
-          0.42
+          { scale: 1, opacity: 1, duration: 0.78, ease: 'power3.out' },
+          0.66
         );
       }
 
@@ -1647,8 +1625,8 @@ export function initScrollChoreography(): () => void {
         shotTl.fromTo(
           waveIndigo,
           { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.48, ease: 'power3.out' },
-          0.46
+          { scale: 1, opacity: 1, duration: 0.88, ease: 'power3.out' },
+          0.76
         );
       }
 
@@ -1656,13 +1634,12 @@ export function initScrollChoreography(): () => void {
         shotTl.fromTo(
           sfxEl,
           { scale: 0.55, rotation: -12, opacity: 0 },
-          { scale: 1, rotation: -4, opacity: 1, duration: 0.3, ease: 'back.out(1.8)' },
-          0.42
+          { scale: 1, rotation: -4, opacity: 1, duration: 0.52, ease: 'back.out(1.6)' },
+          0.68
         );
       }
     }
 
-    // 9c. Full-Bleed Mixed-Media Dice Toss Transition (between Selected Work & Tech Stack)
     const diceSection = document.getElementById('dice-transition');
     if (diceSection) {
       const handBtn = diceSection.querySelector<HTMLElement>('[data-dice-hand]');
@@ -1681,14 +1658,14 @@ export function initScrollChoreography(): () => void {
       const diceTl = gsap.timeline({
         scrollTrigger: {
           trigger: diceSection,
-          start: 'top 90%',
-          end: 'top 22%',
-          scrub: 0.48,
+          start: 'top 95%',
+          end: 'bottom 42%',
+          scrub: 1.35,
           onEnter: () => {
             gsap.fromTo(
               scrollState,
-              { spinBoost: 1.25 },
-              { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
+              { spinBoost: 1.2 },
+              { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
             );
           },
         },
@@ -1698,8 +1675,8 @@ export function initScrollChoreography(): () => void {
         diceTl.fromTo(
           bandIndigo,
           { scaleX: 0.08, scaleY: 0.72, opacity: 0, svgOrigin: '0 260' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.62, ease: 'power3.out' },
-          0.14
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.95, ease: 'power3.out' },
+          0.2
         );
       }
 
@@ -1707,8 +1684,8 @@ export function initScrollChoreography(): () => void {
         diceTl.fromTo(
           bandCyan,
           { scaleX: 0.06, scaleY: 0.8, opacity: 0, svgOrigin: '140 240' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.56, ease: 'power3.out' },
-          0.2
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.9, ease: 'power3.out' },
+          0.32
         );
       }
 
@@ -1716,8 +1693,8 @@ export function initScrollChoreography(): () => void {
         diceTl.fromTo(
           bandHalftone,
           { scaleX: 0.15, opacity: 0, svgOrigin: '240 230' },
-          { scaleX: 1, opacity: 1, duration: 0.54, ease: 'power2.out' },
-          0.24
+          { scaleX: 1, opacity: 1, duration: 0.85, ease: 'power2.out' },
+          0.42
         );
       }
 
@@ -1726,24 +1703,24 @@ export function initScrollChoreography(): () => void {
           .fromTo(
             handBtn,
             { x: -120, y: 12, rotation: -8, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.32, ease: 'power3.out' },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
             0
           )
-          .to(handBtn, { x: 14, y: -4, rotation: 9, duration: 0.14, ease: 'power4.out' }, 0.32)
-          .to(handBtn, { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'power2.out' }, 0.46);
+          .to(handBtn, { x: 14, y: -4, rotation: 9, duration: 0.22, ease: 'power3.out' }, 0.52)
+          .to(handBtn, { x: 0, y: 0, rotation: 0, duration: 0.42, ease: 'power2.out' }, 0.76);
       }
 
       if (burstEl) {
         diceTl.fromTo(
           burstEl,
           { scale: 0.2, opacity: 0, svgOrigin: '180 210' },
-          { scale: 1, opacity: 1, duration: 0.4, ease: 'power3.out' },
-          0.18
+          { scale: 1, opacity: 1, duration: 0.68, ease: 'power3.out' },
+          0.28
         );
       }
 
       if (arcs.length > 0) {
-        diceTl.to(arcs, { strokeDashoffset: 0, duration: 0.56, ease: 'none', stagger: 0.06 }, 0.24);
+        diceTl.to(arcs, { strokeDashoffset: 0, duration: 0.95, ease: 'none', stagger: 0.1 }, 0.36);
       }
 
       diceItems.forEach((die, idx) => {
@@ -1753,8 +1730,8 @@ export function initScrollChoreography(): () => void {
         diceTl.fromTo(
           die,
           { x: startX, y: startY, rotation: startRot, scale: 0.3, opacity: 0 },
-          { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' },
-          0.26 + idx * 0.07
+          { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.82, ease: 'power3.out' },
+          0.4 + idx * 0.14
         );
       });
 
@@ -1762,13 +1739,12 @@ export function initScrollChoreography(): () => void {
         diceTl.fromTo(
           sfxEl,
           { scale: 0.55, rotation: 12, opacity: 0 },
-          { scale: 1, rotation: 4, opacity: 1, duration: 0.3, ease: 'back.out(1.8)' },
-          0.44
+          { scale: 1, rotation: 4, opacity: 1, duration: 0.52, ease: 'back.out(1.6)' },
+          0.74
         );
       }
     }
 
-    // 10. Metalheart Abstract Interlude Horizontal Scrub Drift
     const abstractDrifts = Array.from(document.querySelectorAll<SVGElement>('[data-abstract-drift]'));
     for (const driftEl of abstractDrifts) {
       const triggerSection = driftEl.closest('[data-scroll-section]') ?? driftEl;
@@ -1788,21 +1764,18 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 11. Active Navigation Scroll-Spy (640px+ including tablets)
     const cleanupScrollSpy = setupActiveNavScrollSpy();
     return () => {
       cleanupScrollSpy();
     };
   });
 
-  // --- Desktop Branch (>= 768px) ---
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
       duration: 0.55,
       ease: 'power3.out',
     });
 
-    // Persona Velocity Skew + Lag Micro-Physics (desktop only)
     const lagElements = Array.from(document.querySelectorAll<HTMLElement>('[data-velocity-lag]'));
     const lagYSetters = lagElements.map((el) =>
       gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' })
@@ -1838,7 +1811,6 @@ export function initScrollChoreography(): () => void {
 
     ScrollTrigger.addEventListener('scrollEnd', handleScrollEnd);
 
-    // Master 3D Optical CD Scroll Proxy Timeline
     if (routeMode === 'detail') {
       gsap.to(scrollState, {
         x: 2.05,
@@ -1908,7 +1880,6 @@ export function initScrollChoreography(): () => void {
         );
     }
 
-    // Hero Inside Retro CRT TV -> Smooth Lockstep Scroll Expansion
     const cleanupHeroTv = setupHeroTvZoom();
 
     const cleanupFocusRail = setupExperienceFocusRail();
@@ -1929,7 +1900,6 @@ export function initScrollChoreography(): () => void {
     };
   });
 
-  // --- Mobile Branch (< 768px) ---
   mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
       duration: 0.6,
@@ -2007,7 +1977,6 @@ export function initScrollChoreography(): () => void {
     };
   });
 
-  // --- Reduced Motion Branch ---
   mm.add('(prefers-reduced-motion: reduce)', () => {
     delete document.documentElement.dataset.tvNavHidden;
     resetScrollState(routeMode, window.innerWidth >= 768);

@@ -130,7 +130,7 @@ export const projects: readonly ProjectItem[] = [
     summary:
       'Aplikasi navigasi evakuasi tsunami offline-first berbasis graf jalan terprakomputasi untuk memandu warga Kota Padang menuju zona aman tanpa bergantung pada koneksi seluler.',
     tags: ['Android', 'Offline-First', 'Graph Routing'],
-    // TODO: Isi previewImage (mis. '/images/siagapadang.webp') jika screenshot 16:10 sudah siap.
+
     repoUrl: 'https://github.com/muhammadhabib16',
     caseStudy: {
       contextProblem:
@@ -252,7 +252,6 @@ export const experiences: readonly ExperienceItem[] = [
   },
 ];
 
-// TODO: Verifikasi atau perbarui detail kontak di bawah jika berubah.
 export const contactLinks: ContactLinks = {
   domain: 'https://habibdev.site',
   domainLabel: 'habibdev.site',

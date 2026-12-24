@@ -34,7 +34,7 @@ function writeStoredPerfMode(mode: PerfMode): void {
   try {
     window.localStorage.setItem(PERF_STORAGE_KEY, mode);
   } catch {
-    // Ignore storage restrictions (e.g., private browsing)
+
   }
 }
 

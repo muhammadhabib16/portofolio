@@ -216,7 +216,6 @@ function updateSelection(nextIdx: number): void {
     return;
   }
 
-  // Update dynamic target readout & subtle disc lean toward the active wing
   const readoutEl = document.getElementById('p5-target-readout');
   if (readoutEl) {
     const readout = target.dataset.cmdReadout;
@@ -251,7 +250,7 @@ function filterItems(queryRaw: string): void {
     if (emptyEl) {
       emptyEl.hidden = true;
     }
-    // Pre-select the primary WORK blade on the right wing
+
     const items = getVisibleItems();
     const workIdx = items.findIndex((el) => el.classList.contains('p5-blade-persona'));
     updateSelection(workIdx >= 0 ? workIdx : 0);
@@ -358,7 +357,6 @@ export function openCommandPalette(): void {
   document.documentElement.classList.add('cmd-palette-lock');
   resetParallax();
 
-  // Close mobile drawer if open
   const drawer = document.getElementById('mobile-nav-drawer');
   const menuToggle = document.getElementById('mobile-menu-toggle');
   if (drawer) {
@@ -391,7 +389,6 @@ function finalizeClose(dialog: HTMLElement): void {
   document.documentElement.classList.remove('cmd-palette-lock');
   resetParallax();
 
-  // Clear transient trigger flashes
   const flashed = dialog.querySelectorAll<HTMLElement>('.is-triggered');
   for (const el of flashed) {
     el.classList.remove('is-triggered');
@@ -472,7 +469,6 @@ function bindDialogInteractions(): void {
       return;
     }
 
-    // Close immediately on route links so Astro <ClientRouter /> wipe takes over cleanly
     if (item instanceof HTMLAnchorElement) {
       closeCommandPalette(true);
     }

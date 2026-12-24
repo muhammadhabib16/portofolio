@@ -32,11 +32,11 @@ export const WALKMAN_TRACKS: readonly WalkmanTrack[] = [
 const TRACK_STORAGE_KEY = 'habibdev_walkman_track';
 
 const CHORD_PROGRESSION_HZ: readonly (readonly number[])[] = [
-  // Nocturnal electric-piano progression (original lounge synth fallback)
-  [261.63, 329.63, 392.0, 493.88], // Cmaj7
-  [220.0, 261.63, 329.63, 392.0], // Am7
-  [293.66, 349.23, 440.0, 523.25], // Dm7
-  [196.0, 246.94, 329.63, 392.0], // G6
+
+  [261.63, 329.63, 392.0, 493.88],
+  [220.0, 261.63, 329.63, 392.0],
+  [293.66, 349.23, 440.0, 523.25],
+  [196.0, 246.94, 329.63, 392.0],
 ];
 
 const CHORD_DURATION_MS = 2600;
@@ -133,7 +133,7 @@ function connectMediaElementOnce(audioEl: HTMLAudioElement): void {
     mediaSourceNode.connect(analyserNode);
     connectedMediaEl = audioEl;
   } catch {
-    // Graceful fallback: element continues playing directly without analyser wiring
+
   }
 }
 
@@ -187,7 +187,6 @@ function startAudioMeter(): void {
 
     analyserNode.getByteFrequencyData(frequencyData);
 
-    // 32 frequency bins (fftSize = 64): low / mid / air
     const gainBoost = isUsingFallback ? 1.85 : 1.15;
     const rawBass = clamp01(averageRange(frequencyData, 0, 5) * gainBoost);
     const rawMid = clamp01(averageRange(frequencyData, 5, 14) * gainBoost);
@@ -297,7 +296,7 @@ function readSavedTrackIndex(): number {
       return parsed;
     }
   } catch {
-    // Ignore storage access errors
+
   }
   return 0;
 }
@@ -306,7 +305,7 @@ function saveTrackIndex(index: number): void {
   try {
     window.localStorage.setItem(TRACK_STORAGE_KEY, String(index));
   } catch {
-    // Ignore storage quota/access errors
+
   }
 }
 
@@ -399,7 +398,7 @@ async function playCurrentTrack(showToast: boolean): Promise<void> {
       }
       return;
     } catch {
-      // Missing MP3 or codec block: fall through to original nocturnal synth
+
     }
   }
 

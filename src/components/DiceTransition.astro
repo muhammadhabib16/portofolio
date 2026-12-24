@@ -14,7 +14,7 @@ import diceHalftone from '../assets/dice-halftone.png';
   class="dice-transition-section relative z-[9] -mt-4 -mb-10 w-full overflow-x-clip bg-transparent md:-mt-8 md:-mb-14"
 >
   <div class="dice-stage relative w-full aspect-[1440/460] min-h-[250px] sm:min-h-[300px]">
-    <!-- Layer 1: Expanding Full-Bleed Animated Background Bands + Comic Burst Aura + Trajectory Arcs -->
+
     <svg
       viewBox="0 0 1440 460"
       preserveAspectRatio="xMidYMid slice"
@@ -57,7 +57,7 @@ import diceHalftone from '../assets/dice-halftone.png';
       </defs>
 
       <g mask="url(#dice-soft-vertical-mask)">
-        <!-- Expanding Background Band 1: Full-Bleed High-Contrast Indigo Diagonal Ribbon -->
+
         <g data-dice-bg-band="indigo" style="transform-origin: 0px 260px;">
           <path
             d="M0 182 C240 108, 490 74, 760 110 C1040 144, 1250 100, 1440 68 L1440 326 C1220 364, 980 402, 710 368 C470 338, 240 388, 0 424 Z"
@@ -67,7 +67,6 @@ import diceHalftone from '../assets/dice-halftone.png';
           <polygon points="260,362 1440,286 1440,348 400,404" fill="#0c1033" fill-opacity="0.46" />
         </g>
 
-        <!-- Expanding Background Band 2: Vivid Cyan Energy Ribbon & Crisp White Speedlines -->
         <g data-dice-bg-band="cyan" style="transform-origin: 140px 240px;">
           <path
             d="M120 214 C360 124, 640 104, 920 158 C1150 202, 1300 180, 1440 144 L1440 272 C1240 308, 1020 330, 770 284 C520 238, 300 280, 120 314 Z"
@@ -78,7 +77,6 @@ import diceHalftone from '../assets/dice-halftone.png';
           <line x1="360" y1="318" x2="1360" y2="342" stroke="#facc15" stroke-width="3.2" stroke-opacity="0.9" />
         </g>
 
-        <!-- Expanding Background Band 3: Bold Risograph Halftone Field & Signal Yellow Streaks -->
         <g data-dice-bg-band="halftone" style="transform-origin: 240px 230px;">
           <polygon points="240,196 1440,86 1440,224 270,244" fill="url(#dice-halftone-cyan)" opacity="0.65" />
           <polygon points="280,276 1440,238 1440,418 510,408" fill="url(#dice-halftone-indigo)" opacity="0.65" />
@@ -86,7 +84,6 @@ import diceHalftone from '../assets/dice-halftone.png';
           <polygon points="540,276 1410,326 1350,348 500,296" fill="#facc15" opacity="0.88" />
         </g>
 
-        <!-- Pop-Art Jagged Burst Aura behind the horizontal manga hand -->
         <g data-dice-burst style="transform-origin: 180px 210px;">
           <polygon
             points="0,420 0,88 102,136 86,52 192,114 238,22 292,112 418,48 366,144 504,116 404,198 522,232 396,276 462,354 338,334 360,424"
@@ -106,7 +103,6 @@ import diceHalftone from '../assets/dice-halftone.png';
           <rect x="0" y="218" width="380" height="202" fill="url(#dice-halftone-cyan)" opacity="0.48" />
         </g>
 
-        <!-- Wide Parabolic Trajectory Arcs emerging from the horizontal manga fingertips -->
         <path
           data-dice-arc
           d="M380 218 C525 56, 718 46, 882 166 S1136 290, 1286 248"
@@ -132,7 +128,6 @@ import diceHalftone from '../assets/dice-halftone.png';
           stroke-linecap="round"
         />
 
-        <!-- Minimal {+} Markers & Y2K geometric fragments -->
         <text x="532" y="84" fill="#ffffff" fill-opacity="0.72" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">
           {'{+}'}
         </text>
@@ -145,7 +140,6 @@ import diceHalftone from '../assets/dice-halftone.png';
       </g>
     </svg>
 
-    <!-- Layer 2: Horizontal Manga Hand anchored flush left-middle -->
     <button
       type="button"
       data-dice-hand
@@ -167,7 +161,6 @@ import diceHalftone from '../assets/dice-halftone.png';
       />
     </button>
 
-    <!-- Layer 3: 4 Mixed-Media Floating Dice along the parabolic toss arc -->
     <div
       data-dice-item="1"
       aria-hidden="true"
@@ -240,7 +233,6 @@ import diceHalftone from '../assets/dice-halftone.png';
       />
     </div>
 
-    <!-- Layer 4: Upper-Right Stamp, SFX, Live Roll Readout & Replay Trigger -->
     <div class="pointer-events-none absolute right-4 top-5 z-30 flex flex-col items-end gap-2 text-right sm:right-8 sm:top-7 md:right-12 md:top-9">
       <div class="flex flex-wrap items-center justify-end gap-2">
         <span class="hidden rounded border border-[#0c1033]/20 bg-white/95 px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.08em] text-[#2b2da8] shadow-[2px_2px_0_rgba(12,16,51,0.18)] sm:inline">

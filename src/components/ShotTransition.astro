@@ -9,9 +9,9 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
   data-scroll-section
   class="shot-transition-section relative z-[9] -mb-10 w-full overflow-x-clip bg-transparent md:-mb-16"
 >
-  <!-- Full-bleed edge-to-edge stage: flipped pistol (left-0 top-0 w-[33%]) muzzle locked at (450, 287) -->
+
   <div class="shot-stage relative w-full aspect-[1440/520] min-h-[240px] sm:min-h-[300px]">
-    <!-- Layer 1: Tapered Multi-Color Spray Waves, Halftone Splatter & Soft Bottom Alpha Mask -->
+
     <svg
       viewBox="0 0 1440 520"
       preserveAspectRatio="xMidYMid slice"
@@ -45,7 +45,7 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
           <stop offset="40%" stop-color="#fde047" />
           <stop offset="100%" stop-color="#facc15" />
         </linearGradient>
-        <!-- Multi-stop vertical alpha fade mask so waves dissolve seamlessly into #work -->
+
         <linearGradient id="shot-fade-mask-grad" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
           <stop offset="68%" stop-color="#ffffff" stop-opacity="1" />
@@ -59,27 +59,25 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
         </mask>
       </defs>
 
-      <!-- Wrapped in soft vertical fade mask: ZERO hard horizontal bottom cut -->
       <g mask="url(#shot-soft-bottom-mask)">
-        <!-- Wave 1 (Widest): Organic Tapering Indigo Comic Splash (never touches y=520 as a flat bar) -->
+
         <g data-shot-wave="indigo" style="transform-origin: 450px 287px;">
           <path
             d="M450 287 L676 186 L924 146 L1184 188 L1440 120 L1440 358 C1324 388, 1216 418, 1084 402 C956 386, 864 444, 734 416 C612 390, 520 438, 392 406 C340 393, 394 342, 450 287 Z"
             fill="url(#shot-grad-indigo)"
             opacity="0.92"
           />
-          <!-- Forward-flying tapered shards & downward dissolving droplets -->
+
           <polygon points="886,136 1094,78 968,158" fill="#2b2da8" opacity="0.86" />
           <polygon points="1132,204 1396,102 1190,238" fill="#181a6b" opacity="0.82" />
           <polygon points="594,394 786,466 644,412" fill="#2b2da8" opacity="0.72" />
           <polygon points="944,392 1172,462 1018,402" fill="#4346d9" opacity="0.62" />
           <polygon points="1220,378 1408,452 1280,388" fill="#2b2da8" opacity="0.58" />
-          <!-- Soft halftone splatter ribbons fading gently downward -->
+
           <rect x="1080" y="264" width="360" height="236" fill="url(#shot-halftone-cyan)" opacity="0.34" />
           <rect x="640" y="340" width="460" height="170" fill="url(#shot-halftone-indigo)" opacity="0.4" />
         </g>
 
-        <!-- Wave 2 (Mid): Tapered Electric Cyan Spray Cone & Halftone Streaks -->
         <g data-shot-wave="cyan" style="transform-origin: 450px 287px;">
           <path
             d="M450 287 L676 208 L1068 198 L1440 248 L1440 334 C1268 352, 1084 328, 922 362 C780 392, 650 368, 536 336 C492 324, 464 304, 450 287 Z"
@@ -91,19 +89,18 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
           <rect x="940" y="218" width="300" height="145" fill="url(#shot-halftone-yellow)" opacity="0.44" />
         </g>
 
-        <!-- Wave 3 (Core): Signal Yellow Blast Core & High-Contrast Speedlines -->
         <g data-shot-wave="yellow" style="transform-origin: 450px 287px;">
           <polygon
             points="450,287 664,238 972,276 1316,350 1002,324 670,312"
             fill="url(#shot-grad-yellow)"
             opacity="0.96"
           />
-          <!-- Razor-sharp manga speedlines blasting right-downward -->
+
           <line x1="460" y1="280" x2="1320" y2="162" stroke="#ffffff" stroke-width="3.2" stroke-opacity="0.92" />
           <line x1="460" y1="287" x2="1420" y2="294" stroke="#ffffff" stroke-width="4.2" stroke-opacity="0.9" />
           <line x1="458" y1="294" x2="1240" y2="438" stroke="#facc15" stroke-width="3.2" stroke-opacity="0.84" />
           <line x1="462" y1="274" x2="1040" y2="112" stroke="#28c4ff" stroke-width="2.6" stroke-opacity="0.86" />
-          <!-- Flying square Y2K impact fragments -->
+
           <rect x="752" y="232" width="13" height="13" transform="rotate(18 752 232)" fill="#facc15" />
           <rect x="944" y="294" width="11" height="11" transform="rotate(-24 944 294)" fill="#ffffff" />
           <rect x="1126" y="218" width="10" height="10" transform="rotate(-14 1126 218)" fill="#28c4ff" />
@@ -111,7 +108,6 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
           <rect x="868" y="392" width="9" height="9" transform="rotate(28 868 392)" fill="#28c4ff" opacity="0.65" />
         </g>
 
-        <!-- Muzzle Flash Starburst locked exactly at barrel tip (450, 287) -->
         <g data-shot-flash style="transform-origin: 450px 287px;">
           <polygon
             points="450,214 464,264 524,250 478,284 516,328 456,302 428,358 432,300 364,316 418,280 378,238 436,268"
@@ -126,7 +122,6 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
       </g>
     </svg>
 
-    <!-- Layer 2: Bottom-Left Manga Stamp, SFX & Replay Trigger (zero overlap with Navbar / Walkman) -->
     <div class="pointer-events-none absolute bottom-10 left-4 z-20 flex flex-col items-start gap-2 text-left sm:bottom-14 sm:left-8 md:bottom-20 md:left-12">
       <div class="flex flex-wrap items-center gap-2">
         <span class="graphic-stamp">
@@ -154,7 +149,6 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
       </button>
     </div>
 
-    <!-- Layer 3: Left-Edge Full-Bleed Flipped Manga Pistol (left-0 top-0 w-[33%]) -->
     <button
       type="button"
       data-shot-gun

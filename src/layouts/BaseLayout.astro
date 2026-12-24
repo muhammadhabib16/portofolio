@@ -31,7 +31,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Anti-Flash Performance Mode Resolution (runs synchronously before first paint) -->
     <script is:inline>
       (function () {
         var KEY = 'habibdev_perf_mode';
@@ -110,7 +109,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalURL} />
 
-    <!-- Fonts: Shippori Mincho (700/800 Display) + Plus Jakarta Sans + IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -118,7 +116,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
       rel="stylesheet"
     />
 
-    <!-- SEO & Social Metadata -->
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Muhammad Habib" />
@@ -133,29 +130,22 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <!-- Astro ClientRouter for persistent WebGL canvas across routes -->
     <ClientRouter />
   </head>
   <body id="top" data-route-mode={routeMode} class="min-h-screen flex flex-col">
-    <!-- Layer 0a: Artistic Graphic Editorial Backdrop (pure SVG, both AERO & LITE) -->
+
     <EditorialBackdrop />
 
-    <!-- Layer 0b: Persistent 3D Optical CD & Frutiger Aqua Canvas -->
     <AeroCanvas />
 
-    <!-- Layer 40: Sticky Floating Pill Navigation Bar -->
     <Navbar currentPath={Astro.url.pathname} />
 
-    <!-- Layer 50: Persistent Portable CD Walkman Player (upper-right corner) -->
     <WalkmanPlayer />
 
-    <!-- Layer 70: Command Palette (Ctrl+K / ⌘K, zero backdrop-filter) -->
     <CommandPalette />
 
-    <!-- Layer 75–76: Persistent Desktop-Only Cursor FX Canvas & Reticle -->
     <CursorFX />
 
-    <!-- Layer 80: Persisted Persona 3-Layer Diagonal Route Transition Wipe -->
     <div
       id="persona-route-wipe"
       transition:persist="route-wipe"
@@ -197,7 +187,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
       </div>
     </div>
 
-    <!-- Layer 90: Initial Open/Refresh Signal-Lock Boot Intro Curtain -->
     <div
       id="site-boot-intro"
       transition:persist="boot-intro"
@@ -249,12 +238,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
       </div>
     </div>
 
-    <!-- Layer 10: Transparent Content Shell (NEVER apply opaque bg here) -->
     <main class="relative z-10 w-full flex-1 bg-transparent">
       <slot />
     </main>
 
-    <!-- Layer 10: Footer Connect -->
     <FooterConnect />
 
     <script>

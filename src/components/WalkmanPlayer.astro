@@ -17,7 +17,7 @@
       title="Play / Pause — Color Your Night"
       class="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b2da8] sm:gap-2.5"
     >
-      <!-- Circular Optical CD Window -->
+
       <span
         class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#2b2da8]/35 bg-[#eef2ff] shadow-inner"
         aria-hidden="true"
@@ -43,7 +43,6 @@
         </svg>
       </span>
 
-      <!-- Compact Walkman LCD Screen (hidden on very narrow screens to preserve room) -->
       <span class="hidden w-[124px] flex-col rounded-lg border border-[#2b2da8]/30 bg-[#0c1033] px-2 py-1.5 sm:flex">
         <span class="flex items-center justify-between gap-1.5">
           <span
@@ -63,7 +62,6 @@
             TRK 01/02 · PLAY
           </span>
 
-          <!-- Mini Animated Equalizer Bars -->
           <span class="flex h-2.5 shrink-0 items-end gap-[2px]" aria-hidden="true">
             <span class="walkman-eq-bar walkman-eq-1"></span>
             <span class="walkman-eq-bar walkman-eq-2"></span>
@@ -73,7 +71,6 @@
       </span>
     </button>
 
-    <!-- Compact Prev / Next Track Transport Controls -->
     <div class="walkman-transport flex shrink-0 flex-col gap-1" role="group" aria-label="Track controls">
       <button
         id="walkman-prev"
@@ -102,7 +99,6 @@
     </div>
   </div>
 
-  <!-- Persistent Audio Element (playlist auto-advances via ended event) -->
   <audio id="walkman-audio" src="/audio/color-your-night.mp3" data-track-id="color-your-night" preload="none"></audio>
 </aside>
 

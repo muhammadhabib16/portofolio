@@ -23,7 +23,7 @@ const swatchSteps = [
   class="hero-tv-runway relative z-10 overflow-x-clip bg-transparent"
 >
   <div class="hero-tv-stage" data-hero-tv-stage>
-    <!-- Living Smooth Animated Gradient Backdrop behind the Retro TV (fades away on zoom) -->
+
     <div class="hero-tv-backdrop" data-tv-backdrop aria-hidden="true">
       <span class="hero-tv-orb hero-tv-orb-1"></span>
       <span class="hero-tv-orb hero-tv-orb-2"></span>
@@ -33,14 +33,13 @@ const swatchSteps = [
       <span class="hero-tv-signal-ring hero-tv-signal-ring-2"></span>
     </div>
 
-    <!-- Layer 1: Clipped Portal containing the Hero (expands lockstep with the CRT screen opening) -->
     <div class="hero-tv-portal" data-tv-portal>
-      <!-- Translucent phosphor glass backing so Hero reads crisply inside the TV while 3D CD glows behind -->
+
       <div class="hero-tv-screen-bg" data-tv-screen-bg aria-hidden="true"></div>
 
       <div class="hero-tv-content" data-tv-hero-content>
         <div class="heisei-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-0 md:py-10">
-          <!-- Top Corner Editorial Crosshairs (+) -->
+
           <svg
             width="11"
             height="11"
@@ -71,9 +70,9 @@ const swatchSteps = [
           </svg>
 
           <div class="relative z-10 grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-            <!-- Columns 1–7: Bold Editorial Typography + Persona Slash Buttons -->
+
             <div class="lg:col-span-7" data-hero-text>
-              <!-- Stamp + Calibration Swatch + Availability Strip -->
+
               <div
                 class="mb-7 flex flex-wrap items-center gap-x-3 gap-y-2.5"
                 data-reveal
@@ -124,7 +123,6 @@ const swatchSteps = [
                 <span class="font-eva-condensed block">{profileIdentity.name}</span>
               </h1>
 
-              <!-- Persona-Style Diagonal Indigo Accent Slash under Title -->
               <div
                 class="mt-4 flex items-center gap-2"
                 aria-hidden="true"
@@ -185,15 +183,13 @@ const swatchSteps = [
               </div>
             </div>
 
-            <!-- Columns 8–12: Floating Editorial CRT Poster Card + Vectorheart Shards + Orbital Ring -->
             <div class="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none" data-hero-art>
-              <!-- Sweeping Vectorheart Abstract Blade Accent behind CRT card -->
+
               <AbstractVectorheart
                 variant="hero-accent"
                 className="absolute -left-10 -top-12 z-0 h-auto w-[124%] max-w-[540px] opacity-90 sm:-left-14 sm:-top-14"
               />
 
-              <!-- Rotating Orbital Disc Ring SVG (download (4).jpg vibe, scrubbed by GSAP) -->
               <svg
                 viewBox="0 0 380 380"
                 fill="none"
@@ -223,7 +219,6 @@ const swatchSteps = [
                 <circle cx="22" cy="190" r="4" fill="#28c4ff"></circle>
               </svg>
 
-              <!-- Protruding Folder-Tab Editorial Artwork Card -->
               <div
                 class="folder-card-wrap relative z-10 rotate-[1.8deg] transition-transform duration-300 hover:rotate-0"
                 data-reveal
@@ -258,7 +253,6 @@ const swatchSteps = [
                       class="block aspect-[4/3] w-full rounded-[10px] border border-[#2b2da8]/15 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
 
-                    <!-- Small Crisp Corner Decal -->
                     <span
                       aria-hidden="true"
                       class="absolute bottom-4 left-4 rounded bg-[#2b2da8] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#28c4ff]"
@@ -277,14 +271,12 @@ const swatchSteps = [
         </div>
       </div>
 
-      <!-- Subtle CRT Scanlines, Curved Glass Vignette, Gloss Streak, Power-On Flash & OSD Readout -->
       <div class="hero-tv-crt-fx" data-tv-crt-fx aria-hidden="true">
         <span class="hero-tv-power-flash" data-tv-power-flash></span>
         <span class="hero-tv-osd" data-tv-osd>CH 04 // HABIBDEV</span>
       </div>
     </div>
 
-    <!-- Layer 2: Retro CRT Television Casing Overlay (pointer-events: none so Hero links stay clickable) -->
     <div class="hero-tv-shell" data-tv-shell>
       <div class="hero-tv-aperture" data-tv-aperture aria-hidden="true"></div>
       <div class="hero-tv-shell-inner">
@@ -310,7 +302,6 @@ const swatchSteps = [
       ></button>
     </div>
 
-    <!-- Layer 3: Scroll-to-Expand Persona Cue below the TV casing -->
     <button
       type="button"
       data-tv-scroll-cue

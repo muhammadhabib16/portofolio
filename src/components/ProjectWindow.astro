@@ -24,14 +24,13 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
 };
 ---
 
-<!-- 3-layer wrapper prevents transform collisions between reveal, velocity skew/lag, and 3D tilt -->
 <div
   class={project.featured ? 'h-full md:col-span-2 lg:col-span-3' : 'h-full lg:col-span-1'}
   data-project-reveal
 >
   <div class="velocity-lag-surface h-full" data-velocity-lag>
     <div class="folder-card-wrap h-full">
-      <!-- Protruding Colored Folder Tab (download (5).jpg aesthetic) -->
+
       <span class={`folder-tab ${tabMeta.className}`} aria-hidden="true">
         <span>{tabMeta.label}</span>
       </span>
@@ -42,7 +41,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
           class="flex h-full flex-col focus-visible:rounded-[16px]"
           aria-label={`Open case study for ${project.title}`}
         >
-          <!-- Crisp Top Window Bar -->
+
           <div class="retro-window-bar">
             <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
               <span class="shrink-0">{project.circledIndex}</span>
@@ -109,7 +108,6 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                       class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
 
-                    {/* Crisp high-contrast animated evacuation route line overlay */}
                     <svg
                       viewBox="0 0 360 225"
                       fill="none"

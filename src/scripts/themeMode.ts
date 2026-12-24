@@ -26,7 +26,7 @@ function writeStoredThemeMode(theme: ThemeMode): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
-    // Ignore storage restrictions (e.g., private browsing)
+
   }
 }
 
