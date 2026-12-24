@@ -4,6 +4,33 @@ interface WindowWithWebkitAudio extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
+export interface WalkmanTrack {
+  id: string;
+  title: string;
+  lcdTitle: string;
+  badge: string;
+  src: string;
+}
+
+export const WALKMAN_TRACKS: readonly WalkmanTrack[] = [
+  {
+    id: 'color-your-night',
+    title: 'Color Your Night',
+    lcdTitle: 'COLOR YOUR NIGHT',
+    badge: 'P3R · 01/02',
+    src: '/audio/color-your-night.mp3',
+  },
+  {
+    id: 'sky-full-of-stars',
+    title: 'A Sky Full of Stars (P4R Revival)',
+    lcdTitle: 'SKY FULL OF STARS',
+    badge: 'P4R · 02/02',
+    src: '/audio/P4R%20A%20Sky%20Full%20of%20Stars%20Revival%20ver.mp3',
+  },
+] as const;
+
+const TRACK_STORAGE_KEY = 'habibdev_walkman_track';
+
 const CHORD_PROGRESSION_HZ: readonly (readonly number[])[] = [
   // Nocturnal electric-piano progression (original lounge synth fallback)
   [261.63, 329.63, 392.0, 493.88], // Cmaj7
@@ -19,6 +46,7 @@ const SYNTH_MASTER_GAIN = 0.085;
 let initialized = false;
 let isPlaying = false;
 let isUsingFallback = false;
+let currentTrackIndex = 0;
 let toastTimer: number | null = null;
 
 let audioCtx: AudioContext | null = null;
@@ -258,26 +286,72 @@ function stopFallbackSynth(): void {
   }
 }
 
+function readSavedTrackIndex(): number {
+  try {
+    const raw = window.localStorage.getItem(TRACK_STORAGE_KEY);
+    if (raw === null) {
+      return 0;
+    }
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed >= 0 && parsed < WALKMAN_TRACKS.length) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 0;
+}
+
+function saveTrackIndex(index: number): void {
+  try {
+    window.localStorage.setItem(TRACK_STORAGE_KEY, String(index));
+  } catch {
+    // Ignore storage quota/access errors
+  }
+}
+
+export function getCurrentWalkmanTrack(): WalkmanTrack {
+  return WALKMAN_TRACKS[currentTrackIndex] ?? WALKMAN_TRACKS[0];
+}
+
+function loadTrackSource(audioEl: HTMLAudioElement, track: WalkmanTrack): void {
+  if (audioEl.dataset.trackId === track.id) {
+    return;
+  }
+  audioEl.src = track.src;
+  audioEl.dataset.trackId = track.id;
+  audioEl.load();
+}
+
 function syncWalkmanUI(): void {
   const root = document.getElementById('walkman-player');
   const button = document.getElementById('walkman-toggle');
+  const titleEl = document.getElementById('walkman-title');
   const statusEl = document.getElementById('walkman-status');
+  const track = getCurrentWalkmanTrack();
+  const trackNum = String(currentTrackIndex + 1).padStart(2, '0');
+  const totalTracks = String(WALKMAN_TRACKS.length).padStart(2, '0');
 
   if (root) {
     root.dataset.playing = isPlaying ? 'true' : 'false';
+    root.dataset.track = track.id;
+  }
+  if (titleEl) {
+    titleEl.textContent = track.lcdTitle;
   }
   if (button instanceof HTMLButtonElement) {
     button.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
     button.setAttribute(
       'aria-label',
-      isPlaying ? 'Pause Color Your Night music player' : 'Play Color Your Night music player'
+      isPlaying ? `Pause ${track.title} music player` : `Play ${track.title} music player`
     );
+    button.setAttribute('title', `Play / Pause — ${track.title}`);
   }
   if (statusEl) {
     if (isPlaying) {
-      statusEl.textContent = isUsingFallback ? 'SYNTH · 再生中' : 'P3R · 再生中';
+      statusEl.textContent = isUsingFallback ? 'SYNTH · 再生中' : `${track.badge} · 再生`;
     } else {
-      statusEl.textContent = 'CLICK TO PLAY';
+      statusEl.textContent = `TRK ${trackNum}/${totalTracks} · PLAY`;
     }
   }
 }
@@ -298,16 +372,19 @@ export function isWalkmanPlaying(): boolean {
   return isPlaying;
 }
 
-export async function toggleWalkmanPlayback(): Promise<void> {
-  if (isPlaying) {
-    stopAllPlayback();
-    return;
-  }
+async function playCurrentTrack(showToast: boolean): Promise<void> {
+  const track = getCurrentWalkmanTrack();
+  const indexLabel = `${String(currentTrackIndex + 1).padStart(2, '0')}/${String(
+    WALKMAN_TRACKS.length
+  ).padStart(2, '0')}`;
+
+  stopFallbackSynth();
 
   const audioEl = document.getElementById('walkman-audio');
   if (audioEl instanceof HTMLAudioElement) {
     audioEl.volume = REAL_AUDIO_VOLUME;
     try {
+      loadTrackSource(audioEl, track);
       connectMediaElementOnce(audioEl);
       await audioEl.play();
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -317,7 +394,9 @@ export async function toggleWalkmanPlayback(): Promise<void> {
       isUsingFallback = false;
       syncWalkmanUI();
       startAudioMeter();
-      showWalkmanToast('♪ NOW PLAYING // COLOR YOUR NIGHT');
+      if (showToast) {
+        showWalkmanToast(`♪ ${indexLabel} // ${track.title.toUpperCase()}`);
+      }
       return;
     } catch {
       // Missing MP3 or codec block: fall through to original nocturnal synth
@@ -332,13 +411,29 @@ export async function toggleWalkmanPlayback(): Promise<void> {
     isUsingFallback = false;
     stopAudioMeter();
     syncWalkmanUI();
-    showWalkmanToast('Simpan MP3 di public/audio/color-your-night.mp3');
+    showWalkmanToast('Simpan MP3 di public/audio/');
     return;
   }
 
   syncWalkmanUI();
   startAudioMeter();
-  showWalkmanToast('DEMO SYNTH // Simpan MP3 di public/audio/color-your-night.mp3');
+  showWalkmanToast(`DEMO SYNTH // ${track.title}`);
+}
+
+export async function switchWalkmanTrack(delta: 1 | -1): Promise<void> {
+  const len = WALKMAN_TRACKS.length;
+  currentTrackIndex = (currentTrackIndex + delta + len) % len;
+  saveTrackIndex(currentTrackIndex);
+  stopFallbackSynth();
+  await playCurrentTrack(true);
+}
+
+export async function toggleWalkmanPlayback(): Promise<void> {
+  if (isPlaying) {
+    stopAllPlayback();
+    return;
+  }
+  await playCurrentTrack(true);
 }
 
 function handleVisibilityChange(): void {
@@ -372,11 +467,33 @@ export function initWalkmanPlayer(): void {
     return;
   }
   initialized = true;
+  currentTrackIndex = readSavedTrackIndex();
 
   const button = document.getElementById('walkman-toggle');
   if (button instanceof HTMLButtonElement) {
     button.addEventListener('click', () => {
       void toggleWalkmanPlayback();
+    });
+  }
+
+  const prevBtn = document.getElementById('walkman-prev');
+  if (prevBtn instanceof HTMLButtonElement) {
+    prevBtn.addEventListener('click', () => {
+      void switchWalkmanTrack(-1);
+    });
+  }
+
+  const nextBtn = document.getElementById('walkman-next');
+  if (nextBtn instanceof HTMLButtonElement) {
+    nextBtn.addEventListener('click', () => {
+      void switchWalkmanTrack(1);
+    });
+  }
+
+  const audioEl = document.getElementById('walkman-audio');
+  if (audioEl instanceof HTMLAudioElement) {
+    audioEl.addEventListener('ended', () => {
+      void switchWalkmanTrack(1);
     });
   }
 

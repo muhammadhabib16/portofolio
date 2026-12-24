@@ -12,6 +12,12 @@ import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
 
 gsap.registerPlugin(ScrollTrigger);
 
+declare global {
+  interface Window {
+    __habibIntroPlayed?: boolean;
+  }
+}
+
 interface AstroBeforePreparationEvent extends Event {
   from: URL;
   to: URL;
@@ -277,6 +283,290 @@ function bindInteractiveWidgets(): void {
       },
       { signal }
     );
+  }
+
+  // 4. Interactive Gun-Shot Replay Trigger (click pistol or FIRE TRIGGER button)
+  const shotSection = document.getElementById('shot-transition');
+  if (shotSection) {
+    const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
+    const fireBtn = shotSection.querySelector<HTMLElement>('[data-shot-fire-btn]');
+    const flashEl = shotSection.querySelector<SVGElement>('[data-shot-flash]');
+    const sfxEl = shotSection.querySelector<HTMLElement>('[data-shot-sfx]');
+    const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
+    const waveCyan = shotSection.querySelector<SVGElement>('[data-shot-wave="cyan"]');
+    const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
+
+    const playFireBurst = (): void => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (getPerfMode() !== 'aero' || reduced) {
+        return;
+      }
+
+      if (gunBtn) {
+        gsap.fromTo(
+          gunBtn,
+          { x: 0, y: 0, rotation: 0 },
+          {
+            keyframes: [
+              { x: -26, y: -18, rotation: -9, duration: 0.08, ease: 'power4.out' },
+              { x: 4, y: 2, rotation: 1.5, duration: 0.14, ease: 'power2.out' },
+              { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'expo.out' },
+            ],
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      if (flashEl) {
+        gsap.fromTo(
+          flashEl,
+          { scale: 0.12, opacity: 0, svgOrigin: '450 287' },
+          {
+            keyframes: [
+              { scale: 1.25, opacity: 1, duration: 0.09, ease: 'power4.out' },
+              { scale: 0.92, opacity: 0.9, duration: 0.22, ease: 'power2.out' },
+            ],
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      const burstWaves: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
+        { el: waveYellow, delay: 0.0, dur: 0.34 },
+        { el: waveCyan, delay: 0.04, dur: 0.44 },
+        { el: waveIndigo, delay: 0.08, dur: 0.54 },
+      ];
+      for (const w of burstWaves) {
+        if (!w.el) {
+          continue;
+        }
+        gsap.fromTo(
+          w.el,
+          { scale: 0.08, opacity: 0.25, svgOrigin: '450 287' },
+          {
+            scale: 1,
+            opacity: 1,
+            delay: w.delay,
+            duration: w.dur,
+            ease: 'expo.out',
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      if (sfxEl) {
+        gsap.fromTo(
+          sfxEl,
+          { scale: 0.62, rotation: -14, opacity: 0.2 },
+          {
+            scale: 1,
+            rotation: -4,
+            opacity: 1,
+            duration: 0.32,
+            ease: 'back.out(2.2)',
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      // Spin impulse on the persistent 3D optical CD
+      gsap.fromTo(
+        scrollState,
+        { spinBoost: 1.9 },
+        { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+      );
+    };
+
+    if (gunBtn) {
+      gunBtn.addEventListener('click', playFireBurst, { signal });
+    }
+    if (fireBtn) {
+      fireBtn.addEventListener('click', playFireBurst, { signal });
+    }
+  }
+
+  // 5. Interactive Dice Toss Replay (click hand or ROLL DICE button)
+  const diceSection = document.getElementById('dice-transition');
+  if (diceSection) {
+    const handBtn = diceSection.querySelector<HTMLElement>('[data-dice-hand]');
+    const rollBtn = diceSection.querySelector<HTMLElement>('[data-dice-roll-btn]');
+    const burstEl = diceSection.querySelector<SVGElement>('[data-dice-burst]');
+    const bandIndigo = diceSection.querySelector<SVGElement>('[data-dice-bg-band="indigo"]');
+    const bandCyan = diceSection.querySelector<SVGElement>('[data-dice-bg-band="cyan"]');
+    const bandHalftone = diceSection.querySelector<SVGElement>('[data-dice-bg-band="halftone"]');
+    const sfxEl = diceSection.querySelector<HTMLElement>('[data-dice-sfx]');
+    const scoreEl = diceSection.querySelector<HTMLElement>('[data-dice-score]');
+    const diceItems = Array.from(diceSection.querySelectorAll<HTMLElement>('[data-dice-item]'));
+
+    const playDiceRoll = (): void => {
+      if (scoreEl) {
+        const d1 = String(1 + Math.floor(Math.random() * 6)).padStart(2, '0');
+        const d2 = String(1 + Math.floor(Math.random() * 6)).padStart(2, '0');
+        scoreEl.textContent = `ROLL // ${d1} + ${d2}`;
+      }
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (getPerfMode() !== 'aero' || reduced) {
+        return;
+      }
+
+      const bgBands: readonly { el: SVGElement | null; origin: string; delay: number; dur: number }[] = [
+        { el: bandIndigo, origin: '0 260', delay: 0, dur: 0.56 },
+        { el: bandCyan, origin: '140 240', delay: 0.05, dur: 0.52 },
+        { el: bandHalftone, origin: '240 230', delay: 0.09, dur: 0.48 },
+      ];
+      for (const band of bgBands) {
+        if (!band.el) {
+          continue;
+        }
+        gsap.fromTo(
+          band.el,
+          { scaleX: 0.16, opacity: 0.2, svgOrigin: band.origin },
+          {
+            scaleX: 1,
+            opacity: 1,
+            delay: band.delay,
+            duration: band.dur,
+            ease: 'expo.out',
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      if (handBtn) {
+        gsap.fromTo(
+          handBtn,
+          { x: 0, y: 0, rotation: 0 },
+          {
+            keyframes: [
+              { x: -18, y: 8, rotation: -7, duration: 0.1, ease: 'power2.in' },
+              { x: 14, y: -4, rotation: 9, duration: 0.14, ease: 'power4.out' },
+              { x: 0, y: 0, rotation: 0, duration: 0.28, ease: 'expo.out' },
+            ],
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      if (burstEl) {
+        gsap.fromTo(
+          burstEl,
+          { scale: 0.45, opacity: 0.35, svgOrigin: '180 210' },
+          { scale: 1, opacity: 1, duration: 0.46, ease: 'back.out(1.6)', overwrite: 'auto' }
+        );
+      }
+
+      diceItems.forEach((die, idx) => {
+        const startX = -(120 + idx * 95);
+        const startY = 85 - idx * 14;
+        const spin = (idx % 2 === 0 ? 1 : -1) * (240 + Math.floor(Math.random() * 160));
+        const endRot = (Math.random() - 0.5) * 26;
+        gsap.fromTo(
+          die,
+          { x: startX, y: startY, rotation: spin, scale: 0.34, opacity: 0.25 },
+          {
+            x: 0,
+            y: 0,
+            rotation: endRot,
+            scale: 1,
+            opacity: 1,
+            delay: idx * 0.055,
+            duration: 0.68,
+            ease: 'back.out(1.35)',
+            overwrite: 'auto',
+          }
+        );
+      });
+
+      if (sfxEl) {
+        gsap.fromTo(
+          sfxEl,
+          { scale: 0.62, rotation: 14, opacity: 0.2 },
+          {
+            scale: 1,
+            rotation: 4,
+            opacity: 1,
+            duration: 0.34,
+            ease: 'back.out(2.2)',
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      gsap.fromTo(
+        scrollState,
+        { spinBoost: 1.65 },
+        { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+      );
+    };
+
+    if (handBtn) {
+      handBtn.addEventListener('click', playDiceRoll, { signal });
+    }
+    if (rollBtn) {
+      rollBtn.addEventListener('click', playDiceRoll, { signal });
+    }
+  }
+
+  // 6. Interactive Retro CRT TV Controls (scroll-to-expand cue & rotary channel dial)
+  const tvRunway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');
+  if (tvRunway) {
+    const expandBtn = tvRunway.querySelector<HTMLElement>('[data-tv-expand-btn]');
+    const knobBtn = tvRunway.querySelector<HTMLElement>('[data-tv-knob]');
+    const osdEl = tvRunway.querySelector<HTMLElement>('[data-tv-osd]');
+    const crtFxEl = tvRunway.querySelector<HTMLElement>('[data-tv-crt-fx]');
+
+    if (expandBtn) {
+      expandBtn.addEventListener(
+        'click',
+        () => {
+          const runwayTop = tvRunway.getBoundingClientRect().top + window.scrollY;
+          const targetY =
+            runwayTop + Math.max(0, tvRunway.offsetHeight - window.innerHeight) * 0.85;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+          gsap.fromTo(
+            scrollState,
+            { spinBoost: 1.1 },
+            { spinBoost: 0, duration: 0.75, ease: 'power3.out', overwrite: 'auto' }
+          );
+        },
+        { signal }
+      );
+    }
+
+    if (knobBtn) {
+      const channels = [
+        'CH 04 // HABIBDEV',
+        'CH 01 // PADANG-ID',
+        'CH 07 // MIDNIGHT',
+        'VIDEO-1 // ASTRO',
+      ] as const;
+      let channelIdx = 0;
+      let flickerTimer: number | null = null;
+
+      knobBtn.addEventListener(
+        'click',
+        () => {
+          channelIdx = (channelIdx + 1) % channels.length;
+          if (osdEl) {
+            osdEl.textContent = channels[channelIdx];
+          }
+          if (crtFxEl) {
+            crtFxEl.classList.remove('is-flickering');
+            void crtFxEl.offsetWidth;
+            crtFxEl.classList.add('is-flickering');
+            if (flickerTimer !== null) {
+              window.clearTimeout(flickerTimer);
+            }
+            flickerTimer = window.setTimeout(() => {
+              crtFxEl.classList.remove('is-flickering');
+              flickerTimer = null;
+            }, 240);
+          }
+        },
+        { signal }
+      );
+    }
   }
 }
 
@@ -689,6 +979,191 @@ function triggerRouteWipeLeave(): void {
   });
 }
 
+function setupHeroTvZoom(): () => void {
+  const runway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');
+  const stage = runway?.querySelector<HTMLElement>('[data-hero-tv-stage]');
+  const portal = runway?.querySelector<HTMLElement>('[data-tv-portal]');
+  const heroContent = runway?.querySelector<HTMLElement>('[data-tv-hero-content]');
+  const shell = runway?.querySelector<HTMLElement>('[data-tv-shell]');
+  const aperture = runway?.querySelector<HTMLElement>('[data-tv-aperture]');
+  const crtFx = runway?.querySelector<HTMLElement>('[data-tv-crt-fx]');
+  const screenBg = runway?.querySelector<HTMLElement>('[data-tv-screen-bg]');
+  const backdrop = runway?.querySelector<HTMLElement>('[data-tv-backdrop]');
+  const scrollCue = runway?.querySelector<HTMLElement>('[data-tv-scroll-cue]');
+
+  if (!runway || !stage || !portal || !heroContent || !shell || !aperture) {
+    return () => {};
+  }
+
+  const ease = gsap.parseEase('power2.inOut');
+
+  let vw = 0;
+  let vh = 0;
+  let tvLeft = 0;
+  let tvTop = 0;
+  let apLeft = 0;
+  let apTop = 0;
+  let apW = 1;
+  let apH = 1;
+  let apCx = 0;
+  let apCy = 0;
+  let targetScale = 1;
+  let heroMinScale = 0.58;
+
+  const measure = (): void => {
+    const prevShellTransform = shell.style.transform;
+    const prevShellOrigin = shell.style.transformOrigin;
+    const prevContentTransform = heroContent.style.transform;
+
+    shell.style.transform = 'none';
+    shell.style.transformOrigin = '0 0';
+    heroContent.style.transform = 'none';
+
+    const stageRect = stage.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const apRect = aperture.getBoundingClientRect();
+    const contentRect = heroContent.getBoundingClientRect();
+
+    vw = Math.max(stageRect.width, 1);
+    vh = Math.max(stageRect.height, 1);
+
+    tvLeft = shellRect.left - stageRect.left;
+    tvTop = shellRect.top - stageRect.top;
+
+    apLeft = apRect.left - stageRect.left;
+    apTop = apRect.top - stageRect.top;
+    apW = Math.max(apRect.width, 1);
+    apH = Math.max(apRect.height, 1);
+    apCx = apLeft + apW / 2;
+    apCy = apTop + apH / 2;
+
+    const heroNativeW = Math.max(contentRect.width, 1);
+    const heroNativeH = Math.max(contentRect.height, 1);
+
+    targetScale = Math.max(vw / apW, vh / apH) * 1.14;
+    heroMinScale = gsap.utils.clamp(
+      0.3,
+      0.86,
+      Math.min((apW * 0.92) / heroNativeW, (apH * 0.88) / heroNativeH)
+    );
+
+    if (crtFx) {
+      crtFx.style.left = `${apLeft}px`;
+      crtFx.style.top = `${apTop}px`;
+      crtFx.style.right = 'auto';
+      crtFx.style.bottom = 'auto';
+      crtFx.style.width = `${apW}px`;
+      crtFx.style.height = `${apH}px`;
+      crtFx.style.transformOrigin = 'center center';
+    }
+
+    shell.style.transform = prevShellTransform;
+    shell.style.transformOrigin = prevShellOrigin;
+    heroContent.style.transform = prevContentTransform;
+  };
+
+  const applyProgress = (rawProgress: number): void => {
+    const u = gsap.utils.clamp(0, 1, rawProgress / 0.8);
+    const t = ease(u);
+    const tvScale = Math.pow(targetScale, t);
+
+    const curCx = apCx + (vw / 2 - apCx) * t;
+    const curCy = apCy + (vh / 2 - apCy) * t;
+
+    const shellOpacity = t < 0.66 ? 1 : gsap.utils.clamp(0, 1, 1 - (t - 0.66) / 0.26);
+    shell.style.transformOrigin = `${apCx - tvLeft}px ${apCy - tvTop}px`;
+    shell.style.transform = `translate3d(${curCx - apCx}px, ${curCy - apCy}px, 0) scale(${tvScale})`;
+    shell.style.opacity = shellOpacity.toFixed(3);
+    shell.style.visibility = shellOpacity <= 0.005 ? 'hidden' : 'visible';
+
+    if (t >= 0.992) {
+      portal.style.clipPath = 'none';
+    } else {
+      const curW = apW * tvScale;
+      const curH = apH * tvScale;
+      const top = Math.max(0, curCy - curH / 2);
+      const right = Math.max(0, vw - (curCx + curW / 2));
+      const bottom = Math.max(0, vh - (curCy + curH / 2));
+      const left = Math.max(0, curCx - curW / 2);
+      const radius = 26 * (1 - t);
+      portal.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round ${radius.toFixed(1)}px)`;
+    }
+
+    if (t >= 0.995) {
+      heroContent.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+    } else {
+      const heroScale = heroMinScale + (1 - heroMinScale) * t;
+      heroContent.style.transform = `translate3d(${(curCx - vw / 2).toFixed(1)}px, ${(curCy - vh / 2).toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
+    }
+
+    const fxOpacity = gsap.utils.clamp(0, 1, 1 - Math.max(0, t - 0.42) / 0.42);
+    if (crtFx) {
+      crtFx.style.transform = `translate3d(${(curCx - apCx).toFixed(1)}px, ${(curCy - apCy).toFixed(1)}px, 0) scale(${tvScale.toFixed(4)})`;
+      crtFx.style.opacity = fxOpacity.toFixed(3);
+    }
+    if (screenBg) {
+      screenBg.style.opacity = fxOpacity.toFixed(3);
+    }
+    if (backdrop) {
+      const bgOpacity = t < 0.5 ? 1 : gsap.utils.clamp(0, 1, 1 - (t - 0.5) / 0.38);
+      backdrop.style.opacity = bgOpacity.toFixed(3);
+      backdrop.style.visibility = bgOpacity <= 0.005 ? 'hidden' : 'visible';
+    }
+    if (scrollCue) {
+      const cueOpacity = gsap.utils.clamp(0, 1, 1 - t / 0.22);
+      scrollCue.style.opacity = cueOpacity.toFixed(3);
+      scrollCue.style.pointerEvents = t > 0.18 ? 'none' : 'auto';
+    }
+    document.documentElement.dataset.tvNavHidden = t < 0.72 ? 'true' : 'false';
+  };
+
+  measure();
+  applyProgress(0);
+  stage.setAttribute('data-tv-ready', 'true');
+
+  const st = ScrollTrigger.create({
+    trigger: runway,
+    start: 'top top',
+    end: 'bottom bottom',
+    scrub: true,
+    onUpdate: (self) => {
+      applyProgress(self.progress);
+    },
+    onRefresh: (self) => {
+      measure();
+      applyProgress(self.progress);
+    },
+  });
+
+  // Sync immediately if page loads already scrolled
+  if (st.progress > 0) {
+    applyProgress(st.progress);
+  }
+
+  return () => {
+    st.kill();
+    stage.removeAttribute('data-tv-ready');
+    delete document.documentElement.dataset.tvNavHidden;
+    for (const el of [shell, portal, heroContent, crtFx, screenBg, backdrop, scrollCue]) {
+      if (!el) {
+        continue;
+      }
+      el.style.removeProperty('transform');
+      el.style.removeProperty('transform-origin');
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('visibility');
+      el.style.removeProperty('clip-path');
+      el.style.removeProperty('pointer-events');
+      el.style.removeProperty('left');
+      el.style.removeProperty('top');
+      el.style.removeProperty('right');
+      el.style.removeProperty('bottom');
+      el.style.removeProperty('width');
+      el.style.removeProperty('height');
+    }
+  };
+}
+
 function setupExperienceFocusRail(): () => void {
   const listEl = document.querySelector<HTMLElement>('[data-exp-list]');
   const railEl = document.querySelector<HTMLElement>('[data-exp-rail]');
@@ -746,6 +1221,7 @@ export function initScrollChoreography(): () => void {
   const routeMode = readRouteMode();
 
   if (getPerfMode() === 'lite') {
+    delete document.documentElement.dataset.tvNavHidden;
     clearProgressBar();
     return () => {};
   }
@@ -803,17 +1279,18 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 3. Kinetic Ribbon Scroll Scrub
-    const kineticTrack = document.querySelector<HTMLElement>('[data-kinetic-track]');
-    if (kineticTrack) {
+    // 3. Kinetic Ribbon Scroll Scrub (supports multiple ribbons & reverse direction)
+    const kineticTracks = Array.from(document.querySelectorAll<HTMLElement>('[data-kinetic-track]'));
+    for (const track of kineticTracks) {
+      const isReverse = track.dataset.kineticDir === 'reverse';
       gsap.fromTo(
-        kineticTrack,
-        { xPercent: 0 },
+        track,
+        { xPercent: isReverse ? -14 : 0 },
         {
-          xPercent: -18,
+          xPercent: isReverse ? 0 : -18,
           ease: 'none',
           scrollTrigger: {
-            trigger: kineticTrack,
+            trigger: track,
             start: 'top bottom',
             end: 'bottom top',
             scrub: 0.7,
@@ -974,7 +1451,218 @@ export function initScrollChoreography(): () => void {
       }
     }
 
-    // 10. Active Navigation Scroll-Spy (640px+ including tablets)
+    // 9b. Persona Gun-Shot Color Transition Timeline (before Selected Work)
+    const shotSection = document.getElementById('shot-transition');
+    if (shotSection) {
+      const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
+      const flashEl = shotSection.querySelector<SVGElement>('[data-shot-flash]');
+      const sfxEl = shotSection.querySelector<HTMLElement>('[data-shot-sfx]');
+      const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
+      const waveCyan = shotSection.querySelector<SVGElement>('[data-shot-wave="cyan"]');
+      const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
+
+      const shotTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: shotSection,
+          start: 'top 90%',
+          end: 'top 30%',
+          scrub: 0.55,
+          onEnter: () => {
+            gsap.fromTo(
+              scrollState,
+              { spinBoost: 1.35 },
+              { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
+            );
+          },
+        },
+      });
+
+      if (gunBtn) {
+        shotTl
+          .fromTo(
+            gunBtn,
+            { x: -110, y: -12, rotation: -8, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.34, ease: 'power3.out' },
+            0
+          )
+          .to(gunBtn, { x: -26, y: -18, rotation: -9, duration: 0.12, ease: 'power4.out' }, 0.36)
+          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.28, ease: 'power2.out' }, 0.5);
+      }
+
+      if (flashEl) {
+        shotTl.fromTo(
+          flashEl,
+          { scale: 0.08, opacity: 0, svgOrigin: '450 287' },
+          { scale: 1.15, opacity: 1, duration: 0.14, ease: 'power4.out' },
+          0.36
+        );
+        shotTl.to(flashEl, { scale: 0.85, opacity: 0.9, duration: 0.22 }, 0.5);
+      }
+
+      if (waveYellow) {
+        shotTl.fromTo(
+          waveYellow,
+          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
+          { scale: 1, opacity: 1, duration: 0.38, ease: 'power3.out' },
+          0.38
+        );
+      }
+
+      if (waveCyan) {
+        shotTl.fromTo(
+          waveCyan,
+          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
+          { scale: 1, opacity: 1, duration: 0.44, ease: 'power3.out' },
+          0.42
+        );
+      }
+
+      if (waveIndigo) {
+        shotTl.fromTo(
+          waveIndigo,
+          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
+          { scale: 1, opacity: 1, duration: 0.48, ease: 'power3.out' },
+          0.46
+        );
+      }
+
+      if (sfxEl) {
+        shotTl.fromTo(
+          sfxEl,
+          { scale: 0.55, rotation: -12, opacity: 0 },
+          { scale: 1, rotation: -4, opacity: 1, duration: 0.3, ease: 'back.out(1.8)' },
+          0.42
+        );
+      }
+    }
+
+    // 9c. Full-Bleed Mixed-Media Dice Toss Transition (between Selected Work & Tech Stack)
+    const diceSection = document.getElementById('dice-transition');
+    if (diceSection) {
+      const handBtn = diceSection.querySelector<HTMLElement>('[data-dice-hand]');
+      const burstEl = diceSection.querySelector<SVGElement>('[data-dice-burst]');
+      const bandIndigo = diceSection.querySelector<SVGElement>('[data-dice-bg-band="indigo"]');
+      const bandCyan = diceSection.querySelector<SVGElement>('[data-dice-bg-band="cyan"]');
+      const bandHalftone = diceSection.querySelector<SVGElement>('[data-dice-bg-band="halftone"]');
+      const arcs = Array.from(diceSection.querySelectorAll<SVGGeometryElement>('[data-dice-arc]'));
+      const diceItems = Array.from(diceSection.querySelectorAll<HTMLElement>('[data-dice-item]'));
+      const sfxEl = diceSection.querySelector<HTMLElement>('[data-dice-sfx]');
+
+      for (const arc of arcs) {
+        prepareStrokeDraw(arc);
+      }
+
+      const diceTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: diceSection,
+          start: 'top 90%',
+          end: 'top 22%',
+          scrub: 0.6,
+          onEnter: () => {
+            gsap.fromTo(
+              scrollState,
+              { spinBoost: 1.25 },
+              { spinBoost: 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' }
+            );
+          },
+        },
+      });
+
+      if (bandIndigo) {
+        diceTl.fromTo(
+          bandIndigo,
+          { scaleX: 0.08, scaleY: 0.72, opacity: 0, svgOrigin: '0 260' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.62, ease: 'power3.out' },
+          0.14
+        );
+      }
+
+      if (bandCyan) {
+        diceTl.fromTo(
+          bandCyan,
+          { scaleX: 0.06, scaleY: 0.8, opacity: 0, svgOrigin: '140 240' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.56, ease: 'power3.out' },
+          0.2
+        );
+      }
+
+      if (bandHalftone) {
+        diceTl.fromTo(
+          bandHalftone,
+          { scaleX: 0.15, opacity: 0, svgOrigin: '240 230' },
+          { scaleX: 1, opacity: 1, duration: 0.54, ease: 'power2.out' },
+          0.24
+        );
+      }
+
+      if (handBtn) {
+        diceTl
+          .fromTo(
+            handBtn,
+            { x: -120, y: 12, rotation: -8, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.32, ease: 'power3.out' },
+            0
+          )
+          .to(handBtn, { x: 14, y: -4, rotation: 9, duration: 0.14, ease: 'power4.out' }, 0.32)
+          .to(handBtn, { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'power2.out' }, 0.46);
+      }
+
+      if (burstEl) {
+        diceTl.fromTo(
+          burstEl,
+          { scale: 0.2, opacity: 0, svgOrigin: '180 210' },
+          { scale: 1, opacity: 1, duration: 0.4, ease: 'power3.out' },
+          0.18
+        );
+      }
+
+      if (arcs.length > 0) {
+        diceTl.to(arcs, { strokeDashoffset: 0, duration: 0.56, ease: 'none', stagger: 0.06 }, 0.24);
+      }
+
+      diceItems.forEach((die, idx) => {
+        const startX = -(120 + idx * 105);
+        const startY = 80 - idx * 12;
+        const startRot = idx % 2 === 0 ? -220 : 240;
+        diceTl.fromTo(
+          die,
+          { x: startX, y: startY, rotation: startRot, scale: 0.3, opacity: 0 },
+          { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' },
+          0.26 + idx * 0.07
+        );
+      });
+
+      if (sfxEl) {
+        diceTl.fromTo(
+          sfxEl,
+          { scale: 0.55, rotation: 12, opacity: 0 },
+          { scale: 1, rotation: 4, opacity: 1, duration: 0.3, ease: 'back.out(1.8)' },
+          0.44
+        );
+      }
+    }
+
+    // 10. Metalheart Abstract Interlude Horizontal Scrub Drift
+    const abstractDrifts = Array.from(document.querySelectorAll<SVGElement>('[data-abstract-drift]'));
+    for (const driftEl of abstractDrifts) {
+      const triggerSection = driftEl.closest('[data-scroll-section]') ?? driftEl;
+      gsap.fromTo(
+        driftEl,
+        { xPercent: -4 },
+        {
+          xPercent: 4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: triggerSection,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.75,
+          },
+        }
+      );
+    }
+
+    // 11. Active Navigation Scroll-Spy (640px+ including tablets)
     const cleanupScrollSpy = setupActiveNavScrollSpy();
     return () => {
       cleanupScrollSpy();
@@ -1094,28 +1782,8 @@ export function initScrollChoreography(): () => void {
         );
     }
 
-    // Hero Multi-Depth Parallax (text + floating CRT editorial card)
-    const heroSection = document.getElementById('hero');
-    if (heroSection) {
-      const heroText = heroSection.querySelector<HTMLElement>('[data-hero-text]');
-      const heroArt = heroSection.querySelector<HTMLElement>('[data-hero-art]');
-
-      const heroTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSection,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.85,
-        },
-      });
-
-      if (heroText) {
-        heroTl.to(heroText, { y: -34, opacity: 0.45, ease: 'none' }, 0);
-      }
-      if (heroArt) {
-        heroTl.to(heroArt, { y: -56, rotation: 4, ease: 'none' }, 0);
-      }
-    }
+    // Hero Inside Retro CRT TV -> Smooth Lockstep Scroll Expansion
+    const cleanupHeroTv = setupHeroTvZoom();
 
     const cleanupFocusRail = setupExperienceFocusRail();
     const cleanupCardTilt = bindCardTilt();
@@ -1123,6 +1791,7 @@ export function initScrollChoreography(): () => void {
 
     return () => {
       ScrollTrigger.removeEventListener('scrollEnd', handleScrollEnd);
+      cleanupHeroTv();
       cleanupFocusRail();
       cleanupCardTilt();
       cleanupMagnetic();
@@ -1214,6 +1883,7 @@ export function initScrollChoreography(): () => void {
 
   // --- Reduced Motion Branch ---
   mm.add('(prefers-reduced-motion: reduce)', () => {
+    delete document.documentElement.dataset.tvNavHidden;
     resetScrollState(routeMode, window.innerWidth >= 768);
     clearProgressBar();
   });
@@ -1243,6 +1913,121 @@ function teardownCurrent(): void {
     currentCleanup();
     currentCleanup = null;
   }
+}
+
+function runInitialBootIntro(): void {
+  const root = document.documentElement;
+  if (window.__habibIntroPlayed) {
+    delete root.dataset.bootIntro;
+    return;
+  }
+  window.__habibIntroPlayed = true;
+
+  const bootEl = document.getElementById('site-boot-intro');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!bootEl || getPerfMode() !== 'aero' || reduced) {
+    delete root.dataset.bootIntro;
+    return;
+  }
+
+  root.dataset.bootIntro = 'active';
+  const pctEl = bootEl.querySelector<HTMLElement>('[data-boot-pct]');
+  const barEl = bootEl.querySelector<HTMLElement>('[data-boot-bar]');
+
+  const proxy = { pct: 0 };
+  const progressTween = gsap.to(proxy, {
+    pct: 100,
+    duration: 0.54,
+    ease: 'power2.inOut',
+    onUpdate: () => {
+      const clamped = Math.round(gsap.utils.clamp(0, 100, proxy.pct));
+      if (pctEl) {
+        pctEl.textContent = `${String(clamped).padStart(2, '0')}%`;
+      }
+      if (barEl) {
+        barEl.style.transform = `scaleX(${(clamped / 100).toFixed(3)})`;
+      }
+    },
+  });
+
+  let finished = false;
+  let exitTimerId: number | null = null;
+  let powerOffTimerId: number | null = null;
+  let failsafeTimerId: number | null = null;
+  let autoFinishTimerId: number | null = null;
+  const abort = new AbortController();
+
+  const finishIntro = (): void => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    abort.abort();
+    progressTween.kill();
+    if (autoFinishTimerId !== null) {
+      window.clearTimeout(autoFinishTimerId);
+      autoFinishTimerId = null;
+    }
+    if (failsafeTimerId !== null) {
+      window.clearTimeout(failsafeTimerId);
+      failsafeTimerId = null;
+    }
+
+    if (pctEl) {
+      pctEl.textContent = '100%';
+    }
+    if (barEl) {
+      barEl.style.transform = 'scaleX(1)';
+    }
+
+    bootEl.classList.add('is-exiting');
+    root.dataset.tvPowerOn = 'true';
+
+    gsap.fromTo(
+      scrollState,
+      { spinBoost: 1.2 },
+      { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+    );
+
+    exitTimerId = window.setTimeout(() => {
+      delete root.dataset.bootIntro;
+      bootEl.classList.remove('is-exiting');
+      bootEl.dataset.done = 'true';
+      exitTimerId = null;
+    }, 520);
+
+    powerOffTimerId = window.setTimeout(() => {
+      delete root.dataset.tvPowerOn;
+      powerOffTimerId = null;
+    }, 1050);
+  };
+
+  autoFinishTimerId = window.setTimeout(finishIntro, 560);
+  failsafeTimerId = window.setTimeout(() => {
+    finishIntro();
+    delete root.dataset.bootIntro;
+    bootEl.classList.remove('is-exiting');
+    if (exitTimerId !== null) {
+      window.clearTimeout(exitTimerId);
+      exitTimerId = null;
+    }
+    if (powerOffTimerId !== null) {
+      window.clearTimeout(powerOffTimerId);
+      powerOffTimerId = null;
+    }
+    delete root.dataset.tvPowerOn;
+  }, 1900);
+
+  bootEl.addEventListener('click', finishIntro, { signal: abort.signal });
+  window.addEventListener(
+    'keydown',
+    (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        finishIntro();
+      }
+    },
+    { signal: abort.signal }
+  );
 }
 
 export function setupScrollChoreographyLifecycle(): void {
@@ -1287,5 +2072,6 @@ export function setupScrollChoreographyLifecycle(): void {
   });
 
   syncPerfAttribute();
+  runInitialBootIntro();
   bindPerfToggle();
 }

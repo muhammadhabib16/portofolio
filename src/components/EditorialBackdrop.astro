@@ -3,12 +3,12 @@
   aria-hidden="true"
   class="pointer-events-none fixed inset-0 z-0 overflow-hidden"
 >
-  <!-- Subtle Diagonal Graphic Beams & Registration Marks -->
+  <!-- Vectorheart Ribbons, Pixel Checkerboards, Barcode Stripes & Thin Curves -->
   <svg
     viewBox="0 0 1440 900"
     preserveAspectRatio="xMidYMid slice"
     fill="none"
-    class="h-full w-full opacity-[0.42]"
+    class="h-full w-full opacity-[0.46]"
   >
     <defs>
       <pattern
@@ -19,15 +19,57 @@
       >
         <circle cx="2" cy="2" r="1" fill="#2b2da8" fill-opacity="0.18"></circle>
       </pattern>
+      <pattern
+        id="bgPixelChecker"
+        width="16"
+        height="16"
+        patternUnits="userSpaceOnUse"
+      >
+        <rect x="0" y="0" width="8" height="8" fill="#2b2da8" fill-opacity="0.2"></rect>
+        <rect x="8" y="8" width="8" height="8" fill="#2b2da8" fill-opacity="0.2"></rect>
+      </pattern>
       <linearGradient id="bgSlashIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#2b2da8" stop-opacity="0.09"></stop>
+        <stop offset="0%" stop-color="#2b2da8" stop-opacity="0.1"></stop>
         <stop offset="100%" stop-color="#28c4ff" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id="bgVectorRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2b2da8" stop-opacity="0.18"></stop>
+        <stop offset="55%" stop-color="#4346d9" stop-opacity="0.12"></stop>
+        <stop offset="100%" stop-color="#28c4ff" stop-opacity="0.06"></stop>
       </linearGradient>
     </defs>
 
     <!-- Soft Editorial Diagonal Bands -->
     <polygon points="980,0 1440,0 1440,420 760,0" fill="url(#bgSlashIndigo)"></polygon>
     <polygon points="0,560 280,900 0,900" fill="url(#bgSlashIndigo)"></polygon>
+
+    <!-- Sweeping Vectorheart / Metalheart Tapered Crescent Ribbons (edges only) -->
+    <path
+      d="M990 -18 C1130 62, 1296 154, 1468 332 C1312 184, 1188 106, 948 16 Z"
+      fill="url(#bgVectorRibbon)"
+    ></path>
+    <path
+      d="M1082 -26 C1214 54, 1348 128, 1476 238 C1352 142, 1244 78, 1054 -4 Z"
+      fill="#28c4ff"
+      fill-opacity="0.12"
+    ></path>
+    <path
+      d="M1018 -6 C1176 74, 1326 164, 1464 298"
+      stroke="#ffffff"
+      stroke-opacity="0.7"
+      stroke-width="1.5"
+    ></path>
+
+    <path
+      d="M-36 588 C112 694, 242 786, 404 924 C236 818, 106 728, -54 646 Z"
+      fill="url(#bgVectorRibbon)"
+    ></path>
+    <path
+      d="M-40 650 C96 744, 210 834, 336 924"
+      stroke="#28c4ff"
+      stroke-opacity="0.28"
+      stroke-width="1.4"
+    ></path>
 
     <!-- Sweeping Ultra-Thin Architectural Curves -->
     <path
@@ -47,6 +89,32 @@
     <!-- Contained Halftone Graphic Corner Blocks -->
     <rect x="0" y="70" width="140" height="220" fill="url(#bgHalftoneCluster)"></rect>
     <rect x="1300" y="540" width="140" height="260" fill="url(#bgHalftoneCluster)"></rect>
+
+    <!-- Y2K Pixel Checkerboard Clusters (Internet Echoes vibe) -->
+    <rect x="24" y="96" width="96" height="48" fill="url(#bgPixelChecker)"></rect>
+    <rect x="1312" y="772" width="104" height="48" fill="url(#bgPixelChecker)"></rect>
+
+    <!-- Archival Horizontal Barcode Stripes ([THIS IS AN ARCHIVE_] vibe) -->
+    <g fill="#2b2da8" fill-opacity="0.22">
+      <rect x="0" y="420" width="94" height="4"></rect>
+      <rect x="0" y="429" width="66" height="2"></rect>
+      <rect x="0" y="435" width="110" height="6"></rect>
+      <rect x="0" y="446" width="52" height="2"></rect>
+      <rect x="0" y="453" width="84" height="3"></rect>
+
+      <rect x="1334" y="218" width="106" height="5"></rect>
+      <rect x="1364" y="228" width="76" height="2"></rect>
+      <rect x="1322" y="235" width="118" height="6"></rect>
+      <rect x="1380" y="246" width="60" height="2"></rect>
+    </g>
+
+    <!-- Minimal {+} Bracket Crosshairs -->
+    <text x="36" y="84" fill="#2b2da8" fill-opacity="0.34" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
+      {'{+}'}
+    </text>
+    <text x="1384" y="868" fill="#2b2da8" fill-opacity="0.34" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
+      {'{+}'}
+    </text>
 
     <!-- Crisp Minimal Geometric Accents -->
     <circle cx="1360" cy="148" r="36" stroke="#2b2da8" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 6"></circle>

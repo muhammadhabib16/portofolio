@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import ShotTransition from '../components/ShotTransition.astro';
 import ProjectWindow from '../components/ProjectWindow.astro';
+import DiceTransition from '../components/DiceTransition.astro';
 import TechStackMatrix from '../components/TechStackMatrix.astro';
 import HonorsAndLab from '../components/HonorsAndLab.astro';
 import ExperienceLog from '../components/ExperienceLog.astro';
 import EngineeringNotesPreview from '../components/EngineeringNotesPreview.astro';
+import AbstractVectorheart from '../components/AbstractVectorheart.astro';
 import { projects } from '../data/profile';
 
 const ribbonItems = [
@@ -19,6 +22,21 @@ const ribbonItems = [
   { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
   { text: 'LOCAL-FIRST AI', jp: '応用' },
   { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
+] as const;
+
+const stackRibbonItems = [
+  { text: 'TYPESCRIPT', jp: '言語' },
+  { text: 'RUST · TAURI', jp: '基盤' },
+  { text: 'KOTLIN · ANDROID', jp: '応用' },
+  { text: 'NEXT.JS · ASTRO', jp: 'ウェブ' },
+  { text: 'DOCKER · NGINX', jp: '運用' },
+  { text: 'SQLITE-VEC', jp: '記憶' },
+  { text: 'TYPESCRIPT', jp: '言語' },
+  { text: 'RUST · TAURI', jp: '基盤' },
+  { text: 'KOTLIN · ANDROID', jp: '応用' },
+  { text: 'NEXT.JS · ASTRO', jp: 'ウェブ' },
+  { text: 'DOCKER · NGINX', jp: '運用' },
+  { text: 'SQLITE-VEC', jp: '記憶' },
 ] as const;
 ---
 
@@ -42,13 +60,16 @@ const ribbonItems = [
     </div>
   </div>
 
+  <!-- Persona-Style Gun-Shot Color Burst Transition into Selected Work -->
+  <ShotTransition />
+
   <section
     id="work"
     aria-labelledby="work-heading"
     data-scroll-section
     class="relative z-10 overflow-x-clip bg-transparent"
   >
-    <div class="heisei-frame py-16 md:py-24">
+    <div class="heisei-frame pb-10 pt-10 md:pb-14 md:pt-14">
       <!-- Corner Registration Crosshairs (+) -->
       <svg
         width="11"
@@ -115,8 +136,44 @@ const ribbonItems = [
     </div>
   </section>
 
+  <!-- Persona-Style Reverse Kinetic Ribbon Divider before Dice Transition -->
+  <div class="persona-ribbon rotate-[0.8deg]" aria-hidden="true">
+    <div class="persona-ribbon-track" data-kinetic-track data-kinetic-dir="reverse">
+      {
+        stackRibbonItems.map((item, idx) => (
+          <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+            <span class={idx % 2 === 0 ? 'text-[#28c4ff]' : 'text-[#facc15]'}>&#10022;</span>
+            <span>{item.text}</span>
+            <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+              {item.jp}
+            </span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Full-Bleed Mixed-Media Dice Toss Transition into Tech Stack -->
+  <DiceTransition />
+
   <TechStackMatrix />
   <HonorsAndLab />
   <ExperienceLog />
   <EngineeringNotesPreview />
+
+  <!-- Abstract Metalheart × Cyber-Archive Editorial Interlude -->
+  <section aria-label="Archive visual interlude" data-scroll-section class="relative z-10 overflow-x-clip bg-transparent">
+    <div class="heisei-frame pb-6 pt-2 md:pb-10">
+      <div class="folder-card-wrap" data-reveal>
+        <span class="folder-tab folder-tab-indigo" aria-hidden="true">
+          <span>ARCHIVE // 残響 · 026</span>
+        </span>
+        <div class="overflow-hidden rounded-2xl rounded-tl-none border-2 border-[#0c1033] bg-[#0c1033] shadow-[6px_6px_0_#2b2da8]">
+          <div class="aspect-[1120/260] min-h-[150px] w-full">
+            <AbstractVectorheart variant="metalheart-interlude" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

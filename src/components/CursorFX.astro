@@ -1,0 +1,28 @@
+<!-- Persistent Desktop-Only Cursor FX Canvas & Contextual Reticle (zero backdrop-filter) -->
+<canvas
+  id="cursor-fx-canvas"
+  transition:persist="cursor-fx-canvas"
+  aria-hidden="true"
+  class="cursor-fx-canvas"
+></canvas>
+
+<div
+  id="cursor-fx-reticle"
+  transition:persist="cursor-fx-reticle"
+  data-state="idle"
+  aria-hidden="true"
+  class="cursor-fx-reticle"
+>
+  <span class="cursor-fx-ring">
+    <span class="cursor-fx-corner cursor-fx-tl"></span>
+    <span class="cursor-fx-corner cursor-fx-tr"></span>
+    <span class="cursor-fx-corner cursor-fx-bl"></span>
+    <span class="cursor-fx-corner cursor-fx-br"></span>
+  </span>
+  <span class="cursor-fx-label" data-cursor-label></span>
+</div>
+
+<script>
+  import { initCursorFx } from '../scripts/cursorFx';
+  initCursorFx();
+</script>

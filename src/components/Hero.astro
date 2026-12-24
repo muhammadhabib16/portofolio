@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import artDezentralCrt from '../assets/art-dezentral-crt.jpg';
+import retroCrtTvChrome from '../assets/retro-crt-tv-chrome.png';
+import AbstractVectorheart from './AbstractVectorheart.astro';
 import { contactLinks, profileIdentity } from '../data/profile';
 
 const swatchSteps = [
@@ -17,236 +19,309 @@ const swatchSteps = [
   id="hero"
   aria-labelledby="hero-heading"
   data-scroll-section
-  class="relative z-10 overflow-x-clip bg-transparent"
+  data-hero-tv-runway
+  class="hero-tv-runway relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="heisei-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-[86vh] md:pb-20 md:pt-16">
-    <!-- Top Corner Editorial Crosshairs (+) -->
-    <svg
-      width="11"
-      height="11"
-      viewBox="0 0 11 11"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.3"
-      aria-hidden="true"
-      data-crosshair
-      class="heisei-crosshair absolute -left-[6px] top-4 hidden md:block"
-    >
-      <line x1="5.5" y1="0" x2="5.5" y2="11"></line>
-      <line x1="0" y1="5.5" x2="11" y2="5.5"></line>
-    </svg>
-    <svg
-      width="11"
-      height="11"
-      viewBox="0 0 11 11"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.3"
-      aria-hidden="true"
-      data-crosshair
-      class="heisei-crosshair absolute -right-[6px] top-4 hidden md:block"
-    >
-      <line x1="5.5" y1="0" x2="5.5" y2="11"></line>
-      <line x1="0" y1="5.5" x2="11" y2="5.5"></line>
-    </svg>
+  <div class="hero-tv-stage" data-hero-tv-stage>
+    <!-- Living Smooth Animated Gradient Backdrop behind the Retro TV (fades away on zoom) -->
+    <div class="hero-tv-backdrop" data-tv-backdrop aria-hidden="true">
+      <span class="hero-tv-orb hero-tv-orb-1"></span>
+      <span class="hero-tv-orb hero-tv-orb-2"></span>
+      <span class="hero-tv-orb hero-tv-orb-3"></span>
+      <span class="hero-tv-sweep"></span>
+      <span class="hero-tv-signal-ring hero-tv-signal-ring-1"></span>
+      <span class="hero-tv-signal-ring hero-tv-signal-ring-2"></span>
+    </div>
 
-    <div class="relative z-10 grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-      <!-- Columns 1–7: Bold Editorial Typography + Persona Slash Buttons -->
-      <div class="lg:col-span-7" data-hero-text>
-        <!-- Stamp + Calibration Swatch + Availability Strip -->
-        <div
-          class="mb-7 flex flex-wrap items-center gap-x-3 gap-y-2.5"
-          data-reveal
-          style="--reveal-delay: 0ms"
-        >
-          <span class="graphic-stamp">
-            <span>016</span>
-            <span class="opacity-45">//</span>
-            <span>2026</span>
-          </span>
+    <!-- Layer 1: Clipped Portal containing the Hero (expands lockstep with the CRT screen opening) -->
+    <div class="hero-tv-portal" data-tv-portal>
+      <!-- Translucent phosphor glass backing so Hero reads crisply inside the TV while 3D CD glows behind -->
+      <div class="hero-tv-screen-bg" data-tv-screen-bg aria-hidden="true"></div>
 
-          <span class="jp-kicker rounded border border-[#2b2da8]/25 bg-white/80 px-2 py-1">
-            序章
-          </span>
-
-          <div
-            class="sky-swatch shrink-0"
-            data-sky-swatch
-            role="presentation"
+      <div class="hero-tv-content" data-tv-hero-content>
+        <div class="heisei-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-0 md:py-10">
+          <!-- Top Corner Editorial Crosshairs (+) -->
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 11 11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
             aria-hidden="true"
+            data-crosshair
+            class="heisei-crosshair absolute -left-[6px] top-4 hidden md:block"
           >
-            {
-              swatchSteps.map((item) => (
-                <span
-                  class={`sky-swatch-step ${item.step === 1 ? 'is-active' : ''}`}
-                  data-swatch-step={item.step}
-                  style={`background-color: ${item.colorVar}`}
-                ></span>
-              ))
-            }
-          </div>
-
-          <span class="font-mono text-[11px] font-medium tracking-[0.06em] text-ink-muted">
-            Padang, Indonesia
-          </span>
-
-          <span class="inline-flex items-center gap-2 rounded-full border border-[#22c55e]/50 bg-[#22c55e]/12 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-[#0b4d22]">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22c55e]" aria-hidden="true"></span>
-            <span>AVAILABLE</span>
-          </span>
-        </div>
-
-        <h1
-          id="hero-heading"
-          class="font-eva-display text-[2.85rem] sm:text-[3.7rem] md:text-[4.3rem]"
-          data-persona-heading
-        >
-          <span class="font-eva-condensed block">{profileIdentity.name}</span>
-        </h1>
-
-        <!-- Persona-Style Diagonal Indigo Accent Slash under Title -->
-        <div
-          class="mt-4 flex items-center gap-2"
-          aria-hidden="true"
-          data-reveal
-          style="--reveal-delay: 90ms"
-        >
-          <span class="h-2.5 w-20 -skew-x-[18deg] bg-[#2b2da8]"></span>
-          <span class="h-2.5 w-8 -skew-x-[18deg] bg-[#28c4ff]"></span>
-          <span class="h-2.5 w-3.5 -skew-x-[18deg] bg-[#facc15]"></span>
-        </div>
-
-        <div
-          class="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-md border-l-4 border-[#2b2da8] bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px]"
-          data-reveal
-          style="--reveal-delay: 140ms"
-        >
-          <span>{profileIdentity.role}</span>
-        </div>
-
-        <p
-          class="mt-6 max-w-[60ch] text-[15px] leading-[1.7] text-ink-secondary sm:text-base"
-          data-reveal
-          style="--reveal-delay: 200ms"
-        >
-          {profileIdentity.heroBio}
-        </p>
-
-        <div
-          class="mt-9 flex flex-wrap items-center gap-3.5"
-          data-reveal
-          style="--reveal-delay: 260ms"
-        >
-          <a href="#work" data-magnetic class="aero-btn aero-btn-primary">
-            <span>Explore Work</span>
-            <span class="font-mono text-xs" aria-hidden="true">-&gt;</span>
-          </a>
-
-          <a
-            href={contactLinks.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-magnetic
-            class="aero-btn aero-btn-secondary"
+            <line x1="5.5" y1="0" x2="5.5" y2="11"></line>
+            <line x1="0" y1="5.5" x2="11" y2="5.5"></line>
+          </svg>
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 11 11"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            aria-hidden="true"
+            data-crosshair
+            class="heisei-crosshair absolute -right-[6px] top-4 hidden md:block"
           >
-            <span>GitHub</span>
-            <span class="font-mono text-xs" aria-hidden="true">&#8599;</span>
-          </a>
+            <line x1="5.5" y1="0" x2="5.5" y2="11"></line>
+            <line x1="0" y1="5.5" x2="11" y2="5.5"></line>
+          </svg>
 
-          <a
-            href="/Muhammad%20Habib-resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-2 py-2 font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8] underline decoration-[#28c4ff] decoration-2 underline-offset-4 transition-colors hover:text-[#0c1033]"
-          >
-            <span>Resume PDF</span>
-            <span aria-hidden="true">&#8599;</span>
-          </a>
-        </div>
-      </div>
+          <div class="relative z-10 grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
+            <!-- Columns 1–7: Bold Editorial Typography + Persona Slash Buttons -->
+            <div class="lg:col-span-7" data-hero-text>
+              <!-- Stamp + Calibration Swatch + Availability Strip -->
+              <div
+                class="mb-7 flex flex-wrap items-center gap-x-3 gap-y-2.5"
+                data-reveal
+                style="--reveal-delay: 0ms"
+              >
+                <span class="graphic-stamp">
+                  <span>016</span>
+                  <span class="opacity-45">//</span>
+                  <span>2026</span>
+                </span>
 
-      <!-- Columns 8–12: Floating Editorial CRT Poster Card + Scroll-Scrubbed Orbital Ring -->
-      <div class="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none" data-hero-art>
-        <!-- Rotating Orbital Disc Ring SVG (download (4).jpg vibe, scrubbed by GSAP) -->
-        <svg
-          viewBox="0 0 380 380"
-          fill="none"
-          aria-hidden="true"
-          data-orbital-ring
-          class="hero-lite-ring pointer-events-none absolute -right-10 -top-10 hidden h-[340px] w-[340px] lg:block"
-        >
-          <circle
-            cx="190"
-            cy="190"
-            r="168"
-            stroke="#2b2da8"
-            stroke-opacity="0.32"
-            stroke-width="1.5"
-            stroke-dasharray="8 8"
-          ></circle>
-          <circle
-            cx="190"
-            cy="190"
-            r="142"
-            stroke="#28c4ff"
-            stroke-opacity="0.55"
-            stroke-width="1"
-          ></circle>
-          <circle cx="190" cy="22" r="5" fill="#facc15"></circle>
-          <circle cx="358" cy="190" r="4" fill="#2b2da8"></circle>
-          <circle cx="22" cy="190" r="4" fill="#28c4ff"></circle>
-        </svg>
+                <span class="jp-kicker rounded border border-[#2b2da8]/25 bg-white/80 px-2 py-1">
+                  序章
+                </span>
 
-        <!-- Protruding Folder-Tab Editorial Artwork Card -->
-        <div
-          class="folder-card-wrap relative z-10 rotate-[1.8deg] transition-transform duration-300 hover:rotate-0"
-          data-reveal
-          style="--reveal-delay: 180ms"
-        >
-          <span class="folder-tab folder-tab-indigo">
-            <span>SYS.NODE // 016</span>
-          </span>
+                <div
+                  class="sky-swatch shrink-0"
+                  data-sky-swatch
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  {
+                    swatchSteps.map((item) => (
+                      <span
+                        class={`sky-swatch-step ${item.step === 1 ? 'is-active' : ''}`}
+                        data-swatch-step={item.step}
+                        style={`background-color: ${item.colorVar}`}
+                      ></span>
+                    ))
+                  }
+                </div>
 
-          <div class="aero-panel group bg-white">
-            <div class="retro-window-bar">
-              <span class="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#2b2da8]">
-                ARCHIVE // VISUAL_INDEX
-              </span>
-              <div class="flex items-center gap-1.5" aria-hidden="true">
-                <span class="window-dot window-dot-indigo"></span>
-                <span class="window-dot window-dot-cyan"></span>
-                <span class="window-dot window-dot-yellow"></span>
+                <span class="font-mono text-[11px] font-medium tracking-[0.06em] text-ink-muted">
+                  Padang, Indonesia
+                </span>
+
+                <span class="inline-flex items-center gap-2 rounded-full border border-[#22c55e]/50 bg-[#22c55e]/12 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-[#0b4d22]">
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22c55e]" aria-hidden="true"></span>
+                  <span>AVAILABLE</span>
+                </span>
+              </div>
+
+              <h1
+                id="hero-heading"
+                class="font-eva-display text-[2.85rem] sm:text-[3.7rem] md:text-[4.3rem]"
+                data-persona-heading
+              >
+                <span class="font-eva-condensed block">{profileIdentity.name}</span>
+              </h1>
+
+              <!-- Persona-Style Diagonal Indigo Accent Slash under Title -->
+              <div
+                class="mt-4 flex items-center gap-2"
+                aria-hidden="true"
+                data-reveal
+                style="--reveal-delay: 90ms"
+              >
+                <span class="h-2.5 w-20 -skew-x-[18deg] bg-[#2b2da8]"></span>
+                <span class="h-2.5 w-8 -skew-x-[18deg] bg-[#28c4ff]"></span>
+                <span class="h-2.5 w-3.5 -skew-x-[18deg] bg-[#facc15]"></span>
+              </div>
+
+              <div
+                class="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-md border-l-4 border-[#2b2da8] bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px]"
+                data-reveal
+                style="--reveal-delay: 140ms"
+              >
+                <span>{profileIdentity.role}</span>
+              </div>
+
+              <p
+                class="mt-6 max-w-[60ch] text-[15px] leading-[1.7] text-ink-secondary sm:text-base"
+                data-reveal
+                style="--reveal-delay: 200ms"
+              >
+                {profileIdentity.heroBio}
+              </p>
+
+              <div
+                class="mt-9 flex flex-wrap items-center gap-3.5"
+                data-reveal
+                style="--reveal-delay: 260ms"
+              >
+                <a href="#work" data-magnetic class="aero-btn aero-btn-primary">
+                  <span>Explore Work</span>
+                  <span class="font-mono text-xs" aria-hidden="true">-&gt;</span>
+                </a>
+
+                <a
+                  href={contactLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-magnetic
+                  class="aero-btn aero-btn-secondary"
+                >
+                  <span>GitHub</span>
+                  <span class="font-mono text-xs" aria-hidden="true">&#8599;</span>
+                </a>
+
+                <a
+                  href="/Muhammad%20Habib-resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-2 py-2 font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8] underline decoration-[#28c4ff] decoration-2 underline-offset-4 transition-colors hover:text-[#0c1033]"
+                >
+                  <span>Resume PDF</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
               </div>
             </div>
 
-            <div class="relative overflow-hidden bg-[#f6f8ff] p-2">
-              <Image
-                src={artDezentralCrt}
-                widths={[520, 780]}
-                sizes="(max-width: 1024px) 100vw, 440px"
-                format="webp"
-                quality={90}
-                alt="Editorial halftone illustration of a vintage CRT monitor displaying a glowing indigo wireframe globe surrounded by cyan orbital arrows"
-                loading="eager"
-                decoding="async"
-                class="block aspect-[4/3] w-full rounded-[10px] border border-[#2b2da8]/15 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            <!-- Columns 8–12: Floating Editorial CRT Poster Card + Vectorheart Shards + Orbital Ring -->
+            <div class="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none" data-hero-art>
+              <!-- Sweeping Vectorheart Abstract Blade Accent behind CRT card -->
+              <AbstractVectorheart
+                variant="hero-accent"
+                className="absolute -left-10 -top-12 z-0 h-auto w-[124%] max-w-[540px] opacity-90 sm:-left-14 sm:-top-14"
               />
 
-              <!-- Small Crisp Corner Decal -->
-              <span
+              <!-- Rotating Orbital Disc Ring SVG (download (4).jpg vibe, scrubbed by GSAP) -->
+              <svg
+                viewBox="0 0 380 380"
+                fill="none"
                 aria-hidden="true"
-                class="absolute bottom-4 left-4 rounded bg-[#2b2da8] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#28c4ff]"
+                data-orbital-ring
+                class="hero-lite-ring pointer-events-none absolute -right-10 -top-10 hidden h-[340px] w-[340px] lg:block"
               >
-                PADANG · ID
-              </span>
-              <span
-                aria-hidden="true"
-                class="absolute right-4 top-4 h-3 w-3 rounded-sm border border-[#0c1033] bg-[#facc15]"
-              ></span>
+                <circle
+                  cx="190"
+                  cy="190"
+                  r="168"
+                  stroke="#2b2da8"
+                  stroke-opacity="0.32"
+                  stroke-width="1.5"
+                  stroke-dasharray="8 8"
+                ></circle>
+                <circle
+                  cx="190"
+                  cy="190"
+                  r="142"
+                  stroke="#28c4ff"
+                  stroke-opacity="0.55"
+                  stroke-width="1"
+                ></circle>
+                <circle cx="190" cy="22" r="5" fill="#facc15"></circle>
+                <circle cx="358" cy="190" r="4" fill="#2b2da8"></circle>
+                <circle cx="22" cy="190" r="4" fill="#28c4ff"></circle>
+              </svg>
+
+              <!-- Protruding Folder-Tab Editorial Artwork Card -->
+              <div
+                class="folder-card-wrap relative z-10 rotate-[1.8deg] transition-transform duration-300 hover:rotate-0"
+                data-reveal
+                style="--reveal-delay: 180ms"
+              >
+                <span class="folder-tab folder-tab-indigo">
+                  <span>SYS.NODE // 016</span>
+                </span>
+
+                <div class="aero-panel group bg-white">
+                  <div class="retro-window-bar">
+                    <span class="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                      ARCHIVE // VISUAL_INDEX
+                    </span>
+                    <div class="flex items-center gap-1.5" aria-hidden="true">
+                      <span class="window-dot window-dot-indigo"></span>
+                      <span class="window-dot window-dot-cyan"></span>
+                      <span class="window-dot window-dot-yellow"></span>
+                    </div>
+                  </div>
+
+                  <div class="relative overflow-hidden bg-[#f6f8ff] p-2">
+                    <Image
+                      src={artDezentralCrt}
+                      widths={[520, 780]}
+                      sizes="(max-width: 1024px) 100vw, 440px"
+                      format="webp"
+                      quality={90}
+                      alt="Editorial halftone illustration of a vintage CRT monitor displaying a glowing indigo wireframe globe surrounded by cyan orbital arrows"
+                      loading="eager"
+                      decoding="async"
+                      class="block aspect-[4/3] w-full rounded-[10px] border border-[#2b2da8]/15 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+
+                    <!-- Small Crisp Corner Decal -->
+                    <span
+                      aria-hidden="true"
+                      class="absolute bottom-4 left-4 rounded bg-[#2b2da8] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#28c4ff]"
+                    >
+                      PADANG · ID
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      class="absolute right-4 top-4 h-3 w-3 rounded-sm border border-[#0c1033] bg-[#facc15]"
+                    ></span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Subtle CRT Scanlines, Curved Glass Vignette, Gloss Streak, Power-On Flash & OSD Readout -->
+      <div class="hero-tv-crt-fx" data-tv-crt-fx aria-hidden="true">
+        <span class="hero-tv-power-flash" data-tv-power-flash></span>
+        <span class="hero-tv-osd" data-tv-osd>CH 04 // HABIBDEV</span>
+      </div>
     </div>
+
+    <!-- Layer 2: Retro CRT Television Casing Overlay (pointer-events: none so Hero links stay clickable) -->
+    <div class="hero-tv-shell" data-tv-shell>
+      <div class="hero-tv-aperture" data-tv-aperture aria-hidden="true"></div>
+      <div class="hero-tv-shell-inner">
+        <Image
+          src={retroCrtTvChrome}
+          widths={[760, 1140]}
+          sizes="(max-width: 1024px) 82vw, 760px"
+          format="webp"
+          quality={94}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          class="pointer-events-none block h-full w-full select-none object-contain"
+        />
+      </div>
+      <button
+        type="button"
+        data-tv-knob
+        aria-label="Switch retro TV channel display"
+        title="Click dial to tune channel"
+        class="hero-tv-knob"
+      ></button>
+    </div>
+
+    <!-- Layer 3: Scroll-to-Expand Persona Cue below the TV casing -->
+    <button
+      type="button"
+      data-tv-scroll-cue
+      data-tv-expand-btn
+      aria-label="Scroll down to expand Hero from retro TV"
+      class="hero-tv-scroll-cue"
+    >
+      <span>SCROLL TO EXPAND</span>
+      <span class="opacity-45">//</span>
+      <span class="font-display font-bold tracking-[0.14em] text-[#2b2da8]">拡大</span>
+      <span class="hero-tv-cue-arrow" aria-hidden="true">&darr;</span>
+    </button>
   </div>
 </section>

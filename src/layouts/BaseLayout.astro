@@ -5,6 +5,7 @@ import EditorialBackdrop from '../components/EditorialBackdrop.astro';
 import Navbar from '../components/Navbar.astro';
 import WalkmanPlayer from '../components/WalkmanPlayer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
+import CursorFX from '../components/CursorFX.astro';
 import FooterConnect from '../components/FooterConnect.astro';
 import AeroCanvas from '../components/AeroCanvas.astro';
 import { contactLinks } from '../data/profile';
@@ -48,7 +49,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
           return reduced || saveData || lowCores || isMobile ? 'lite' : 'aero';
         }
         var root = document.documentElement;
-        root.dataset.perf = resolveMode();
+        var mode = resolveMode();
+        root.dataset.perf = mode;
+        var reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!window.__habibIntroPlayed && mode === 'aero' && !reducedMotion) {
+          root.dataset.bootIntro = 'active';
+        } else {
+          delete root.dataset.bootIntro;
+        }
+        var isHomeTv =
+          mode === 'aero' &&
+          window.innerWidth >= 768 &&
+          !reducedMotion &&
+          (window.location.pathname === '/' || window.location.pathname === '') &&
+          window.scrollY < 40;
+        if (isHomeTv) {
+          root.dataset.tvNavHidden = 'true';
+        } else {
+          delete root.dataset.tvNavHidden;
+        }
         if (!window.__habibPerfSwapBound) {
           window.__habibPerfSwapBound = true;
           document.addEventListener('astro:before-swap', function (ev) {
@@ -57,6 +77,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
               var next = ev.newDocument.documentElement;
               if (current.dataset.perf) next.dataset.perf = current.dataset.perf;
               if (current.dataset.webglReady) next.dataset.webglReady = current.dataset.webglReady;
+              delete next.dataset.tvNavHidden;
+              delete next.dataset.bootIntro;
+              delete next.dataset.tvPowerOn;
             }
           });
           document.addEventListener('astro:after-swap', function () {
@@ -113,6 +136,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
     <!-- Layer 70: Command Palette (Ctrl+K / ⌘K, zero backdrop-filter) -->
     <CommandPalette />
 
+    <!-- Layer 75–76: Persistent Desktop-Only Cursor FX Canvas & Reticle -->
+    <CursorFX />
+
     <!-- Layer 80: Persisted Persona 3-Layer Diagonal Route Transition Wipe -->
     <div
       id="persona-route-wipe"
@@ -151,6 +177,58 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? contactLinks.doma
           <p data-wipe-title class="mt-0.5 truncate font-eva-display text-2xl tracking-[-0.02em] text-white sm:text-3xl">
             HABIBDEV.SITE
           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layer 90: Initial Open/Refresh Signal-Lock Boot Intro Curtain -->
+    <div
+      id="site-boot-intro"
+      transition:persist="boot-intro"
+      aria-hidden="true"
+      class="site-boot-intro"
+    >
+      <span class="boot-layer boot-layer-yellow"></span>
+      <span class="boot-layer boot-layer-cyan"></span>
+      <span class="boot-layer boot-layer-primary"></span>
+
+      <div class="boot-center">
+        <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 shadow-[0_0_28px_rgba(40,196,255,0.28)]">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            class="boot-disc h-9 w-9"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9.5" stroke="#28c4ff" stroke-width="1.8" stroke-dasharray="14 6"></circle>
+            <circle cx="12" cy="12" r="5" fill="#facc15" fill-opacity="0.92"></circle>
+            <circle cx="12" cy="12" r="2" fill="#181a6b"></circle>
+          </svg>
+        </span>
+
+        <div class="mt-4 flex items-center justify-center gap-2">
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.14em] text-[#28c4ff]">
+            SIGNAL LOCK // CH-04
+          </span>
+          <span class="rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.16em] text-[#facc15]">
+            放送開始
+          </span>
+        </div>
+
+        <p class="mt-2 font-eva-display text-3xl tracking-[-0.02em] text-white sm:text-4xl">
+          HABIBDEV.SITE
+        </p>
+
+        <div class="mt-5 flex w-[220px] items-center gap-2.5 sm:w-[250px]">
+          <div class="boot-progress-track">
+            <span class="boot-progress-fill" data-boot-bar></span>
+          </div>
+          <span
+            data-boot-pct
+            class="w-9 shrink-0 text-right font-mono text-[11px] font-bold tracking-[0.06em] text-white/90"
+          >
+            00%
+          </span>
         </div>
       </div>
     </div>
