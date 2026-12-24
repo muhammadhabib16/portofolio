@@ -1425,27 +1425,7 @@ export function initScrollChoreography(): () => void {
       );
     }
 
-    // 3. Kinetic Ribbon Scroll Scrub (supports multiple ribbons & reverse direction)
-    const kineticTracks = Array.from(document.querySelectorAll<HTMLElement>('[data-kinetic-track]'));
-    for (const track of kineticTracks) {
-      const isReverse = track.dataset.kineticDir === 'reverse';
-      gsap.fromTo(
-        track,
-        { xPercent: isReverse ? -14 : 0 },
-        {
-          xPercent: isReverse ? 0 : -18,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: track,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.55,
-          },
-        }
-      );
-    }
-
-    // 4. Orbital Disc Ring Scrub Rotation (Hero)
+    // 3. Orbital Disc Ring Scrub Rotation (Hero)
     const orbitalRing = document.querySelector<SVGElement>('[data-orbital-ring]');
     if (orbitalRing) {
       gsap.fromTo(

@@ -1967,7 +1967,37 @@
     display: flex;
     width: max-content;
     align-items: center;
+    gap: 0;
+    animation: persona-marquee 34s linear infinite;
+    will-change: transform;
+  }
+
+  .persona-ribbon-track[data-kinetic-dir='reverse'] {
+    animation-direction: reverse;
+    animation-duration: 38s;
+  }
+
+  .persona-ribbon-group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
     gap: 2.25rem;
+    padding-right: 2.25rem;
+  }
+
+  @keyframes persona-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .persona-ribbon-track {
+      animation: none;
+    }
   }
 
   /* Isolate section layout & style recalculations */

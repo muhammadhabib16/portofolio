@@ -11,26 +11,17 @@ import EngineeringNotesPreview from '../components/EngineeringNotesPreview.astro
 import AbstractVectorheart from '../components/AbstractVectorheart.astro';
 import { projects } from '../data/profile';
 
-const ribbonItems = [
+const ribbonBaseItems = [
   { text: 'FULL-STACK SYSTEMS', jp: '設計' },
   { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
   { text: 'LOCAL-FIRST AI', jp: '応用' },
   { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
   { text: 'GRAPH ROUTING', jp: '探索' },
   { text: 'UI / UX SYSTEMS', jp: '表現' },
-  { text: 'FULL-STACK SYSTEMS', jp: '設計' },
-  { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
-  { text: 'LOCAL-FIRST AI', jp: '応用' },
-  { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
 ] as const;
+const ribbonItems = [...ribbonBaseItems, ...ribbonBaseItems] as const;
 
-const stackRibbonItems = [
-  { text: 'TYPESCRIPT', jp: '言語' },
-  { text: 'RUST · TAURI', jp: '基盤' },
-  { text: 'KOTLIN · ANDROID', jp: '応用' },
-  { text: 'NEXT.JS · ASTRO', jp: 'ウェブ' },
-  { text: 'DOCKER · NGINX', jp: '運用' },
-  { text: 'SQLITE-VEC', jp: '記憶' },
+const stackRibbonBaseItems = [
   { text: 'TYPESCRIPT', jp: '言語' },
   { text: 'RUST · TAURI', jp: '基盤' },
   { text: 'KOTLIN · ANDROID', jp: '応用' },
@@ -38,25 +29,41 @@ const stackRibbonItems = [
   { text: 'DOCKER · NGINX', jp: '運用' },
   { text: 'SQLITE-VEC', jp: '記憶' },
 ] as const;
+const stackRibbonItems = [...stackRibbonBaseItems, ...stackRibbonBaseItems] as const;
 ---
 
 <BaseLayout routeMode="home">
   <Hero />
 
-  <!-- Persona-Style Kinetic Tilted Divider Ribbon (scrubbed by GSAP on scroll) -->
+  <!-- Persona-Style Continuous Infinite Marquee Ribbon -->
   <div class="persona-ribbon -rotate-[0.8deg]" aria-hidden="true">
     <div class="persona-ribbon-track" data-kinetic-track>
-      {
-        ribbonItems.map((item, idx) => (
-          <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
-            <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
-            <span>{item.text}</span>
-            <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
-              {item.jp}
+      <div class="persona-ribbon-group">
+        {
+          ribbonItems.map((item, idx) => (
+            <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+              <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
+              <span>{item.text}</span>
+              <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+                {item.jp}
+              </span>
             </span>
-          </span>
-        ))
-      }
+          ))
+        }
+      </div>
+      <div class="persona-ribbon-group" aria-hidden="true">
+        {
+          ribbonItems.map((item, idx) => (
+            <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+              <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
+              <span>{item.text}</span>
+              <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+                {item.jp}
+              </span>
+            </span>
+          ))
+        }
+      </div>
     </div>
   </div>
 
@@ -136,20 +143,35 @@ const stackRibbonItems = [
     </div>
   </section>
 
-  <!-- Persona-Style Reverse Kinetic Ribbon Divider before Dice Transition -->
+  <!-- Persona-Style Reverse Continuous Marquee Ribbon before Dice Transition -->
   <div class="persona-ribbon rotate-[0.8deg]" aria-hidden="true">
     <div class="persona-ribbon-track" data-kinetic-track data-kinetic-dir="reverse">
-      {
-        stackRibbonItems.map((item, idx) => (
-          <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
-            <span class={idx % 2 === 0 ? 'text-[#28c4ff]' : 'text-[#facc15]'}>&#10022;</span>
-            <span>{item.text}</span>
-            <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
-              {item.jp}
+      <div class="persona-ribbon-group">
+        {
+          stackRibbonItems.map((item, idx) => (
+            <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+              <span class={idx % 2 === 0 ? 'text-[#28c4ff]' : 'text-[#facc15]'}>&#10022;</span>
+              <span>{item.text}</span>
+              <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+                {item.jp}
+              </span>
             </span>
-          </span>
-        ))
-      }
+          ))
+        }
+      </div>
+      <div class="persona-ribbon-group" aria-hidden="true">
+        {
+          stackRibbonItems.map((item, idx) => (
+            <span class="inline-flex items-center gap-3 whitespace-nowrap font-mono text-xs font-semibold tracking-[0.12em] text-white sm:text-[13px]">
+              <span class={idx % 2 === 0 ? 'text-[#28c4ff]' : 'text-[#facc15]'}>&#10022;</span>
+              <span>{item.text}</span>
+              <span class="font-display text-[11px] font-bold tracking-[0.16em] text-white/75">
+                {item.jp}
+              </span>
+            </span>
+          ))
+        }
+      </div>
     </div>
   </div>
 
