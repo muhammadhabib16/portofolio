@@ -331,10 +331,33 @@ function bindInteractiveWidgets(): void {
         );
       }
 
+      if (waveIndigo) {
+        gsap.fromTo(
+          waveIndigo,
+          { scaleX: 0.14, opacity: 0.25, svgOrigin: '450 287' },
+          {
+            scaleX: 1,
+            opacity: 1,
+            duration: 0.58,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }
+        );
+        gsap.fromTo(
+          waveIndigo,
+          { scaleY: 0.04, svgOrigin: '450 287' },
+          {
+            scaleY: 1,
+            duration: 0.95,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          }
+        );
+      }
+
       const burstWaves: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
-        { el: waveYellow, delay: 0.0, dur: 0.68 },
-        { el: waveCyan, delay: 0.09, dur: 0.86 },
-        { el: waveIndigo, delay: 0.18, dur: 1.05 },
+        { el: waveCyan, delay: 0.06, dur: 0.78 },
+        { el: waveYellow, delay: 0.12, dur: 0.66 },
       ];
       for (const w of burstWaves) {
         if (!w.el) {
@@ -342,13 +365,14 @@ function bindInteractiveWidgets(): void {
         }
         gsap.fromTo(
           w.el,
-          { scale: 0.08, opacity: 0.25, svgOrigin: '450 287' },
+          { scaleX: 0.08, scaleY: 0.03, opacity: 0.25, svgOrigin: '450 287' },
           {
-            scale: 1,
+            scaleX: 1,
+            scaleY: 1,
             opacity: 1,
             delay: w.delay,
             duration: w.dur,
-            ease: 'power3.out',
+            ease: 'power2.out',
             overwrite: 'auto',
           }
         );
@@ -1559,6 +1583,7 @@ export function initScrollChoreography(): () => void {
     const shotSection = document.getElementById('shot-transition');
     if (shotSection) {
       const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
+      const shotHud = shotSection.querySelector<HTMLElement>('[data-shot-hud]');
       const flashEl = shotSection.querySelector<SVGElement>('[data-shot-flash]');
       const sfxEl = shotSection.querySelector<HTMLElement>('[data-shot-sfx]');
       const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
@@ -1568,9 +1593,9 @@ export function initScrollChoreography(): () => void {
       const shotTl = gsap.timeline({
         scrollTrigger: {
           trigger: shotSection,
-          start: 'top 95%',
-          end: 'bottom 45%',
-          scrub: 1.25,
+          start: 'top 88%',
+          end: 'bottom 82%',
+          scrub: 0.9,
           onEnter: () => {
             gsap.fromTo(
               scrollState,
@@ -1585,48 +1610,63 @@ export function initScrollChoreography(): () => void {
         shotTl
           .fromTo(
             gunBtn,
-            { x: -110, y: -12, rotation: -8, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+            { x: -120, y: -12, rotation: -8, opacity: 0 },
+            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.28, ease: 'power3.out' },
             0
           )
-          .to(gunBtn, { x: -26, y: -18, rotation: -9, duration: 0.2, ease: 'power3.out' }, 0.56)
-          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.45, ease: 'power2.out' }, 0.78);
+          .to(gunBtn, { x: -24, y: -16, rotation: -8, duration: 0.12, ease: 'power3.out' }, 0.28)
+          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
+      }
+
+      if (shotHud) {
+        shotTl.fromTo(
+          shotHud,
+          { x: -20, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.3, ease: 'power2.out' },
+          0.12
+        );
       }
 
       if (flashEl) {
         shotTl.fromTo(
           flashEl,
           { scale: 0.08, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1.15, opacity: 1, duration: 0.24, ease: 'power3.out' },
-          0.56
+          { scale: 1.18, opacity: 1, duration: 0.18, ease: 'power3.out' },
+          0.28
         );
-        shotTl.to(flashEl, { scale: 0.85, opacity: 0.9, duration: 0.36 }, 0.8);
+        shotTl.to(flashEl, { scale: 0.88, opacity: 0.92, duration: 0.24 }, 0.46);
       }
 
-      if (waveYellow) {
+      if (waveIndigo) {
         shotTl.fromTo(
-          waveYellow,
-          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.68, ease: 'power3.out' },
-          0.56
+          waveIndigo,
+          { scaleX: 0.14, opacity: 0, svgOrigin: '450 287' },
+          { scaleX: 1, opacity: 1, duration: 0.4, ease: 'power3.out' },
+          0.26
+        );
+        shotTl.fromTo(
+          waveIndigo,
+          { scaleY: 0.04, svgOrigin: '450 287' },
+          { scaleY: 1, duration: 0.66, ease: 'power2.out' },
+          0.26
         );
       }
 
       if (waveCyan) {
         shotTl.fromTo(
           waveCyan,
-          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.78, ease: 'power3.out' },
-          0.66
+          { scaleX: 0.08, scaleY: 0.03, opacity: 0, svgOrigin: '450 287' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.58, ease: 'power2.out' },
+          0.3
         );
       }
 
-      if (waveIndigo) {
+      if (waveYellow) {
         shotTl.fromTo(
-          waveIndigo,
-          { scale: 0.06, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1, opacity: 1, duration: 0.88, ease: 'power3.out' },
-          0.76
+          waveYellow,
+          { scaleX: 0.08, scaleY: 0.03, opacity: 0, svgOrigin: '450 287' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.54, ease: 'power2.out' },
+          0.33
         );
       }
 
@@ -1634,8 +1674,8 @@ export function initScrollChoreography(): () => void {
         shotTl.fromTo(
           sfxEl,
           { scale: 0.55, rotation: -12, opacity: 0 },
-          { scale: 1, rotation: -4, opacity: 1, duration: 0.52, ease: 'back.out(1.6)' },
-          0.68
+          { scale: 1, rotation: -4, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' },
+          0.38
         );
       }
     }

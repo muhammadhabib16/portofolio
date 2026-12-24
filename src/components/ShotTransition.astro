@@ -7,105 +7,113 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
   id="shot-transition"
   aria-label="Transition to Selected Work"
   data-scroll-section
-  class="shot-transition-section relative z-[9] -mb-10 w-full overflow-x-clip bg-transparent md:-mb-16"
+  class="shot-transition-section relative z-[9] -mb-12 w-full overflow-x-clip bg-transparent md:-mb-20"
 >
-
-  <div class="shot-stage relative w-full aspect-[1440/520] min-h-[240px] sm:min-h-[300px]">
-
+  <div class="shot-stage relative w-full aspect-[1440/980] min-h-[240px]">
     <svg
-      viewBox="0 0 1440 520"
-      preserveAspectRatio="xMidYMid slice"
+      viewBox="0 0 1440 980"
+      preserveAspectRatio="none"
       fill="none"
       aria-hidden="true"
       data-shot-spray-svg
       class="pointer-events-none absolute inset-0 z-10 h-full w-full"
     >
       <defs>
-        <pattern id="shot-halftone-cyan" width="12" height="12" patternUnits="userSpaceOnUse">
-          <circle cx="3" cy="3" r="2.2" fill="#28c4ff" fill-opacity="0.68" />
+        <pattern id="shot-halftone-cyan" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3.5" cy="3.5" r="2.2" fill="#28c4ff" fill-opacity="0.58" />
         </pattern>
-        <pattern id="shot-halftone-indigo" width="14" height="14" patternUnits="userSpaceOnUse">
-          <circle cx="3.5" cy="3.5" r="2.1" fill="#2b2da8" fill-opacity="0.46" />
+        <pattern id="shot-halftone-indigo" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="2.1" fill="#ffffff" fill-opacity="0.26" />
         </pattern>
-        <pattern id="shot-halftone-yellow" width="10" height="10" patternUnits="userSpaceOnUse">
-          <circle cx="2.5" cy="2.5" r="1.4" fill="#facc15" fill-opacity="0.82" />
+        <pattern id="shot-halftone-yellow" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.6" fill="#facc15" fill-opacity="0.78" />
         </pattern>
-        <linearGradient id="shot-grad-indigo" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="shot-grad-indigo" x1="25%" y1="0%" x2="80%" y2="100%">
           <stop offset="0%" stop-color="#4346d9" />
-          <stop offset="52%" stop-color="#2b2da8" />
-          <stop offset="100%" stop-color="#181a6b" stop-opacity="0.88" />
+          <stop offset="48%" stop-color="#2b2da8" />
+          <stop offset="100%" stop-color="#181a6b" stop-opacity="0.92" />
         </linearGradient>
-        <linearGradient id="shot-grad-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="shot-grad-cyan" x1="20%" y1="0%" x2="85%" y2="100%">
           <stop offset="0%" stop-color="#7dd3fc" />
-          <stop offset="58%" stop-color="#28c4ff" />
+          <stop offset="52%" stop-color="#28c4ff" />
           <stop offset="100%" stop-color="#0284c7" stop-opacity="0.9" />
         </linearGradient>
-        <linearGradient id="shot-grad-yellow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="shot-grad-yellow" x1="15%" y1="0%" x2="90%" y2="100%">
           <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="40%" stop-color="#fde047" />
+          <stop offset="32%" stop-color="#fde047" />
           <stop offset="100%" stop-color="#facc15" />
         </linearGradient>
 
         <linearGradient id="shot-fade-mask-grad" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="68%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="80%" stop-color="#d4d4d4" stop-opacity="1" />
-          <stop offset="90%" stop-color="#6b6b6b" stop-opacity="1" />
-          <stop offset="96%" stop-color="#242424" stop-opacity="1" />
+          <stop offset="79%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="88%" stop-color="#c8c8c8" stop-opacity="1" />
+          <stop offset="95%" stop-color="#525252" stop-opacity="1" />
           <stop offset="100%" stop-color="#000000" stop-opacity="1" />
         </linearGradient>
         <mask id="shot-soft-bottom-mask">
-          <rect x="0" y="0" width="1440" height="520" fill="url(#shot-fade-mask-grad)" />
+          <rect x="-100" y="0" width="1640" height="980" fill="url(#shot-fade-mask-grad)" />
         </mask>
+        <clipPath id="shot-clip-indigo">
+          <path d="M450 287 L700 254 L990 286 L1270 256 L1520 294 L1460 440 L1520 580 L1456 710 L1520 870 L1344 904 L1212 974 L1068 892 L926 978 L774 888 L636 968 L494 882 L354 962 L218 874 L84 946 L-76 862 L-24 720 L-76 592 L160 546 L346 468 L434 374 Z" />
+        </clipPath>
+        <clipPath id="shot-clip-cyan">
+          <path d="M450 287 L716 278 L1048 320 L1480 398 L1390 486 L1510 620 L1328 656 L1420 778 L1220 704 L1124 812 L966 692 L828 790 L680 644 L554 718 L472 504 L444 374 Z" />
+        </clipPath>
       </defs>
 
       <g mask="url(#shot-soft-bottom-mask)">
-
         <g data-shot-wave="indigo" style="transform-origin: 450px 287px;">
           <path
-            d="M450 287 L676 186 L924 146 L1184 188 L1440 120 L1440 358 C1324 388, 1216 418, 1084 402 C956 386, 864 444, 734 416 C612 390, 520 438, 392 406 C340 393, 394 342, 450 287 Z"
+            d="M450 287 L700 254 L990 286 L1270 256 L1520 294 L1460 440 L1520 580 L1456 710 L1520 870 L1344 904 L1212 974 L1068 892 L926 978 L774 888 L636 968 L494 882 L354 962 L218 874 L84 946 L-76 862 L-24 720 L-76 592 L160 546 L346 468 L434 374 Z"
             fill="url(#shot-grad-indigo)"
-            opacity="0.92"
+            opacity="0.95"
           />
-
-          <polygon points="886,136 1094,78 968,158" fill="#2b2da8" opacity="0.86" />
-          <polygon points="1132,204 1396,102 1190,238" fill="#181a6b" opacity="0.82" />
-          <polygon points="594,394 786,466 644,412" fill="#2b2da8" opacity="0.72" />
-          <polygon points="944,392 1172,462 1018,402" fill="#4346d9" opacity="0.62" />
-          <polygon points="1220,378 1408,452 1280,388" fill="#2b2da8" opacity="0.58" />
-
-          <rect x="1080" y="264" width="360" height="236" fill="url(#shot-halftone-cyan)" opacity="0.34" />
-          <rect x="640" y="340" width="460" height="170" fill="url(#shot-halftone-indigo)" opacity="0.4" />
+          <g clip-path="url(#shot-clip-indigo)">
+            <polygon points="450,287 1080,256 1490,348 920,352" fill="#4346d9" opacity="0.72" />
+            <polygon points="450,287 1510,492 1460,670 680,468" fill="#181a6b" opacity="0.52" />
+            <polygon points="450,287 1180,960 760,920 480,500" fill="#181a6b" opacity="0.58" />
+            <polygon points="450,287 420,960 80,940 240,560" fill="#181a6b" opacity="0.46" />
+            <polygon points="620,440 1510,820 1210,974 790,690" fill="#4346d9" opacity="0.34" />
+            <polygon points="320,520 560,960 220,910" fill="#2b2da8" opacity="0.5" />
+            <rect x="520" y="480" width="1000" height="500" fill="url(#shot-halftone-indigo)" opacity="0.46" />
+            <rect x="-80" y="540" width="640" height="440" fill="url(#shot-halftone-cyan)" opacity="0.24" />
+          </g>
         </g>
 
         <g data-shot-wave="cyan" style="transform-origin: 450px 287px;">
           <path
-            d="M450 287 L676 208 L1068 198 L1440 248 L1440 334 C1268 352, 1084 328, 922 362 C780 392, 650 368, 536 336 C492 324, 464 304, 450 287 Z"
+            d="M450 287 L716 278 L1048 320 L1480 398 L1390 486 L1510 620 L1328 656 L1420 778 L1220 704 L1124 812 L966 692 L828 790 L680 644 L554 718 L472 504 L444 374 Z"
             fill="url(#shot-grad-cyan)"
-            opacity="0.92"
+            opacity="0.93"
           />
-          <polygon points="794,218 1142,134 912,232" fill="#28c4ff" opacity="0.88" />
-          <polygon points="1032,332 1326,418 1086,368" fill="#7dd3fc" opacity="0.74" />
-          <rect x="940" y="218" width="300" height="145" fill="url(#shot-halftone-yellow)" opacity="0.44" />
+          <g clip-path="url(#shot-clip-cyan)">
+            <polygon points="736,288 1220,316 958,388" fill="#7dd3fc" opacity="0.68" />
+            <polygon points="894,536 1320,820 966,728" fill="#28c4ff" opacity="0.74" />
+            <polygon points="552,442 752,756 564,616" fill="#0284c7" opacity="0.62" />
+            <rect x="740" y="370" width="660" height="320" fill="url(#shot-halftone-yellow)" opacity="0.4" />
+          </g>
         </g>
 
         <g data-shot-wave="yellow" style="transform-origin: 450px 287px;">
-          <polygon
-            points="450,287 664,238 972,276 1316,350 1002,324 670,312"
+          <path
+            d="M450 287 L740 318 L1120 442 L1392 598 L1146 534 L1254 716 L944 548 L968 746 L724 516 L676 664 L536 446 L450 318 Z"
             fill="url(#shot-grad-yellow)"
             opacity="0.96"
           />
 
-          <line x1="460" y1="280" x2="1320" y2="162" stroke="#ffffff" stroke-width="3.2" stroke-opacity="0.92" />
-          <line x1="460" y1="287" x2="1420" y2="294" stroke="#ffffff" stroke-width="4.2" stroke-opacity="0.9" />
-          <line x1="458" y1="294" x2="1240" y2="438" stroke="#facc15" stroke-width="3.2" stroke-opacity="0.84" />
-          <line x1="462" y1="274" x2="1040" y2="112" stroke="#28c4ff" stroke-width="2.6" stroke-opacity="0.86" />
+          <line x1="454" y1="290" x2="1410" y2="546" stroke="#ffffff" stroke-width="4.5" stroke-opacity="0.92" />
+          <line x1="454" y1="296" x2="1280" y2="758" stroke="#ffffff" stroke-width="3.6" stroke-opacity="0.88" />
+          <line x1="452" y1="302" x2="980" y2="792" stroke="#facc15" stroke-width="3.4" stroke-opacity="0.88" />
+          <line x1="456" y1="288" x2="1428" y2="394" stroke="#28c4ff" stroke-width="3" stroke-opacity="0.86" />
+          <line x1="452" y1="308" x2="684" y2="742" stroke="#ffffff" stroke-width="2.6" stroke-opacity="0.72" />
 
-          <rect x="752" y="232" width="13" height="13" transform="rotate(18 752 232)" fill="#facc15" />
-          <rect x="944" y="294" width="11" height="11" transform="rotate(-24 944 294)" fill="#ffffff" />
-          <rect x="1126" y="218" width="10" height="10" transform="rotate(-14 1126 218)" fill="#28c4ff" />
-          <rect x="1248" y="346" width="14" height="14" transform="rotate(12 1248 346)" fill="#facc15" opacity="0.85" />
-          <rect x="868" y="392" width="9" height="9" transform="rotate(28 868 392)" fill="#28c4ff" opacity="0.65" />
+          <rect x="734" y="366" width="14" height="14" transform="rotate(18 734 366)" fill="#facc15" />
+          <rect x="938" y="458" width="12" height="12" transform="rotate(-24 938 458)" fill="#ffffff" />
+          <rect x="1144" y="542" width="15" height="15" transform="rotate(-14 1144 542)" fill="#28c4ff" />
+          <rect x="826" y="618" width="13" height="13" transform="rotate(28 826 618)" fill="#facc15" opacity="0.9" />
+          <rect x="1286" y="672" width="14" height="14" transform="rotate(12 1286 672)" fill="#ffffff" opacity="0.86" />
+          <rect x="582" y="592" width="11" height="11" transform="rotate(-18 582 592)" fill="#28c4ff" opacity="0.88" />
         </g>
 
         <g data-shot-flash style="transform-origin: 450px 287px;">
@@ -122,14 +130,17 @@ import evokerHandInk from '../assets/evoker-hand-ink.png';
       </g>
     </svg>
 
-    <div class="pointer-events-none absolute bottom-10 left-4 z-20 flex flex-col items-start gap-2 text-left sm:bottom-14 sm:left-8 md:bottom-20 md:left-12">
+    <div
+      data-shot-hud
+      class="pointer-events-none absolute left-4 top-[37%] z-20 flex flex-col items-start gap-2 text-left sm:left-8 md:left-12"
+    >
       <div class="flex flex-wrap items-center gap-2">
         <span class="graphic-stamp">
           <span>TRIGGER</span>
           <span class="opacity-45">//</span>
           <span>発射</span>
         </span>
-        <span class="hidden font-mono text-[10.5px] font-semibold tracking-[0.08em] text-[#2b2da8] sm:inline">
+        <span class="hidden rounded border border-[#0c1033]/15 bg-white/90 px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.08em] text-[#2b2da8] sm:inline">
           01 -&gt; SELECTED WORK
         </span>
       </div>
