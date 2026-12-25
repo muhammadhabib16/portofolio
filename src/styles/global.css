@@ -1876,8 +1876,132 @@
     user-select: none;
   }
 
+  .shot-gun-enter {
+    position: absolute;
+    left: 0;
+    top: 44.74%;
+    z-index: 20;
+    width: 37%;
+  }
+
+  .shot-gun-anchor {
+    transform: translateY(-15.33%);
+  }
+
   .shot-gun-btn {
-    transform-origin: 15% 42%;
+    transform-origin: 18% 45%;
+  }
+
+  .shot-work-runway,
+  .shot-work-stage,
+  .shot-work-track,
+  .shot-work-continuation {
+    position: relative;
+    width: 100%;
+  }
+
+  .shot-work-stream-bg,
+  .shot-unified-beam,
+  .shot-unified-flash,
+  .shot-work-corridor,
+  .work-horizontal-hud,
+  .work-showcase-outro,
+  .shot-scroll-hint {
+    display: none;
+  }
+
+  .shot-scroll-hint {
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.68rem;
+    border-radius: 6px;
+    border: 1.5px solid #0c1033;
+    background: #0c1033;
+    color: #28c4ff;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    box-shadow: 3px 3px 0 #facc15;
+    white-space: nowrap;
+  }
+
+  .shot-scroll-hint-arrow {
+    display: inline-block;
+    color: #facc15;
+    animation: shot-nudge-right 1.4s ease-in-out infinite;
+  }
+
+  .shot-corridor-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    transform: skewX(-4deg);
+  }
+
+  .shot-corridor-jp {
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 6.2vw, 5.6rem);
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    -webkit-text-stroke: 2.5px #0c1033;
+    paint-order: stroke fill;
+    text-shadow:
+      6px 6px 0 #2b2da8,
+      10px 10px 0 #facc15;
+    user-select: none;
+  }
+
+  .shot-corridor-chevrons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: rgba(12, 16, 51, 0.88);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 800;
+    color: #facc15;
+    box-shadow: 4px 4px 0 #28c4ff;
+  }
+
+  .work-hud-track {
+    position: relative;
+    height: 6px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: rgba(43, 45, 168, 0.14);
+  }
+
+  .work-hud-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2b2da8 0%, #28c4ff 58%, #facc15 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .work-outro-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: 14px;
+    border: 2px solid #facc15;
+    background: rgba(12, 16, 51, 0.92);
+    box-shadow: 6px 6px 0 #28c4ff;
+    text-align: center;
+    transform: skewX(-4deg);
   }
 
   .dice-transition-section {
@@ -2223,10 +2347,14 @@ html[data-perf='lite'] [data-evac-route] {
   stroke-dashoffset: 0 !important;
 }
 
+html[data-perf='lite'] [data-shot-gun-enter],
 html[data-perf='lite'] [data-shot-gun],
 html[data-perf='lite'] [data-shot-wave],
+html[data-perf='lite'] [data-shot-reveal],
 html[data-perf='lite'] [data-shot-flash],
-html[data-perf='lite'] [data-shot-sfx] {
+html[data-perf='lite'] [data-shot-unified-flash],
+html[data-perf='lite'] [data-shot-sfx],
+html[data-perf='lite'] .shot-work-track {
   opacity: 1 !important;
   transform: none !important;
 }
@@ -2294,10 +2422,14 @@ html[data-perf='lite'] .p5-target-readout {
     stroke-dashoffset: 0 !important;
   }
 
+  [data-shot-gun-enter],
   [data-shot-gun],
   [data-shot-wave],
+  [data-shot-reveal],
   [data-shot-flash],
-  [data-shot-sfx] {
+  [data-shot-unified-flash],
+  [data-shot-sfx],
+  .shot-work-track {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -2510,6 +2642,457 @@ html[data-perf='lite'] .p5-target-readout {
 .hero-tv-screen-bg,
 .hero-tv-scroll-cue {
   display: none;
+}
+
+.hero-stage-frame {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.hero-display-title {
+  font-size: clamp(3rem, 6.2vw, 7.2rem);
+  line-height: 0.98;
+}
+
+.hero-photo-deck {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.hero-photo-deck-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(370px, 50vh, 520px);
+  perspective: 1100px;
+}
+
+.hero-photo-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(210px, 20.5vw, 305px);
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 340ms ease;
+  will-change: transform;
+}
+
+.hero-photo-card[data-slot='front'] {
+  z-index: 30;
+  transform: translate3d(-50%, -50%, 0) rotate(0.8deg) scale(1);
+  opacity: 1;
+}
+
+.hero-photo-card[data-slot='left'] {
+  z-index: 20;
+  transform: translate3d(-92%, -48%, 0) rotate(-13deg) scale(0.87);
+  opacity: 0.96;
+}
+
+.hero-photo-card[data-slot='right'] {
+  z-index: 15;
+  transform: translate3d(-8%, -46%, 0) rotate(13.5deg) scale(0.87);
+  opacity: 0.96;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-photo-card[data-slot='left']:hover {
+    transform: translate3d(-99%, -54%, 0) rotate(-15.5deg) scale(0.91);
+    opacity: 1;
+  }
+
+  .hero-photo-card[data-slot='right']:hover {
+    transform: translate3d(-1%, -52%, 0) rotate(16deg) scale(0.91);
+    opacity: 1;
+  }
+}
+
+.poker-suit-indigo {
+  --suit-color: #2b2da8;
+  --suit-shadow: #2b2da8;
+  --suit-accent: #28c4ff;
+}
+
+.poker-suit-cyan {
+  --suit-color: #0284c7;
+  --suit-shadow: #0ea5e9;
+  --suit-accent: #facc15;
+}
+
+.poker-suit-gold {
+  --suit-color: #ca8a04;
+  --suit-shadow: #eab308;
+  --suit-accent: #2b2da8;
+}
+
+.poker-card-body {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  border-radius: 18px;
+  border: 2px solid #0c1033;
+  background-color: #fcfdff;
+  background-image: radial-gradient(rgba(43, 45, 168, 0.1) 1px, transparent 1px);
+  background-size: 10px 10px;
+  box-shadow:
+    0 14px 30px rgba(12, 16, 51, 0.16),
+    5px 5px 0 var(--suit-shadow, #2b2da8);
+  overflow: hidden;
+  transform: rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
+  transition:
+    box-shadow 260ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.hero-photo-card[data-slot='front'] .poker-card-body {
+  box-shadow:
+    0 22px 46px rgba(12, 16, 51, 0.24),
+    8px 8px 0 var(--suit-shadow, #2b2da8);
+}
+
+.poker-inner-border {
+  position: absolute;
+  inset: 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(43, 45, 168, 0.24);
+  pointer-events: none;
+}
+
+.poker-index {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--suit-color, #2b2da8);
+  pointer-events: none;
+}
+
+.poker-index-tl {
+  left: 11px;
+  top: 10px;
+}
+
+.poker-index-br {
+  right: 11px;
+  bottom: 10px;
+  transform: rotate(180deg);
+}
+
+.poker-rank {
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--suit-color, #2b2da8);
+}
+
+.poker-suit-icon {
+  width: clamp(14px, 1.2vw, 18px);
+  height: clamp(14px, 1.2vw, 18px);
+}
+
+.poker-court-frame {
+  position: absolute;
+  inset: 30px 26px;
+  z-index: 2;
+  overflow: hidden;
+  border: 1.5px solid #0c1033;
+  background: #eef2ff;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.poker-watermark {
+  position: absolute;
+  right: 7px;
+  top: 2px;
+  font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+  line-height: 1;
+  color: var(--suit-color, #2b2da8);
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+
+.poker-corner-pip {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--suit-accent, #28c4ff);
+  border: 1px solid #0c1033;
+  pointer-events: none;
+}
+
+.poker-pip-tr {
+  top: 7px;
+  right: 7px;
+}
+
+.poker-pip-bl {
+  bottom: 28px;
+  left: 7px;
+}
+
+.poker-ribbon-stamp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.32rem 0.45rem;
+  background: rgba(12, 16, 51, 0.9);
+  border-top: 1.5px solid var(--suit-accent, #28c4ff);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poker-foil-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background:
+    radial-gradient(
+      240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+      rgba(255, 255, 255, 0.42),
+      rgba(40, 196, 255, 0.22) 32%,
+      rgba(250, 204, 21, 0.16) 54%,
+      transparent 76%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 20%,
+      rgba(40, 196, 255, 0.12) 45%,
+      rgba(250, 204, 21, 0.14) 52%,
+      transparent 76%
+    );
+  mix-blend-mode: screen;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-photo-card[data-slot='front']:hover .poker-foil-sheen {
+    opacity: 1;
+  }
+}
+
+.hero-deck-controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.45rem 0.55rem 0.45rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(43, 45, 168, 0.34);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 4px 4px 0 rgba(43, 45, 168, 0.2);
+}
+
+@media (max-width: 639px) {
+  .hero-photo-deck-stage {
+    height: clamp(330px, 92vw, 410px);
+  }
+
+  .hero-photo-card {
+    width: clamp(180px, 54vw, 230px);
+  }
+
+  .hero-photo-card[data-slot='left'] {
+    transform: translate3d(-78%, -48%, 0) rotate(-10deg) scale(0.84);
+  }
+
+  .hero-photo-card[data-slot='right'] {
+    transform: translate3d(-22%, -46%, 0) rotate(10.5deg) scale(0.84);
+  }
+
+  .poker-court-frame {
+    inset: 24px 20px;
+  }
+
+  .poker-index-tl {
+    left: 7px;
+    top: 7px;
+  }
+
+  .poker-index-br {
+    right: 7px;
+    bottom: 7px;
+  }
+
+  .poker-ribbon-stamp {
+    font-size: 7.5px;
+    padding: 0.26rem 0.32rem;
+  }
+
+  .hero-deck-controls {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-stage-frame {
+    width: calc(100% - clamp(48px, 6vw, 112px));
+    max-width: none;
+    padding-left: clamp(32px, 4vw, 72px);
+    padding-right: clamp(32px, 4vw, 72px);
+    border-left: 1px solid var(--grid-line);
+    border-right: 1px solid var(--grid-line);
+  }
+}
+
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-display-title {
+    font-size: clamp(2.85rem, 4.8vw, 5.2rem);
+  }
+
+  .hero-stage-frame [data-hero-text] > p {
+    margin-top: 1rem;
+  }
+
+  .hero-stage-frame [data-hero-text] > div:last-child {
+    margin-top: 1.5rem;
+  }
+
+  .hero-photo-deck-stage {
+    height: clamp(320px, 46vh, 400px);
+  }
+
+  .hero-photo-card {
+    width: clamp(190px, 18.5vw, 255px);
+  }
+
+  .poker-court-frame {
+    inset: 26px 22px;
+  }
+}
+
+html[data-perf='lite'] .hero-photo-card,
+html[data-perf='lite'] .poker-card-body {
+  transition: none !important;
+}
+
+html[data-perf='lite'] .poker-foil-sheen {
+  display: none !important;
+}
+
+html[data-perf='lite'] .hero-deck-controls {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-card,
+  .poker-card-body {
+    transition: none !important;
+  }
+
+  .poker-foil-sheen {
+    display: none !important;
+  }
+}
+
+html[data-theme='dark'] .poker-suit-indigo {
+  --suit-color: #7dd3fc;
+  --suit-shadow: #28c4ff;
+  --suit-accent: #28c4ff;
+}
+
+html[data-theme='dark'] .poker-suit-cyan {
+  --suit-color: #28c4ff;
+  --suit-shadow: #0ea5e9;
+  --suit-accent: #facc15;
+}
+
+html[data-theme='dark'] .poker-suit-gold {
+  --suit-color: #facc15;
+  --suit-shadow: #facc15;
+  --suit-accent: #28c4ff;
+}
+
+html[data-theme='dark'] .poker-card-body {
+  border-color: rgba(40, 196, 255, 0.56);
+  background-color: #0e1438;
+  background-image: radial-gradient(rgba(40, 196, 255, 0.16) 1px, transparent 1px);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.44),
+    5px 5px 0 rgba(40, 196, 255, 0.65);
+}
+
+html[data-theme='dark'] .hero-photo-card[data-slot='front'] .poker-card-body {
+  border-color: rgba(40, 196, 255, 0.85);
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.52),
+    8px 8px 0 var(--suit-shadow, #28c4ff);
+}
+
+html[data-theme='dark'] .poker-inner-border {
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+html[data-theme='dark'] .poker-court-frame {
+  border-color: rgba(125, 211, 252, 0.65);
+  background: #10173d;
+}
+
+html[data-theme='dark'] .poker-ribbon-stamp {
+  background: rgba(6, 10, 30, 0.94);
+}
+
+html[data-theme='dark'] .hero-deck-controls {
+  border-color: rgba(40, 196, 255, 0.56);
+  background: rgba(11, 16, 44, 0.92);
+  box-shadow: 4px 4px 0 #28c4ff;
+}
+
+html[data-theme='dark'] [data-hero-deck-counter] {
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .hero-deck-next-btn {
+  border-color: #facc15;
+  background: #2b2da8;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .hero-deck-next-btn:hover {
+  background: #facc15;
+  color: #0c1033;
 }
 
 .hero-tv-stage,
@@ -3556,4 +4139,282 @@ html[data-theme='dark'] .connect-sky-descent {
     rgba(41, 46, 167, 0.68) 76%,
     #292ea7 100%
   );
+}
+
+@keyframes shot-nudge-right {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  html[data-perf='aero'] .shot-work-runway {
+    min-height: 440vh;
+    overflow-x: clip;
+  }
+
+  html[data-perf='aero'] .shot-work-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  html[data-perf='aero'] .shot-work-track {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 100%;
+    width: max-content;
+    will-change: transform;
+  }
+
+  html[data-perf='aero'] .shot-work-runway [data-shot-spray-svg] {
+    display: none;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .shot-transition-section {
+    flex: 0 0 100vw;
+    width: 100vw;
+    height: 100vh;
+    margin-bottom: 0;
+    overflow: visible;
+    z-index: 10;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .shot-stage {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .shot-gun-enter {
+    left: 0;
+    top: 44%;
+    width: clamp(320px, 34vw, 500px);
+    z-index: 20;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .shot-hud-top {
+    left: clamp(28px, 4vw, 60px);
+    top: 15%;
+    z-index: 25;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .shot-hud-bottom {
+    left: clamp(28px, 4vw, 60px);
+    bottom: 11%;
+    z-index: 25;
+  }
+
+  html[data-perf='aero'] .shot-scroll-hint {
+    display: inline-flex;
+  }
+
+  html[data-perf='aero'] .shot-work-continuation {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+    flex: 0 0 auto;
+    width: auto;
+    z-index: 12;
+  }
+
+  html[data-perf='aero'] .shot-work-stream-bg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  html[data-perf='aero'] .shot-unified-beam {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--shot-muzzle-x, 420px);
+    right: -4px;
+    pointer-events: none;
+  }
+
+  html[data-perf='aero'] .shot-unified-flash {
+    display: block;
+    position: absolute;
+    left: var(--shot-muzzle-x, 420px);
+    top: 44%;
+    width: clamp(128px, 13vw, 190px);
+    height: clamp(128px, 13vw, 190px);
+    margin-left: calc(clamp(128px, 13vw, 190px) * -0.44);
+    margin-top: calc(clamp(128px, 13vw, 190px) * -0.5);
+    z-index: 18;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+  }
+
+  html[data-perf='aero'] .shot-work-corridor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: clamp(360px, 38vw, 560px);
+    height: 100%;
+    padding: 0 36px;
+    position: relative;
+    z-index: 12;
+  }
+
+  html[data-perf='aero'] .work-showcase-section {
+    flex: 0 0 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    z-index: 5;
+  }
+
+  html[data-perf='aero'] .work-showcase-frame {
+    max-width: none;
+    width: auto;
+    margin: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: clamp(84px, 10vh, 108px) 32px clamp(28px, 4.5vh, 48px) 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+  }
+
+  html[data-perf='aero'] .work-showcase-frame .heisei-crosshair {
+    display: none;
+  }
+
+  html[data-perf='aero'] .work-showcase-intro {
+    flex: 0 0 auto;
+    width: clamp(290px, 25vw, 360px);
+    margin-bottom: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 26px 24px;
+    border-radius: 18px;
+    border: 2px solid #0c1033;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 6px 6px 0 #2b2da8;
+  }
+
+  html[data-perf='aero'] .work-horizontal-hud {
+    display: block;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid rgba(43, 45, 168, 0.18);
+  }
+
+  html[data-perf='aero'] .work-showcase-grid {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 28px;
+  }
+
+  html[data-perf='aero'] .work-card-slot[data-project-featured='true'] {
+    flex: 0 0 auto;
+    width: clamp(600px, 52vw, 760px);
+  }
+
+  html[data-perf='aero'] .work-card-slot[data-project-featured='false'] {
+    flex: 0 0 auto;
+    width: clamp(340px, 28vw, 410px);
+  }
+
+  html[data-perf='aero'] .work-showcase-outro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: clamp(190px, 18vw, 260px);
+    padding-right: 48px;
+    position: relative;
+    z-index: 5;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 780px) and (prefers-reduced-motion: no-preference) {
+  html[data-perf='aero'] .shot-work-runway .work-showcase-frame {
+    padding-top: 76px;
+    padding-bottom: 20px;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-showcase-intro {
+    padding: 20px 20px;
+    gap: 12px;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-card-slot[data-project-featured='true'] .aero-panel > a > div:last-child {
+    padding: 18px 22px;
+    gap: 18px;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-card-slot[data-project-featured='false'] .aero-panel > a > div:first-of-type + div {
+    aspect-ratio: 16 / 9;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-card-slot[data-project-featured='false'] .aero-panel > a > div:last-child {
+    padding: 16px 18px;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-card-slot[data-project-featured='false'] .aero-panel p {
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  html[data-perf='aero'] .shot-work-runway .work-card-slot[data-project-featured='false'] .aero-panel > a > div:last-child > div:last-child {
+    padding-top: 0.85rem;
+    gap: 0.65rem;
+  }
+}
+
+html[data-theme='dark'] .work-showcase-intro {
+  border-color: rgba(40, 196, 255, 0.56);
+  background: rgba(11, 16, 44, 0.9);
+  box-shadow: 6px 6px 0 #28c4ff;
+}
+
+html[data-theme='dark'] .work-horizontal-hud {
+  border-top-color: rgba(125, 211, 252, 0.24);
+}
+
+html[data-theme='dark'] .work-hud-track {
+  background: rgba(125, 211, 252, 0.18);
+}
+
+html[data-theme='dark'] [data-work-active-label] {
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .shot-scroll-hint {
+  border-color: rgba(40, 196, 255, 0.72);
+  background: rgba(11, 16, 44, 0.94);
+  color: #7dd3fc;
+  box-shadow: 3px 3px 0 #facc15;
+}
+
+html[data-theme='dark'] .work-outro-badge {
+  border-color: #facc15;
+  background: rgba(11, 16, 44, 0.94);
+  box-shadow: 6px 6px 0 #28c4ff;
 }

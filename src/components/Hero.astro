@@ -1,9 +1,53 @@
 ---
 import { Image } from 'astro:assets';
-import artDezentralCrt from '../assets/art-dezentral-crt.jpg';
+import heroPhotoLsd from '../assets/hero-photo-lsd.jpg';
+import heroPhotoStudio from '../assets/hero-photo-studio.jpg';
+import heroPhotoPadang from '../assets/hero-photo-padang.jpg';
 import retroCrtTvChrome from '../assets/retro-crt-tv-chrome.png';
 import AbstractVectorheart from './AbstractVectorheart.astro';
 import { contactLinks, profileIdentity } from '../data/profile';
+
+const heroPhotoCards = [
+  {
+    id: 'lsd',
+    src: heroPhotoLsd,
+    initialSlot: 'front',
+    rank: 'A',
+    suit: 'spade',
+    suitSymbol: '♠',
+    suitClass: 'poker-suit-indigo',
+    roleTitle: 'ACE',
+    caption: 'LSD UNAND · LAB',
+    coord: '01 / 03',
+    alt: 'Muhammad Habib in Laboratory of Systems Development Unand cobalt uniform',
+  },
+  {
+    id: 'studio',
+    src: heroPhotoStudio,
+    initialSlot: 'left',
+    rank: 'K',
+    suit: 'diamond',
+    suitSymbol: '♦',
+    suitClass: 'poker-suit-cyan',
+    roleTitle: 'KING',
+    caption: 'SYSTEMS DEV · 26',
+    coord: '02 / 03',
+    alt: 'Muhammad Habib seated studio portrait in cobalt lab uniform',
+  },
+  {
+    id: 'padang',
+    src: heroPhotoPadang,
+    initialSlot: 'right',
+    rank: 'J',
+    suit: 'club',
+    suitSymbol: '♣',
+    suitClass: 'poker-suit-gold',
+    roleTitle: 'JACK',
+    caption: 'PADANG · ID',
+    coord: '03 / 03',
+    alt: 'Muhammad Habib outdoors in front of Minangkabau Rumah Gadang in Padang',
+  },
+] as const;
 
 const swatchSteps = [
   { step: 1, colorVar: 'var(--swatch-1)' },
@@ -38,7 +82,7 @@ const swatchSteps = [
       <div class="hero-tv-screen-bg" data-tv-screen-bg aria-hidden="true"></div>
 
       <div class="hero-tv-content" data-tv-hero-content>
-        <div class="heisei-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-0 md:py-10">
+        <div class="hero-stage-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-0 md:py-8">
 
           <svg
             width="11"
@@ -69,7 +113,7 @@ const swatchSteps = [
             <line x1="0" y1="5.5" x2="11" y2="5.5"></line>
           </svg>
 
-          <div class="relative z-10 grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
+          <div class="relative z-10 grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
 
             <div class="lg:col-span-7" data-hero-text>
 
@@ -117,7 +161,7 @@ const swatchSteps = [
 
               <h1
                 id="hero-heading"
-                class="font-eva-display text-[2.85rem] sm:text-[3.7rem] md:text-[4.3rem]"
+                class="font-eva-display hero-display-title"
                 data-persona-heading
               >
                 <span class="font-eva-condensed block">{profileIdentity.name}</span>
@@ -129,13 +173,13 @@ const swatchSteps = [
                 data-reveal
                 style="--reveal-delay: 90ms"
               >
-                <span class="h-2.5 w-20 -skew-x-[18deg] bg-[#2b2da8]"></span>
-                <span class="h-2.5 w-8 -skew-x-[18deg] bg-[#28c4ff]"></span>
-                <span class="h-2.5 w-3.5 -skew-x-[18deg] bg-[#facc15]"></span>
+                <span class="h-2.5 w-20 -skew-x-[18deg] bg-[#2b2da8] lg:h-3 lg:w-32"></span>
+                <span class="h-2.5 w-8 -skew-x-[18deg] bg-[#28c4ff] lg:h-3 lg:w-14"></span>
+                <span class="h-2.5 w-3.5 -skew-x-[18deg] bg-[#facc15] lg:h-3 lg:w-6"></span>
               </div>
 
               <div
-                class="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-md border-l-4 border-[#2b2da8] bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px]"
+                class="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-md border-l-4 border-[#2b2da8] bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-[15.5px]"
                 data-reveal
                 style="--reveal-delay: 140ms"
               >
@@ -143,7 +187,7 @@ const swatchSteps = [
               </div>
 
               <p
-                class="mt-6 max-w-[60ch] text-[15px] leading-[1.7] text-ink-secondary sm:text-base"
+                class="mt-6 max-w-[68ch] text-[15px] leading-[1.72] text-ink-secondary sm:text-base lg:text-[18px] xl:text-[20px]"
                 data-reveal
                 style="--reveal-delay: 200ms"
               >
@@ -155,7 +199,7 @@ const swatchSteps = [
                 data-reveal
                 style="--reveal-delay: 260ms"
               >
-                <a href="#work" data-magnetic class="aero-btn aero-btn-primary">
+                <a href="#work" data-magnetic class="aero-btn aero-btn-primary lg:px-7 lg:py-3.5 lg:text-[15.5px]">
                   <span>Explore Work</span>
                   <span class="font-mono text-xs" aria-hidden="true">-&gt;</span>
                 </a>
@@ -165,7 +209,7 @@ const swatchSteps = [
                   target="_blank"
                   rel="noopener noreferrer"
                   data-magnetic
-                  class="aero-btn aero-btn-secondary"
+                  class="aero-btn aero-btn-secondary lg:px-7 lg:py-3.5 lg:text-[15.5px]"
                 >
                   <span>GitHub</span>
                   <span class="font-mono text-xs" aria-hidden="true">&#8599;</span>
@@ -175,7 +219,7 @@ const swatchSteps = [
                   href="/Muhammad%20Habib-resume.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-2 py-2 font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8] underline decoration-[#28c4ff] decoration-2 underline-offset-4 transition-colors hover:text-[#0c1033]"
+                  class="inline-flex items-center gap-1.5 px-2 py-2 font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8] underline decoration-[#28c4ff] decoration-2 underline-offset-4 transition-colors hover:text-[#0c1033] lg:text-[14px]"
                 >
                   <span>Resume PDF</span>
                   <span aria-hidden="true">&#8599;</span>
@@ -183,11 +227,11 @@ const swatchSteps = [
               </div>
             </div>
 
-            <div class="relative mx-auto w-full max-w-[400px] lg:col-span-5 lg:max-w-none" data-hero-art>
+            <div class="relative mx-auto w-full max-w-[460px] lg:col-span-5 lg:max-w-none" data-hero-art>
 
               <AbstractVectorheart
                 variant="hero-accent"
-                className="absolute -left-10 -top-12 z-0 h-auto w-[124%] max-w-[540px] opacity-90 sm:-left-14 sm:-top-14"
+                className="absolute -left-10 -top-12 z-0 h-auto w-[122%] max-w-[780px] opacity-90 sm:-left-14 sm:-top-14"
               />
 
               <svg
@@ -195,7 +239,7 @@ const swatchSteps = [
                 fill="none"
                 aria-hidden="true"
                 data-orbital-ring
-                class="hero-lite-ring pointer-events-none absolute -right-10 -top-10 hidden h-[340px] w-[340px] lg:block"
+                class="hero-lite-ring pointer-events-none absolute -right-10 -top-10 hidden h-[340px] w-[340px] lg:block lg:h-[460px] lg:w-[460px] xl:h-[540px] xl:w-[540px]"
               >
                 <circle
                   cx="190"
@@ -220,50 +264,107 @@ const swatchSteps = [
               </svg>
 
               <div
-                class="folder-card-wrap relative z-10 rotate-[1.8deg] transition-transform duration-300 hover:rotate-0"
+                class="hero-photo-deck relative z-10"
+                data-hero-photo-deck
                 data-reveal
                 style="--reveal-delay: 180ms"
               >
-                <span class="folder-tab folder-tab-indigo">
-                  <span>SYS.NODE // 016</span>
-                </span>
+                <div class="hero-photo-deck-stage">
+                  {
+                    heroPhotoCards.map((card, idx) => (
+                      <button
+                        type="button"
+                        data-photo-card={idx}
+                        data-photo-caption={card.caption}
+                        data-photo-coord={card.coord}
+                        data-photo-suit={card.suitSymbol}
+                        data-photo-rank={card.roleTitle}
+                        data-slot={card.initialSlot}
+                        aria-pressed={card.initialSlot === 'front' ? 'true' : 'false'}
+                        aria-label={`Highlight ${card.roleTitle} card: ${card.caption}`}
+                        class={`hero-photo-card poker-card-shell ${card.suitClass} group border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2b2da8]`}
+                      >
+                        <div class="poker-card-body" data-poker-body>
+                          <span class="poker-inner-border" aria-hidden="true"></span>
 
-                <div class="aero-panel group bg-white">
-                  <div class="retro-window-bar">
-                    <span class="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#2b2da8]">
-                      ARCHIVE // VISUAL_INDEX
-                    </span>
-                    <div class="flex items-center gap-1.5" aria-hidden="true">
-                      <span class="window-dot window-dot-indigo"></span>
-                      <span class="window-dot window-dot-cyan"></span>
-                      <span class="window-dot window-dot-yellow"></span>
-                    </div>
-                  </div>
+                          <span class="poker-index poker-index-tl" aria-hidden="true">
+                            <span class="poker-rank font-eva-display">{card.rank}</span>
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="poker-suit-icon">
+                              {card.suit === 'spade' ? (
+                                <path d="M12 2.2C10.1 5.4 4.2 9.4 4.2 13.7a4.1 4.1 0 0 0 6.5 3.3c-.2 1.8-.9 3.3-2.3 4.8h7.2c-1.4-1.5-2.1-3-2.3-4.8a4.1 4.1 0 0 0 6.5-3.3c0-4.3-5.9-8.3-7.8-11.5z" />
+                              ) : card.suit === 'diamond' ? (
+                                <path d="M12 2.2 20.6 12 12 21.8 3.4 12z" />
+                              ) : (
+                                <path d="M12 2.6a3.9 3.9 0 0 0-3.4 5.8 3.8 3.8 0 1 0 2.1 6.7c-.2 2-.9 3.6-2.3 5h7.2c-1.4-1.4-2.1-3-2.3-5a3.8 3.8 0 1 0 2.1-6.7A3.9 3.9 0 0 0 12 2.6z" />
+                              )}
+                            </svg>
+                          </span>
 
-                  <div class="relative overflow-hidden bg-[#f6f8ff] p-2">
-                    <Image
-                      src={artDezentralCrt}
-                      widths={[520, 780]}
-                      sizes="(max-width: 1024px) 100vw, 440px"
-                      format="webp"
-                      quality={90}
-                      alt="Editorial halftone illustration of a vintage CRT monitor displaying a glowing indigo wireframe globe surrounded by cyan orbital arrows"
-                      loading="eager"
-                      decoding="async"
-                      class="block aspect-[4/3] w-full rounded-[10px] border border-[#2b2da8]/15 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
+                          <div class="poker-court-frame">
+                            <Image
+                              src={card.src}
+                              widths={[420, 680]}
+                              sizes="(max-width: 639px) 58vw, 320px"
+                              format="webp"
+                              quality={92}
+                              alt={card.alt}
+                              loading="eager"
+                              decoding="async"
+                              class="block h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                            />
 
-                    <span
-                      aria-hidden="true"
-                      class="absolute bottom-4 left-4 rounded bg-[#2b2da8] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#28c4ff]"
-                    >
-                      PADANG · ID
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      class="absolute right-4 top-4 h-3 w-3 rounded-sm border border-[#0c1033] bg-[#facc15]"
-                    ></span>
-                  </div>
+                            <span class="poker-watermark" aria-hidden="true">
+                              {card.suitSymbol}
+                            </span>
+
+                            <span class="poker-corner-pip poker-pip-tr" aria-hidden="true"></span>
+                            <span class="poker-corner-pip poker-pip-bl" aria-hidden="true"></span>
+
+                            <span class="poker-ribbon-stamp" aria-hidden="true">
+                              <span class="opacity-80">{card.roleTitle}</span>
+                              <span class="opacity-45">//</span>
+                              <span>{card.caption}</span>
+                            </span>
+                          </div>
+
+                          <span class="poker-index poker-index-br" aria-hidden="true">
+                            <span class="poker-rank font-eva-display">{card.rank}</span>
+                            <svg viewBox="0 0 24 24" fill="currentColor" class="poker-suit-icon">
+                              {card.suit === 'spade' ? (
+                                <path d="M12 2.2C10.1 5.4 4.2 9.4 4.2 13.7a4.1 4.1 0 0 0 6.5 3.3c-.2 1.8-.9 3.3-2.3 4.8h7.2c-1.4-1.5-2.1-3-2.3-4.8a4.1 4.1 0 0 0 6.5-3.3c0-4.3-5.9-8.3-7.8-11.5z" />
+                              ) : card.suit === 'diamond' ? (
+                                <path d="M12 2.2 20.6 12 12 21.8 3.4 12z" />
+                              ) : (
+                                <path d="M12 2.6a3.9 3.9 0 0 0-3.4 5.8 3.8 3.8 0 1 0 2.1 6.7c-.2 2-.9 3.6-2.3 5h7.2c-1.4-1.4-2.1-3-2.3-5a3.8 3.8 0 1 0 2.1-6.7A3.9 3.9 0 0 0 12 2.6z" />
+                              )}
+                            </svg>
+                          </span>
+
+                          <span class="poker-foil-sheen" aria-hidden="true"></span>
+                        </div>
+                      </button>
+                    ))
+                  }
+                </div>
+
+                <div class="hero-deck-controls">
+                  <span
+                    data-hero-deck-counter
+                    aria-live="polite"
+                    class="truncate font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#2b2da8]"
+                  >
+                    ♠ ACE · LSD UNAND · LAB
+                  </span>
+                  <button
+                    type="button"
+                    data-hero-deck-next
+                    aria-label="Deal next playing card portrait"
+                    class="hero-deck-next-btn inline-flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] border-[#0c1033] bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.07em] text-white shadow-[2px_2px_0_#facc15] transition-all hover:-translate-y-0.5 hover:bg-[#facc15] hover:text-[#0c1033] hover:shadow-[3px_3px_0_#0c1033] active:translate-y-0"
+                  >
+                    <span>DEAL NEXT</span>
+                    <span aria-hidden="true">-&gt;</span>
+                    <span class="font-display font-bold tracking-[0.12em] opacity-85">切替</span>
+                  </button>
                 </div>
               </div>
             </div>

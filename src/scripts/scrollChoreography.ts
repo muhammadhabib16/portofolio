@@ -76,6 +76,28 @@ async function copyTextSafe(text: string): Promise<boolean> {
   }
 }
 
+function scrollToHorizontalWork(behavior: ScrollBehavior = 'smooth'): boolean {
+  const runway = document.querySelector<HTMLElement>('[data-shot-work-runway]');
+  if (!runway) {
+    return false;
+  }
+  const rawProgress = runway.dataset.workAnchorProgress;
+  if (!rawProgress) {
+    return false;
+  }
+  const progress = Number.parseFloat(rawProgress);
+  if (!Number.isFinite(progress)) {
+    return false;
+  }
+  const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+  const scrollable = Math.max(0, runway.offsetHeight - window.innerHeight);
+  window.scrollTo({
+    top: runwayTop + scrollable * gsap.utils.clamp(0, 1, progress),
+    behavior,
+  });
+  return true;
+}
+
 function bindInteractiveWidgets(): void {
   teardownWidgets();
   widgetAbort = new AbortController();
@@ -295,6 +317,11 @@ function bindInteractiveWidgets(): void {
     const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
     const waveCyan = shotSection.querySelector<SVGElement>('[data-shot-wave="cyan"]');
     const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
+    const runwayEl = shotSection.closest<HTMLElement>('[data-shot-work-runway]');
+    const unifiedFlash = runwayEl?.querySelector<HTMLElement>('[data-shot-unified-flash]') ?? null;
+    const revealIndigo = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="indigo"]') ?? null;
+    const revealCyan = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="cyan"]') ?? null;
+    const revealYellow = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="yellow"]') ?? null;
 
     const playFireBurst = (): void => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -302,92 +329,131 @@ function bindInteractiveWidgets(): void {
         return;
       }
 
+      const isDesktopHoriz = Boolean(runwayEl?.dataset.workAnchorProgress);
+
       if (gunBtn) {
         gsap.fromTo(
           gunBtn,
           { x: 0, y: 0, rotation: 0 },
           {
+            delay: 0.08,
+            keyframes: isDesktopHoriz
+              ? [
+                  { x: -36, rotation: -4.5, duration: 0.22, ease: 'power3.out' },
+                  { x: 6, rotation: 1, duration: 0.32, ease: 'power2.inOut' },
+                  { x: 0, rotation: 0, duration: 0.6, ease: 'power3.out' },
+                ]
+              : [
+                  { x: -26, rotation: -4.5, duration: 0.22, ease: 'power3.out' },
+                  { x: 5, rotation: 1, duration: 0.32, ease: 'power2.inOut' },
+                  { x: 0, rotation: 0, duration: 0.56, ease: 'power3.out' },
+                ],
+            overwrite: 'auto',
+          }
+        );
+      }
+
+      if (isDesktopHoriz && unifiedFlash) {
+        gsap.fromTo(
+          unifiedFlash,
+          { scale: 0.08, opacity: 0, rotation: -14 },
+          {
+            delay: 0.08,
             keyframes: [
-              { x: -26, y: -18, rotation: -9, duration: 0.15, ease: 'power3.out' },
-              { x: 4, y: 2, rotation: 1.5, duration: 0.24, ease: 'power2.out' },
-              { x: 0, y: 0, rotation: 0, duration: 0.42, ease: 'expo.out' },
+              { scale: 1.34, opacity: 1, rotation: 6, duration: 0.24, ease: 'power3.out' },
+              { scale: 0.9, opacity: 0.94, rotation: 0, duration: 0.68, ease: 'power2.out' },
             ],
             overwrite: 'auto',
           }
         );
-      }
-
-      if (flashEl) {
-        gsap.fromTo(
-          flashEl,
-          { scale: 0.12, opacity: 0, svgOrigin: '450 287' },
-          {
-            keyframes: [
-              { scale: 1.25, opacity: 1, duration: 0.16, ease: 'power3.out' },
-              { scale: 0.92, opacity: 0.9, duration: 0.42, ease: 'power2.out' },
-            ],
-            overwrite: 'auto',
+        const revealLayers: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
+          { el: revealIndigo, delay: 0.08, dur: 1.35 },
+          { el: revealCyan, delay: 0.22, dur: 1.45 },
+          { el: revealYellow, delay: 0.36, dur: 1.55 },
+        ];
+        for (const layer of revealLayers) {
+          if (!layer.el) {
+            continue;
           }
-        );
-      }
-
-      if (waveIndigo) {
-        gsap.fromTo(
-          waveIndigo,
-          { scaleX: 0.14, opacity: 0.25, svgOrigin: '450 287' },
-          {
-            scaleX: 1,
-            opacity: 1,
-            duration: 0.58,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          }
-        );
-        gsap.fromTo(
-          waveIndigo,
-          { scaleY: 0.04, svgOrigin: '450 287' },
-          {
-            scaleY: 1,
-            duration: 0.95,
-            ease: 'power2.out',
-            overwrite: 'auto',
-          }
-        );
-      }
-
-      const burstWaves: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
-        { el: waveCyan, delay: 0.06, dur: 0.78 },
-        { el: waveYellow, delay: 0.12, dur: 0.66 },
-      ];
-      for (const w of burstWaves) {
-        if (!w.el) {
-          continue;
+          gsap.fromTo(
+            layer.el,
+            { x: -4400 },
+            {
+              x: 0,
+              delay: layer.delay,
+              duration: layer.dur,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }
+          );
         }
-        gsap.fromTo(
-          w.el,
-          { scaleX: 0.08, scaleY: 0.03, opacity: 0.25, svgOrigin: '450 287' },
-          {
-            scaleX: 1,
-            scaleY: 1,
-            opacity: 1,
-            delay: w.delay,
-            duration: w.dur,
-            ease: 'power2.out',
-            overwrite: 'auto',
+      } else {
+        if (flashEl) {
+          gsap.fromTo(
+            flashEl,
+            { scale: 0.12, opacity: 0, svgOrigin: '520 340' },
+            {
+              delay: 0.08,
+              keyframes: [
+                { scale: 1.28, opacity: 1, duration: 0.24, ease: 'power3.out' },
+                { scale: 0.9, opacity: 0.92, duration: 0.64, ease: 'power2.out' },
+              ],
+              overwrite: 'auto',
+            }
+          );
+        }
+
+        if (waveIndigo) {
+          gsap.fromTo(
+            waveIndigo,
+            { scaleX: 0.14, scaleY: 0.08, opacity: 0.2, svgOrigin: '520 340' },
+            {
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              delay: 0.08,
+              duration: 1.15,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }
+          );
+        }
+
+        const burstWaves: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
+          { el: waveCyan, delay: 0.22, dur: 1.25 },
+          { el: waveYellow, delay: 0.36, dur: 1.35 },
+        ];
+        for (const w of burstWaves) {
+          if (!w.el) {
+            continue;
           }
-        );
+          gsap.fromTo(
+            w.el,
+            { scaleX: 0.08, scaleY: 0.05, opacity: 0.2, svgOrigin: '520 340' },
+            {
+              scaleX: 1,
+              scaleY: 1,
+              opacity: 1,
+              delay: w.delay,
+              duration: w.dur,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            }
+          );
+        }
       }
 
       if (sfxEl) {
         gsap.fromTo(
           sfxEl,
-          { scale: 0.62, rotation: -14, opacity: 0.2 },
+          { scale: 0.56, rotation: -14, opacity: 0.15 },
           {
             scale: 1,
             rotation: -4,
             opacity: 1,
-            duration: 0.58,
-            ease: 'back.out(1.6)',
+            delay: 0.1,
+            duration: 0.74,
+            ease: 'back.out(1.65)',
             overwrite: 'auto',
           }
         );
@@ -395,8 +461,8 @@ function bindInteractiveWidgets(): void {
 
       gsap.fromTo(
         scrollState,
-        { spinBoost: 1.6 },
-        { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
+        { spinBoost: 1.5 },
+        { spinBoost: 0, delay: 0.08, duration: 1.8, ease: 'power2.out', overwrite: 'auto' }
       );
     };
 
@@ -407,6 +473,29 @@ function bindInteractiveWidgets(): void {
       fireBtn.addEventListener('click', playFireBurst, { signal });
     }
   }
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const anchor = target.closest<HTMLAnchorElement>('a[href="#work"], a[href="/#work"]');
+      if (!anchor) {
+        return;
+      }
+      const isHomePath = window.location.pathname === '/' || window.location.pathname === '';
+      if (anchor.getAttribute('href') === '/#work' && !isHomePath) {
+        return;
+      }
+      if (scrollToHorizontalWork('smooth')) {
+        event.preventDefault();
+        window.history.replaceState(null, '', '#work');
+      }
+    },
+    { signal }
+  );
 
   const diceSection = document.getElementById('dice-transition');
   if (diceSection) {
@@ -527,6 +616,130 @@ function bindInteractiveWidgets(): void {
     }
     if (rollBtn) {
       rollBtn.addEventListener('click', playDiceRoll, { signal });
+    }
+  }
+
+  const heroDeck = document.querySelector<HTMLElement>('[data-hero-photo-deck]');
+  if (heroDeck) {
+    const cards = Array.from(heroDeck.querySelectorAll<HTMLButtonElement>('[data-photo-card]'));
+    const nextBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-next]');
+    const counterEl = heroDeck.querySelector<HTMLElement>('[data-hero-deck-counter]');
+    const total = cards.length;
+    let activeIdx = Math.max(
+      0,
+      cards.findIndex((card) => card.dataset.slot === 'front')
+    );
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const resetCardFoil = (card: HTMLButtonElement): void => {
+      const body = card.querySelector<HTMLElement>('[data-poker-body]');
+      if (body) {
+        body.style.removeProperty('--card-rx');
+        body.style.removeProperty('--card-ry');
+        body.style.removeProperty('--card-mx');
+        body.style.removeProperty('--card-my');
+      }
+    };
+
+    const applyDeckSlots = (nextActive: number, pulse = false): void => {
+      if (total === 0) {
+        return;
+      }
+      activeIdx = ((nextActive % total) + total) % total;
+      cards.forEach((card, idx) => {
+        let slot: 'front' | 'right' | 'left' = 'left';
+        if (idx === activeIdx) {
+          slot = 'front';
+        } else if (idx === (activeIdx + 1) % total) {
+          slot = 'right';
+        }
+        card.dataset.slot = slot;
+        card.setAttribute('aria-pressed', slot === 'front' ? 'true' : 'false');
+        if (slot !== 'front') {
+          resetCardFoil(card);
+        }
+      });
+
+      const frontCard = cards[activeIdx];
+      if (counterEl && frontCard) {
+        const suit = frontCard.dataset.photoSuit ?? '♠';
+        const rank = frontCard.dataset.photoRank ?? 'ACE';
+        const caption = frontCard.dataset.photoCaption ?? 'PROFILE';
+        counterEl.textContent = `${suit} ${rank} · ${caption}`;
+      }
+
+      if (pulse && getPerfMode() === 'aero' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.fromTo(
+          scrollState,
+          { spinBoost: 0.72 },
+          { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+        );
+      }
+    };
+
+    applyDeckSlots(activeIdx, false);
+
+    cards.forEach((card, idx) => {
+      card.addEventListener(
+        'click',
+        () => {
+          if (idx === activeIdx) {
+            applyDeckSlots(activeIdx + 1, true);
+          } else {
+            applyDeckSlots(idx, true);
+          }
+        },
+        { signal }
+      );
+
+      if (finePointer) {
+        card.addEventListener(
+          'pointermove',
+          (event: PointerEvent) => {
+            if (
+              card.dataset.slot !== 'front' ||
+              getPerfMode() !== 'aero' ||
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ) {
+              return;
+            }
+            const body = card.querySelector<HTMLElement>('[data-poker-body]');
+            if (!body) {
+              return;
+            }
+            const rect = body.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) {
+              return;
+            }
+            const relX = gsap.utils.clamp(0, 1, (event.clientX - rect.left) / rect.width);
+            const relY = gsap.utils.clamp(0, 1, (event.clientY - rect.top) / rect.height);
+            body.style.setProperty('--card-mx', `${(relX * 100).toFixed(1)}%`);
+            body.style.setProperty('--card-my', `${(relY * 100).toFixed(1)}%`);
+            body.style.setProperty('--card-ry', `${((relX - 0.5) * 8).toFixed(2)}deg`);
+            body.style.setProperty('--card-rx', `${((0.5 - relY) * 8).toFixed(2)}deg`);
+          },
+          { signal, passive: true }
+        );
+
+        card.addEventListener(
+          'pointerleave',
+          () => {
+            resetCardFoil(card);
+          },
+          { signal, passive: true }
+        );
+      }
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener(
+        'click',
+        () => {
+          applyDeckSlots(activeIdx + 1, true);
+        },
+        { signal }
+      );
     }
   }
 
@@ -861,27 +1074,28 @@ function bindMagneticHover(): () => void {
   };
 }
 
-function setupActiveNavScrollSpy(): () => void {
+function setNavSectionActive(activeId: string | null): void {
+  const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]');
+  for (const link of navLinks) {
+    link.classList.toggle('is-active', activeId !== null && link.dataset.navSection === activeId);
+  }
+}
+
+function setupActiveNavScrollSpy(skipWork = false): () => void {
   const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
   if (navLinks.length === 0) {
     return () => {};
   }
 
-  const setActive = (activeId: string | null): void => {
-    for (const link of navLinks) {
-      link.classList.toggle('is-active', activeId !== null && link.dataset.navSection === activeId);
-    }
-  };
-
   if (readRouteMode() !== 'home') {
-    setActive(null);
+    setNavSectionActive(null);
     return () => {};
   }
 
   const triggers: ScrollTrigger[] = [];
   for (const link of navLinks) {
     const sectionId = link.dataset.navSection;
-    if (!sectionId) {
+    if (!sectionId || (skipWork && sectionId === 'work')) {
       continue;
     }
     const sectionEl = document.getElementById(sectionId);
@@ -892,8 +1106,8 @@ function setupActiveNavScrollSpy(): () => void {
       trigger: sectionEl,
       start: 'top 52%',
       end: 'bottom 38%',
-      onEnter: () => setActive(sectionId),
-      onEnterBack: () => setActive(sectionId),
+      onEnter: () => setNavSectionActive(sectionId),
+      onEnterBack: () => setNavSectionActive(sectionId),
     });
     triggers.push(st);
   }
@@ -905,8 +1119,8 @@ function setupActiveNavScrollSpy(): () => void {
         trigger: heroEl,
         start: 'top top',
         end: 'bottom 45%',
-        onEnter: () => setActive(null),
-        onEnterBack: () => setActive(null),
+        onEnter: () => setNavSectionActive(null),
+        onEnterBack: () => setNavSectionActive(null),
       })
     );
   }
@@ -915,7 +1129,7 @@ function setupActiveNavScrollSpy(): () => void {
     for (const st of triggers) {
       st.kill();
     }
-    setActive(null);
+    setNavSectionActive(null);
   };
 }
 
@@ -1142,7 +1356,7 @@ function setupHeroTvZoom(): () => void {
 
     targetScale = Math.max(vw / apW, vh / apH) * 1.14;
     heroMinScale = gsap.utils.clamp(
-      0.3,
+      0.15,
       0.86,
       Math.min((apW * 0.92) / heroNativeW, (apH * 0.88) / heroNativeH)
     );
@@ -1198,10 +1412,11 @@ function setupHeroTvZoom(): () => void {
       portal.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round ${radius.toFixed(1)}px)`;
     }
 
-    if (t >= 0.995) {
+    const scaleT = gsap.utils.clamp(0, 1, t / 0.84);
+    if (scaleT >= 0.995) {
       heroContent.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
     } else {
-      const heroScale = heroMinScale + (1 - heroMinScale) * t;
+      const heroScale = heroMinScale + (1 - heroMinScale) * scaleT;
       heroContent.style.transform = `translate3d(${(curCx - vw / 2).toFixed(1)}px, ${(curCy - vh / 2).toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
     }
 
@@ -1291,6 +1506,476 @@ function setupHeroTvZoom(): () => void {
       el.style.removeProperty('bottom');
       el.style.removeProperty('width');
       el.style.removeProperty('height');
+    }
+  };
+}
+
+function setupShotWorkHorizontal(): () => void {
+  const runway = document.querySelector<HTMLElement>('[data-shot-work-runway]');
+  const stage = runway?.querySelector<HTMLElement>('[data-shot-work-stage]');
+  const track = runway?.querySelector<HTMLElement>('[data-shot-work-track]');
+  const workEl = runway?.querySelector<HTMLElement>('#work');
+  const workHeading = runway?.querySelector<HTMLElement>('#work-heading');
+  const gunEnter = runway?.querySelector<HTMLElement>('[data-shot-gun-enter]');
+  const gunBtn = runway?.querySelector<HTMLElement>('[data-shot-gun]');
+  const gunImg = gunBtn?.querySelector<HTMLElement>('img') ?? gunBtn;
+  const hudTop = runway?.querySelector<HTMLElement>('[data-shot-hud-top]');
+  const hudBottom = runway?.querySelector<HTMLElement>('[data-shot-hud-bottom]');
+  const sfxEl = runway?.querySelector<HTMLElement>('[data-shot-sfx]');
+  const unifiedFlash = runway?.querySelector<HTMLElement>('[data-shot-unified-flash]');
+  const unifiedBeam = runway?.querySelector<HTMLElement>('[data-shot-unified-beam]');
+  const revealIndigo = runway?.querySelector<SVGElement>('[data-shot-reveal="indigo"]');
+  const revealCyan = runway?.querySelector<SVGElement>('[data-shot-reveal="cyan"]');
+  const revealYellow = runway?.querySelector<SVGElement>('[data-shot-reveal="yellow"]');
+  const corridorParallax = runway?.querySelector<HTMLElement>('[data-corridor-parallax]');
+  const evacRoute = runway?.querySelector<SVGGeometryElement>('[data-evac-route]');
+  const hudFill = runway?.querySelector<HTMLElement>('[data-work-hud-fill]');
+  const activeLabel = runway?.querySelector<HTMLElement>('[data-work-active-label]');
+  const cardSlots = runway ? Array.from(runway.querySelectorAll<HTMLElement>('.work-card-slot')) : [];
+
+  if (!runway || !stage || !track || !workEl) {
+    return () => {};
+  }
+
+  const PAN_START = 0;
+  const PAN_END = 0.94;
+  const totalCards = cardSlots.length;
+  const cardTitles = cardSlots.map((slot, idx) => {
+    const title = slot.dataset.projectTitle?.trim() || `PROJECT ${idx + 1}`;
+    return `${String(idx + 1).padStart(2, '0')} / ${String(totalCards).padStart(2, '0')} · ${title}`;
+  });
+
+  if (evacRoute) {
+    prepareStrokeDraw(evacRoute);
+  }
+
+  let vw = 1;
+  let vh = 1;
+  let maxShift = 0;
+  let cardCenters: number[] = [];
+  let lastActiveIdx = -1;
+  let workNavActive = false;
+  let autoShotTl: gsap.core.Timeline | null = null;
+
+  const setPreShotState = (): void => {
+    if (unifiedFlash) {
+      gsap.set(unifiedFlash, { scale: 0.08, opacity: 0, rotation: -14 });
+    }
+    if (sfxEl) {
+      gsap.set(sfxEl, { scale: 0.54, rotation: -14, opacity: 0 });
+    }
+    if (revealIndigo) {
+      gsap.set(revealIndigo, { x: -4400 });
+    }
+    if (revealCyan) {
+      gsap.set(revealCyan, { x: -4400 });
+    }
+    if (revealYellow) {
+      gsap.set(revealYellow, { x: -4400 });
+    }
+    if (gunBtn) {
+      gsap.set(gunBtn, { x: 0, rotation: 0 });
+    }
+  };
+
+  const setPostShotState = (): void => {
+    if (unifiedFlash) {
+      gsap.set(unifiedFlash, { scale: 0.88, opacity: 0.94, rotation: 0 });
+    }
+    if (sfxEl) {
+      gsap.set(sfxEl, { scale: 1, rotation: -4, opacity: 1 });
+    }
+    if (revealIndigo) {
+      gsap.set(revealIndigo, { x: 0 });
+    }
+    if (revealCyan) {
+      gsap.set(revealCyan, { x: 0 });
+    }
+    if (revealYellow) {
+      gsap.set(revealYellow, { x: 0 });
+    }
+    if (gunBtn) {
+      gsap.set(gunBtn, { x: 0, rotation: 0 });
+    }
+  };
+
+  const retractAutoShot = (): void => {
+    if (autoShotTl) {
+      autoShotTl.kill();
+      autoShotTl = null;
+    }
+    for (const el of [gunBtn, unifiedFlash, sfxEl, revealIndigo, revealCyan, revealYellow]) {
+      if (el) {
+        gsap.killTweensOf(el);
+      }
+    }
+
+    const tl = gsap.timeline();
+    if (revealYellow) {
+      tl.to(revealYellow, { x: -4400, duration: 0.62, ease: 'power3.in' }, 0);
+    }
+    if (revealCyan) {
+      tl.to(revealCyan, { x: -4400, duration: 0.68, ease: 'power3.in' }, 0.08);
+    }
+    if (revealIndigo) {
+      tl.to(revealIndigo, { x: -4400, duration: 0.72, ease: 'power3.in' }, 0.16);
+    }
+    if (sfxEl) {
+      tl.to(
+        sfxEl,
+        { scale: 0.54, rotation: -14, opacity: 0, duration: 0.38, ease: 'power2.in' },
+        0.04
+      );
+    }
+    if (unifiedFlash) {
+      tl.to(
+        unifiedFlash,
+        { scale: 0.08, opacity: 0, rotation: -14, duration: 0.36, ease: 'power3.in' },
+        0.24
+      );
+    }
+    if (gunBtn) {
+      tl.to(gunBtn, { x: -10, rotation: -1.5, duration: 0.18, ease: 'power2.out' }, 0.18).to(
+        gunBtn,
+        { x: 0, rotation: 0, duration: 0.28, ease: 'power2.inOut' },
+        0.36
+      );
+    }
+
+    autoShotTl = tl;
+
+    gsap.fromTo(
+      scrollState,
+      { spinBoost: -0.9 },
+      { spinBoost: 0, duration: 0.9, ease: 'power2.out', overwrite: 'auto' }
+    );
+  };
+
+  const playAutoShot = (): void => {
+    if (autoShotTl) {
+      autoShotTl.kill();
+      autoShotTl = null;
+    }
+    for (const el of [gunBtn, unifiedFlash, sfxEl, revealIndigo, revealCyan, revealYellow]) {
+      if (el) {
+        gsap.killTweensOf(el);
+      }
+    }
+    setPreShotState();
+
+    const tl = gsap.timeline({ delay: 0.38 });
+    if (gunBtn) {
+      tl.to(gunBtn, { x: -36, rotation: -4.5, duration: 0.24, ease: 'power3.out' }, 0)
+        .to(gunBtn, { x: 6, rotation: 1, duration: 0.34, ease: 'power2.inOut' }, 0.24)
+        .to(gunBtn, { x: 0, rotation: 0, duration: 0.65, ease: 'power3.out' }, 0.58);
+    }
+    if (unifiedFlash) {
+      tl.to(
+        unifiedFlash,
+        { scale: 1.34, opacity: 1, rotation: 6, duration: 0.26, ease: 'power3.out' },
+        0
+      ).to(
+        unifiedFlash,
+        { scale: 0.9, opacity: 0.94, rotation: 0, duration: 0.72, ease: 'power2.out' },
+        0.26
+      );
+    }
+    if (sfxEl) {
+      tl.to(
+        sfxEl,
+        { scale: 1, rotation: -4, opacity: 1, duration: 0.78, ease: 'back.out(1.65)' },
+        0.1
+      );
+    }
+    if (revealIndigo) {
+      tl.to(revealIndigo, { x: 0, duration: 1.45, ease: 'power3.out' }, 0.06);
+    }
+    if (revealCyan) {
+      tl.to(revealCyan, { x: 0, duration: 1.55, ease: 'power3.out' }, 0.22);
+    }
+    if (revealYellow) {
+      tl.to(revealYellow, { x: 0, duration: 1.65, ease: 'power3.out' }, 0.38);
+    }
+
+    autoShotTl = tl;
+
+    gsap.fromTo(
+      scrollState,
+      { spinBoost: 1.5 },
+      { spinBoost: 0, delay: 0.38, duration: 1.8, ease: 'power2.out', overwrite: 'auto' }
+    );
+  };
+
+  setPreShotState();
+
+  const measure = (): void => {
+    const prevTrackTransform = track.style.transform;
+    const prevGunEnterTransform = gunEnter?.style.transform ?? '';
+    const prevGunBtnTransform = gunBtn?.style.transform ?? '';
+
+    track.style.transform = 'none';
+    if (gunEnter) {
+      gunEnter.style.transform = 'none';
+    }
+    if (gunBtn) {
+      gunBtn.style.transform = 'none';
+    }
+
+    vw = Math.max(stage.clientWidth, window.innerWidth, 1);
+    vh = Math.max(window.innerHeight, 1);
+
+    const trackRect = track.getBoundingClientRect();
+    if (gunImg) {
+      const gunRect = gunImg.getBoundingClientRect();
+      const muzzleX = Math.max(120, Math.round(gunRect.right - trackRect.left - 10));
+      track.style.setProperty('--shot-muzzle-x', `${muzzleX}px`);
+    }
+
+    maxShift = Math.max(0, track.scrollWidth - vw);
+    runway.style.height = `${Math.round(vh + maxShift * 1.08 + vh * 0.18)}px`;
+
+    const workRect = workEl.getBoundingClientRect();
+    const workOffset = workRect.left - trackRect.left - 24;
+    const workShift = gsap.utils.clamp(0, maxShift, workOffset);
+    const workAnchorProgress =
+      maxShift > 0
+        ? PAN_START + (workShift / maxShift) * (PAN_END - PAN_START)
+        : PAN_START;
+    runway.dataset.workAnchorProgress = workAnchorProgress.toFixed(4);
+
+    cardCenters = cardSlots.map((slot) => {
+      const r = slot.getBoundingClientRect();
+      return r.left - trackRect.left + r.width / 2;
+    });
+
+    track.style.transform = prevTrackTransform;
+    if (gunEnter) {
+      gunEnter.style.transform = prevGunEnterTransform;
+    }
+    if (gunBtn) {
+      gunBtn.style.transform = prevGunBtnTransform;
+    }
+  };
+
+  measure();
+  ScrollTrigger.addEventListener('refreshInit', measure);
+
+  // Auto-triggered explosive shot when entering the pistol stage (time-based, not scrubbed)
+  const autoShotTrigger = ScrollTrigger.create({
+    trigger: runway,
+    start: 'top 12%',
+    onEnter: playAutoShot,
+    onLeaveBack: retractAutoShot,
+  });
+
+  if (autoShotTrigger.progress > 0 || window.location.hash === '#work') {
+    setPostShotState();
+  }
+
+  // Conflict-free entrance: animates ONLY outer wrapper & HUD blocks before pinning
+  const entryTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: runway,
+      start: 'top 86%',
+      end: 'top top',
+      scrub: 0.7,
+    },
+  });
+
+  if (gunEnter) {
+    entryTl.fromTo(
+      gunEnter,
+      { x: -90, opacity: 0 },
+      { x: 0, opacity: 1, ease: 'power3.out' },
+      0
+    );
+  }
+  if (hudTop) {
+    entryTl.fromTo(
+      hudTop,
+      { y: 16, opacity: 0 },
+      { y: 0, opacity: 1, ease: 'power2.out' },
+      0.06
+    );
+  }
+  if (hudBottom) {
+    entryTl.fromTo(
+      hudBottom,
+      { y: 16, opacity: 0 },
+      { y: 0, opacity: 1, ease: 'power2.out' },
+      0.1
+    );
+  }
+
+  const horizTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: runway,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.9,
+      invalidateOnRefresh: true,
+      onLeave: () => {
+        if (workNavActive) {
+          workNavActive = false;
+          setNavSectionActive(null);
+        }
+      },
+      onLeaveBack: () => {
+        if (workNavActive) {
+          workNavActive = false;
+          setNavSectionActive(null);
+        }
+      },
+      onUpdate: (self) => {
+        const p = self.progress;
+
+        const shouldBeActive = self.isActive && p >= 0.15;
+        if (shouldBeActive !== workNavActive) {
+          workNavActive = shouldBeActive;
+          if (shouldBeActive) {
+            setNavSectionActive('work');
+          } else if (
+            document
+              .querySelector<HTMLAnchorElement>('[data-nav-section="work"]')
+              ?.classList.contains('is-active')
+          ) {
+            setNavSectionActive(null);
+          }
+        }
+
+        if (hudFill) {
+          const fillScale = gsap.utils.clamp(0, 1, (p - 0.16) / (PAN_END - 0.16));
+          hudFill.style.transform = `scaleX(${fillScale.toFixed(4)})`;
+        }
+
+        if (activeLabel && cardCenters.length > 0) {
+          const panFraction = gsap.utils.clamp(0, 1, (p - PAN_START) / (PAN_END - PAN_START));
+          const viewportCenterX = panFraction * maxShift + vw * 0.5;
+          let closestIdx = 0;
+          let closestDist = Number.POSITIVE_INFINITY;
+          for (let i = 0; i < cardCenters.length; i += 1) {
+            const d = Math.abs(cardCenters[i] - viewportCenterX);
+            if (d < closestDist) {
+              closestDist = d;
+              closestIdx = i;
+            }
+          }
+          if (closestIdx !== lastActiveIdx) {
+            lastActiveIdx = closestIdx;
+            activeLabel.textContent = cardTitles[closestIdx];
+          }
+        }
+      },
+    },
+  });
+
+  // 0.00 -> 0.94: Immediate silky horizontal track pan (shot fires automatically via autoShotTrigger)
+  horizTl.to(
+    track,
+    {
+      x: () => -maxShift,
+      ease: 'none',
+      duration: PAN_END - PAN_START,
+    },
+    PAN_START
+  );
+
+  if (corridorParallax) {
+    horizTl.fromTo(
+      corridorParallax,
+      { x: -30, opacity: 0.7 },
+      { x: 42, opacity: 1, ease: 'none', duration: 0.28 },
+      0.02
+    );
+  }
+
+  if (workHeading) {
+    horizTl.fromTo(
+      workHeading,
+      { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', x: -24, skewX: -6 },
+      {
+        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+        x: 0,
+        skewX: 0,
+        duration: 0.12,
+        ease: 'expo.out',
+      },
+      0.14
+    );
+  }
+
+  cardSlots.forEach((slot, idx) => {
+    const startAt = 0.18 + idx * 0.1;
+    horizTl.fromTo(
+      slot,
+      { y: 18, scale: 0.96, rotation: -1, opacity: 0.2 },
+      { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.14, ease: 'power3.out' },
+      startAt
+    );
+  });
+
+  if (evacRoute) {
+    horizTl.to(
+      evacRoute,
+      { strokeDashoffset: 0, duration: 0.24, ease: 'none' },
+      0.24
+    );
+  }
+
+  // Brief landing breath before releasing to vertical scroll
+  horizTl.to({}, { duration: 0.06 }, PAN_END);
+
+  if (window.location.hash === '#work') {
+    window.requestAnimationFrame(() => {
+      scrollToHorizontalWork('auto');
+    });
+  }
+
+  return () => {
+    ScrollTrigger.removeEventListener('refreshInit', measure);
+    if (autoShotTl) {
+      autoShotTl.kill();
+      autoShotTl = null;
+    }
+    autoShotTrigger.kill();
+    entryTl.scrollTrigger?.kill();
+    entryTl.kill();
+    horizTl.scrollTrigger?.kill();
+    horizTl.kill();
+    runway.style.removeProperty('height');
+    track.style.removeProperty('--shot-muzzle-x');
+    delete runway.dataset.workAnchorProgress;
+    if (workNavActive) {
+      workNavActive = false;
+      setNavSectionActive(null);
+    }
+    const clearEls: (Element | null | undefined)[] = [
+      track,
+      gunEnter,
+      gunBtn,
+      hudTop,
+      hudBottom,
+      sfxEl,
+      unifiedFlash,
+      unifiedBeam,
+      revealIndigo,
+      revealCyan,
+      revealYellow,
+      corridorParallax,
+      workHeading,
+      hudFill,
+      ...cardSlots,
+    ];
+    for (const el of clearEls) {
+      if (el) {
+        gsap.set(el, { clearProps: 'transform,opacity,clipPath' });
+      }
+    }
+    if (evacRoute) {
+      gsap.set(evacRoute, { clearProps: 'strokeDasharray,strokeDashoffset' });
+    }
+    if (activeLabel && cardTitles.length > 0) {
+      activeLabel.textContent = cardTitles[0];
     }
   };
 }
@@ -1409,7 +2094,7 @@ export function initScrollChoreography(): () => void {
 
     const personaHeadings = Array.from(
       document.querySelectorAll<HTMLElement>('[data-persona-heading]')
-    );
+    ).filter((heading) => !heading.closest('[data-shot-work-runway]'));
     for (const heading of personaHeadings) {
       gsap.fromTo(
         heading,
@@ -1499,7 +2184,7 @@ export function initScrollChoreography(): () => void {
 
     const projectCards = Array.from(
       document.querySelectorAll<HTMLElement>('[data-project-reveal]')
-    );
+    ).filter((card) => !card.closest('[data-shot-work-runway]'));
     if (projectCards.length > 0) {
       gsap.set(projectCards, { y: 36, scale: 0.96, rotation: -1.2, opacity: 0 });
       ScrollTrigger.batch(projectCards, {
@@ -1563,7 +2248,7 @@ export function initScrollChoreography(): () => void {
     }
 
     const evacRoute = document.querySelector<SVGGeometryElement>('[data-evac-route]');
-    if (evacRoute) {
+    if (evacRoute && !evacRoute.closest('[data-shot-work-runway]')) {
       const length = prepareStrokeDraw(evacRoute);
       if (length > 0) {
         const viewport = evacRoute.closest('[data-schematic-viewport]') ?? evacRoute;
@@ -1577,106 +2262,6 @@ export function initScrollChoreography(): () => void {
             scrub: 0.9,
           },
         });
-      }
-    }
-
-    const shotSection = document.getElementById('shot-transition');
-    if (shotSection) {
-      const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
-      const shotHud = shotSection.querySelector<HTMLElement>('[data-shot-hud]');
-      const flashEl = shotSection.querySelector<SVGElement>('[data-shot-flash]');
-      const sfxEl = shotSection.querySelector<HTMLElement>('[data-shot-sfx]');
-      const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
-      const waveCyan = shotSection.querySelector<SVGElement>('[data-shot-wave="cyan"]');
-      const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
-
-      const shotTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: shotSection,
-          start: 'top 88%',
-          end: 'bottom 82%',
-          scrub: 0.9,
-          onEnter: () => {
-            gsap.fromTo(
-              scrollState,
-              { spinBoost: 1.25 },
-              { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
-            );
-          },
-        },
-      });
-
-      if (gunBtn) {
-        shotTl
-          .fromTo(
-            gunBtn,
-            { x: -120, y: -12, rotation: -8, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.28, ease: 'power3.out' },
-            0
-          )
-          .to(gunBtn, { x: -24, y: -16, rotation: -8, duration: 0.12, ease: 'power3.out' }, 0.28)
-          .to(gunBtn, { x: 0, y: 0, rotation: 0, duration: 0.24, ease: 'power2.out' }, 0.4);
-      }
-
-      if (shotHud) {
-        shotTl.fromTo(
-          shotHud,
-          { x: -20, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.3, ease: 'power2.out' },
-          0.12
-        );
-      }
-
-      if (flashEl) {
-        shotTl.fromTo(
-          flashEl,
-          { scale: 0.08, opacity: 0, svgOrigin: '450 287' },
-          { scale: 1.18, opacity: 1, duration: 0.18, ease: 'power3.out' },
-          0.28
-        );
-        shotTl.to(flashEl, { scale: 0.88, opacity: 0.92, duration: 0.24 }, 0.46);
-      }
-
-      if (waveIndigo) {
-        shotTl.fromTo(
-          waveIndigo,
-          { scaleX: 0.14, opacity: 0, svgOrigin: '450 287' },
-          { scaleX: 1, opacity: 1, duration: 0.4, ease: 'power3.out' },
-          0.26
-        );
-        shotTl.fromTo(
-          waveIndigo,
-          { scaleY: 0.04, svgOrigin: '450 287' },
-          { scaleY: 1, duration: 0.66, ease: 'power2.out' },
-          0.26
-        );
-      }
-
-      if (waveCyan) {
-        shotTl.fromTo(
-          waveCyan,
-          { scaleX: 0.08, scaleY: 0.03, opacity: 0, svgOrigin: '450 287' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.58, ease: 'power2.out' },
-          0.3
-        );
-      }
-
-      if (waveYellow) {
-        shotTl.fromTo(
-          waveYellow,
-          { scaleX: 0.08, scaleY: 0.03, opacity: 0, svgOrigin: '450 287' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.54, ease: 'power2.out' },
-          0.33
-        );
-      }
-
-      if (sfxEl) {
-        shotTl.fromTo(
-          sfxEl,
-          { scale: 0.55, rotation: -12, opacity: 0 },
-          { scale: 1, rotation: -4, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' },
-          0.38
-        );
       }
     }
 
@@ -1803,20 +2388,22 @@ export function initScrollChoreography(): () => void {
         }
       );
     }
-
-    const cleanupScrollSpy = setupActiveNavScrollSpy();
-    return () => {
-      cleanupScrollSpy();
-    };
   });
 
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    const cleanupShotWork = setupShotWorkHorizontal();
+    const cleanupScrollSpy = setupActiveNavScrollSpy(
+      Boolean(document.querySelector<HTMLElement>('[data-shot-work-runway]')?.dataset.workAnchorProgress)
+    );
+
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
       duration: 0.55,
       ease: 'power3.out',
     });
 
-    const lagElements = Array.from(document.querySelectorAll<HTMLElement>('[data-velocity-lag]'));
+    const lagElements = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-velocity-lag]')
+    ).filter((el) => !el.closest('[data-shot-work-runway]'));
     const lagYSetters = lagElements.map((el) =>
       gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' })
     );
@@ -1926,8 +2513,12 @@ export function initScrollChoreography(): () => void {
     const cleanupCardTilt = bindCardTilt();
     const cleanupMagnetic = bindMagneticHover();
 
+    ScrollTrigger.refresh();
+
     return () => {
       ScrollTrigger.removeEventListener('scrollEnd', handleScrollEnd);
+      cleanupShotWork();
+      cleanupScrollSpy();
       cleanupHeroTv();
       cleanupFocusRail();
       cleanupCardTilt();
@@ -1941,6 +2532,186 @@ export function initScrollChoreography(): () => void {
   });
 
   mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+    const runwayHeading = document.querySelector<HTMLElement>('[data-shot-work-runway] [data-persona-heading]');
+    if (runwayHeading) {
+      gsap.fromTo(
+        runwayHeading,
+        {
+          clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
+          x: -24,
+          skewX: -6,
+        },
+        {
+          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+          x: 0,
+          skewX: 0,
+          duration: 0.68,
+          ease: 'expo.out',
+          clearProps: 'clipPath,transform',
+          scrollTrigger: {
+            trigger: runwayHeading,
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      );
+    }
+
+    const mobileProjectCards = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-shot-work-runway] [data-project-reveal]')
+    );
+    if (mobileProjectCards.length > 0) {
+      gsap.set(mobileProjectCards, { y: 36, scale: 0.96, rotation: -1.2, opacity: 0 });
+      ScrollTrigger.batch(mobileProjectCards, {
+        start: 'top 88%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.to(batch, {
+            y: 0,
+            scale: 1,
+            rotation: 0,
+            opacity: 1,
+            duration: 0.7,
+            ease: 'back.out(1.25)',
+            stagger: 0.09,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          });
+        },
+      });
+    }
+
+    const mobileEvacRoute = document.querySelector<SVGGeometryElement>(
+      '[data-shot-work-runway] [data-evac-route]'
+    );
+    if (mobileEvacRoute) {
+      const length = prepareStrokeDraw(mobileEvacRoute);
+      if (length > 0) {
+        const viewport = mobileEvacRoute.closest('[data-schematic-viewport]') ?? mobileEvacRoute;
+        gsap.to(mobileEvacRoute, {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: viewport,
+            start: 'top 82%',
+            end: 'center 46%',
+            scrub: 0.9,
+          },
+        });
+      }
+    }
+
+    const shotSection = document.getElementById('shot-transition');
+    if (shotSection) {
+      const gunEnter = shotSection.querySelector<HTMLElement>('[data-shot-gun-enter]');
+      const gunBtn = shotSection.querySelector<HTMLElement>('[data-shot-gun]');
+      const hudTop = shotSection.querySelector<HTMLElement>('[data-shot-hud-top]');
+      const hudBottom = shotSection.querySelector<HTMLElement>('[data-shot-hud-bottom]');
+      const flashEl = shotSection.querySelector<SVGElement>('[data-shot-flash]');
+      const sfxEl = shotSection.querySelector<HTMLElement>('[data-shot-sfx]');
+      const waveYellow = shotSection.querySelector<SVGElement>('[data-shot-wave="yellow"]');
+      const waveCyan = shotSection.querySelector<SVGElement>('[data-shot-wave="cyan"]');
+      const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
+
+      const shotTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: shotSection,
+          start: 'top 64%',
+          toggleActions: 'play none none reverse',
+          onEnter: () => {
+            gsap.fromTo(
+              scrollState,
+              { spinBoost: 1.35 },
+              { spinBoost: 0, delay: 0.62, duration: 1.8, ease: 'power2.out', overwrite: 'auto' }
+            );
+          },
+        },
+      });
+
+      if (gunEnter) {
+        shotTl.fromTo(
+          gunEnter,
+          { x: -80, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          0
+        );
+      }
+
+      if (gunBtn) {
+        shotTl
+          .to(gunBtn, { x: -26, rotation: -4.5, duration: 0.22, ease: 'power3.out' }, 0.62)
+          .to(gunBtn, { x: 5, rotation: 1, duration: 0.3, ease: 'power2.inOut' }, 0.84)
+          .to(gunBtn, { x: 0, rotation: 0, duration: 0.55, ease: 'power3.out' }, 1.14);
+      }
+
+      if (hudTop) {
+        shotTl.fromTo(
+          hudTop,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+          0.12
+        );
+      }
+
+      if (hudBottom) {
+        shotTl.fromTo(
+          hudBottom,
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.36, ease: 'power2.out' },
+          0.2
+        );
+      }
+
+      if (flashEl) {
+        shotTl
+          .fromTo(
+            flashEl,
+            { scale: 0.08, opacity: 0, svgOrigin: '520 340' },
+            { scale: 1.28, opacity: 1, duration: 0.24, ease: 'power3.out' },
+            0.62
+          )
+          .to(flashEl, { scale: 0.9, opacity: 0.92, duration: 0.62, ease: 'power2.out' }, 0.86);
+      }
+
+      if (waveIndigo) {
+        shotTl.fromTo(
+          waveIndigo,
+          { scaleX: 0.12, scaleY: 0.08, opacity: 0, svgOrigin: '520 340' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 1.2, ease: 'power3.out' },
+          0.64
+        );
+      }
+
+      if (waveCyan) {
+        shotTl.fromTo(
+          waveCyan,
+          { scaleX: 0.08, scaleY: 0.05, opacity: 0, svgOrigin: '520 340' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 1.3, ease: 'power3.out' },
+          0.78
+        );
+      }
+
+      if (waveYellow) {
+        shotTl.fromTo(
+          waveYellow,
+          { scaleX: 0.08, scaleY: 0.05, opacity: 0, svgOrigin: '520 340' },
+          { scaleX: 1, scaleY: 1, opacity: 1, duration: 1.35, ease: 'power3.out' },
+          0.92
+        );
+      }
+
+      if (sfxEl) {
+        shotTl.fromTo(
+          sfxEl,
+          { scale: 0.55, rotation: -12, opacity: 0 },
+          { scale: 1, rotation: -4, opacity: 1, duration: 0.72, ease: 'back.out(1.65)' },
+          0.7
+        );
+      }
+    }
+
+    const cleanupMobileScrollSpy = setupActiveNavScrollSpy(false);
+
     const spinBoostTo = gsap.quickTo(scrollState, 'spinBoost', {
       duration: 0.6,
       ease: 'power3.out',
@@ -2012,6 +2783,7 @@ export function initScrollChoreography(): () => void {
 
     return () => {
       ScrollTrigger.removeEventListener('scrollEnd', handleScrollEnd);
+      cleanupMobileScrollSpy();
       scrollState.velocity = 0;
       scrollState.spinBoost = 0;
     };
