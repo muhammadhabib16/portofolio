@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import bgArtShards from '../assets/bg-art-shards.jpg';
 import { experiences } from '../data/profile';
 
 const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]', 'bg-[#facc15] text-[#0c1033]'] as const;
@@ -10,7 +12,20 @@ const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]',
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="heisei-frame py-16 md:py-24">
+  <div class="section-art-bleed section-bleed-right" aria-hidden="true">
+    <Image
+      src={bgArtShards}
+      widths={[360, 520]}
+      sizes="28vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="heisei-frame relative z-10 py-16 md:py-24">
 
     <svg
       viewBox="0 0 1120 2"
@@ -85,7 +100,7 @@ const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]',
               >
                 <div class="flex flex-wrap items-start gap-2 md:col-span-3 md:flex-col md:pt-0.5">
                   <span
-                    class={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] ${programColors[idx % programColors.length]}`}
+                    class={`inline-flex -skew-x-6 items-center rounded-none border-[1.5px] border-[#0c1033] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] shadow-[2px_2px_0_#0c1033] ${programColors[idx % programColors.length]}`}
                   >
                     PROGRAM 0{idx + 1}
                   </span>

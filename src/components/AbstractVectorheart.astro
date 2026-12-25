@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import artMetalheartBanner from '../assets/art-metalheart-banner.jpg';
+
 interface Props {
   variant: 'hero-accent' | 'metalheart-interlude';
   className?: string;
@@ -26,33 +29,34 @@ const { variant, className = '' } = Astro.props;
         <stop offset="65%" stop-color="#28c4ff" stop-opacity="0.92" />
         <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
       </linearGradient>
+      <linearGradient id="vh-hero-prism" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#28c4ff" />
+        <stop offset="38%" stop-color="#2b2da8" />
+        <stop offset="72%" stop-color="#ec4899" />
+        <stop offset="100%" stop-color="#facc15" />
+      </linearGradient>
       <pattern id="vh-hero-checker" width="12" height="12" patternUnits="userSpaceOnUse">
         <rect x="0" y="0" width="6" height="6" fill="#2b2da8" />
         <rect x="6" y="6" width="6" height="6" fill="#2b2da8" />
       </pattern>
     </defs>
 
+    <!-- Klein-blue spiky barbed vector sweeps (Ref 1 & 4) -->
     <path
-      d="M52 290 C138 190, 290 88, 534 22 C368 122, 232 214, 96 322 Z"
+      d="M42 292 C142 184, 294 82, 540 16 C378 122, 238 214, 98 326 Z"
       fill="url(#vh-hero-indigo)"
-      opacity="0.88"
+      opacity="0.86"
     />
     <path
-      d="M110 344 C228 242, 372 156, 548 112 C406 184, 272 268, 154 374 Z"
+      d="M112 346 C230 242, 376 156, 550 108 C406 184, 272 268, 152 378 Z"
       fill="url(#vh-hero-cyan)"
-      opacity="0.72"
+      opacity="0.68"
     />
     <path
-      d="M28 196 C140 120, 278 66, 446 50 C294 94, 174 148, 66 226 Z"
-      fill="#2b2da8"
-      opacity="0.4"
-    />
-
-    <path
-      d="M90 264 C198 164, 336 86, 514 34"
+      d="M84 268 C196 162, 338 82, 520 30"
       stroke="#ffffff"
       stroke-width="2"
-      stroke-opacity="0.82"
+      stroke-opacity="0.84"
     />
     <path
       d="M180 330 C306 250, 424 198, 544 170"
@@ -62,170 +66,73 @@ const { variant, className = '' } = Astro.props;
       stroke-opacity="0.58"
     />
 
-    <polygon points="412,92 548,6 452,118" fill="#181a6b" opacity="0.85" />
-    <polygon points="434,116 556,74 468,142" fill="#28c4ff" opacity="0.8" />
-    <polygon points="10,378 136,296 42,396" fill="#2b2da8" opacity="0.76" />
-    <polygon points="48,402 154,344 74,418" fill="#facc15" opacity="0.85" />
+    <!-- Sharp vector shards -->
+    <polygon points="410,92 548,6 452,118" fill="#0c1033" opacity="0.88" />
+    <polygon points="434,116 556,74 468,142" fill="#28c4ff" opacity="0.82" />
+    <polygon points="10,378 136,296 42,396" fill="#2b2da8" opacity="0.78" />
+    <polygon points="48,402 154,344 74,418" fill="#facc15" opacity="0.9" />
 
-    <rect x="34" y="54" width="60" height="24" fill="url(#vh-hero-checker)" opacity="0.85" />
-    <rect x="448" y="346" width="72" height="24" fill="url(#vh-hero-checker)" opacity="0.78" />
+    <!-- Razor-thin prismatic spectrum sliver -->
+    <rect x="22" y="132" width="4" height="148" fill="url(#vh-hero-prism)" />
 
-    <g fill="#2b2da8" opacity="0.78">
-      <rect x="424" y="30" width="96" height="4" />
-      <rect x="454" y="38" width="66" height="2" />
-      <rect x="438" y="43" width="82" height="5" />
-      <rect x="470" y="51" width="50" height="2" />
+    <!-- Sharp four-point Y2K star with slanted orbital ring & beaded dots -->
+    <g transform="translate(476, 86)">
+      <ellipse cx="0" cy="0" rx="58" ry="15" transform="rotate(-22)" fill="none" stroke="#2b2da8" stroke-width="1.3" stroke-opacity="0.65" />
+      <path d="M0 -34 Q3.5 -3.5 34 0 Q3.5 3.5 0 34 Q-3.5 3.5 -34 0 Q-3.5 -3.5 0 -34 Z" fill="#fbfcff" stroke="#0c1033" stroke-width="1.8" />
+      <circle cx="44" cy="-16" r="3.5" fill="#facc15" stroke="#0c1033" stroke-width="1" />
+      <circle cx="-46" cy="14" r="3" fill="#28c4ff" />
+      <circle cx="-36" cy="24" r="2" fill="#2b2da8" />
     </g>
 
-    <text x="20" y="48" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" opacity="0.78">
+    <!-- Crisp pixel checkerboard clusters -->
+    <rect x="34" y="54" width="60" height="24" fill="url(#vh-hero-checker)" opacity="0.86" />
+    <rect x="448" y="346" width="72" height="24" fill="url(#vh-hero-checker)" opacity="0.8" />
+
+    <text x="16" y="46" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" opacity="0.8">
       {'{+}'}
     </text>
-    <text x="412" y="396" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" opacity="0.78">
+    <text x="412" y="396" fill="#2b2da8" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" opacity="0.8">
       {'{+}'}
     </text>
   </svg>
 ) : (
-  <svg
-    viewBox="0 0 1120 260"
-    fill="none"
-    preserveAspectRatio="xMidYMid slice"
-    aria-hidden="true"
-    class={`block h-full w-full select-none ${className}`}
-  >
-    <defs>
-      <linearGradient id="vh-interlude-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0c1033" />
-        <stop offset="52%" stop-color="#181a6b" />
-        <stop offset="100%" stop-color="#2b2da8" />
-      </linearGradient>
-      <linearGradient id="vh-interlude-shard-a" x1="0%" y1="50%" x2="100%" y2="10%">
-        <stop offset="0%" stop-color="#28c4ff" />
-        <stop offset="48%" stop-color="#ffffff" />
-        <stop offset="100%" stop-color="#2b2da8" />
-      </linearGradient>
-      <linearGradient id="vh-interlude-shard-b" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#181a6b" />
-        <stop offset="58%" stop-color="#4346d9" />
-        <stop offset="100%" stop-color="#e0f2fe" />
-      </linearGradient>
-      <linearGradient id="vh-interlude-prism" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#28c4ff" />
-        <stop offset="38%" stop-color="#facc15" />
-        <stop offset="72%" stop-color="#22c55e" />
-        <stop offset="100%" stop-color="#2b2da8" />
-      </linearGradient>
-      <pattern id="vh-interlude-checker" width="16" height="16" patternUnits="userSpaceOnUse">
-        <rect x="0" y="0" width="8" height="8" fill="#ffffff" />
-        <rect x="8" y="8" width="8" height="8" fill="#28c4ff" />
-      </pattern>
-      <pattern id="vh-interlude-dots" width="10" height="10" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="2" r="1" fill="#28c4ff" fill-opacity="0.22" />
-      </pattern>
-    </defs>
+  <div class={`relative h-full w-full overflow-hidden select-none bg-[#0c1033] ${className}`}>
+    <Image
+      src={artMetalheartBanner}
+      widths={[960, 1440]}
+      sizes="(max-width: 1120px) 100vw, 1120px"
+      format="webp"
+      quality={92}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="block h-full w-full object-cover object-center"
+    />
 
-    <rect width="1120" height="260" fill="url(#vh-interlude-bg)" />
-    <rect width="1120" height="260" fill="url(#vh-interlude-dots)" />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(12,16,51,0.92)_0%,rgba(12,16,51,0.62)_36%,rgba(12,16,51,0.12)_70%,rgba(12,16,51,0.22)_100%)]"
+    ></div>
 
-    <g stroke="#28c4ff" stroke-opacity="0.22" stroke-width="1">
-      <line x1="0" y1="220" x2="1120" y2="96" />
-      <line x1="0" y1="252" x2="1120" y2="146" />
-      <line x1="80" y1="260" x2="360" y2="0" />
-      <line x1="260" y1="260" x2="540" y2="0" />
-      <line x1="440" y1="260" x2="720" y2="0" />
-      <line x1="620" y1="260" x2="900" y2="0" />
-      <line x1="800" y1="260" x2="1080" y2="0" />
-      <line x1="980" y1="260" x2="1120" y2="132" />
-    </g>
+    <div class="relative z-10 flex h-full w-full flex-col justify-between p-5 sm:p-7 md:flex-row md:items-center md:p-9">
+      <div class="flex items-stretch gap-3.5">
+        <span class="prismatic-sliver" aria-hidden="true"></span>
+        <div class="flex flex-col justify-center">
+          <span class="font-mono text-[10.5px] font-semibold tracking-[0.16em] text-[#28c4ff]">
+            [ARCHIVE // 残響 · 026]
+          </span>
+          <p class="mt-1.5 font-display text-xl font-extrabold tracking-[0.04em] text-white sm:text-2xl md:text-[1.75rem]">
+            DIGITAL ECHOES &amp; SIGNAL
+          </p>
+          <span class="mt-1 font-mono text-[10px] tracking-[0.12em] text-[#dbeafe]/85">
+            OG_NODE_ACTIVE · PADANG_ID · {'{+}'}
+          </span>
+        </div>
+      </div>
 
-    <g data-abstract-drift>
-      <polygon points="340,136 690,8 460,152" fill="url(#vh-interlude-shard-b)" opacity="0.92" />
-      <polygon points="366,144 960,18 492,162" fill="url(#vh-interlude-shard-a)" opacity="0.88" />
-      <polygon points="354,132 1084,114 480,174" fill="#e0e7ff" opacity="0.72" />
-      <polygon points="338,146 894,252 442,172" fill="url(#vh-interlude-shard-b)" opacity="0.9" />
-      <polygon points="376,154 714,260 462,184" fill="url(#vh-interlude-shard-a)" opacity="0.76" />
-      <polygon points="318,128 84,18 396,120" fill="url(#vh-interlude-shard-a)" opacity="0.65" />
-      <polygon points="326,152 14,218 404,168" fill="#28c4ff" opacity="0.58" />
-      <polygon points="352,140 606,68 432,146" fill="#ffffff" opacity="0.9" />
-      <polygon points="392,150 1120,56 544,158" fill="#28c4ff" opacity="0.46" />
-      <polygon points="418,162 1106,244 558,178" fill="#facc15" opacity="0.68" />
-
-      <path
-        d="M170 218 C332 76, 616 40, 992 128"
-        stroke="#ffffff"
-        stroke-width="2"
-        stroke-opacity="0.86"
-      />
-      <path
-        d="M236 62 C416 184, 692 222, 1020 154"
-        stroke="#28c4ff"
-        stroke-width="1.5"
-        stroke-dasharray="9 6"
-        stroke-opacity="0.85"
-      />
-
-      <circle cx="358" cy="144" r="34" fill="#0c1033" stroke="#ffffff" stroke-width="2" />
-      <circle cx="358" cy="144" r="22" fill="none" stroke="#28c4ff" stroke-width="1.6" stroke-dasharray="6 4" />
-      <polygon points="358,120 374,144 358,168 342,144" fill="#facc15" />
-      <circle cx="358" cy="144" r="5" fill="#0c1033" />
-    </g>
-
-    <rect x="28" y="34" width="6" height="110" fill="url(#vh-interlude-prism)" />
-    <rect x="976" y="24" width="112" height="32" fill="url(#vh-interlude-checker)" opacity="0.85" />
-    <rect x="28" y="204" width="80" height="32" fill="url(#vh-interlude-checker)" opacity="0.58" />
-
-    <g fill="#ffffff" opacity="0.88">
-      <rect x="900" y="200" width="192" height="5" />
-      <rect x="942" y="210" width="150" height="2" />
-      <rect x="916" y="217" width="176" height="7" />
-      <rect x="972" y="229" width="120" height="2.5" />
-      <rect x="932" y="236" width="160" height="4" />
-    </g>
-
-    <text
-      x="52"
-      y="54"
-      fill="#28c4ff"
-      font-family="IBM Plex Mono, monospace"
-      font-size="11"
-      font-weight="600"
-      letter-spacing="2"
-    >
-      [ARCHIVE // 残響 · 026]
-    </text>
-    <text
-      x="52"
-      y="84"
-      fill="#ffffff"
-      font-family="Shippori Mincho, Georgia, serif"
-      font-size="24"
-      font-weight="800"
-      letter-spacing="1.2"
-    >
-      DIGITAL ECHOES &amp; SIGNAL
-    </text>
-    <text
-      x="52"
-      y="108"
-      fill="#dbeafe"
-      font-family="IBM Plex Mono, monospace"
-      font-size="10.5"
-      letter-spacing="1.4"
-      opacity="0.86"
-    >
-      OG_NODE_ACTIVE · PADANG_ID · {'{+}'}
-    </text>
-
-    <text
-      x="1086"
-      y="186"
-      text-anchor="end"
-      fill="#facc15"
-      font-family="IBM Plex Mono, monospace"
-      font-size="13"
-      font-weight="700"
-      letter-spacing="2"
-    >
-      &apos;026 // 制作
-    </text>
-  </svg>
+      <span class="mt-4 inline-flex w-fit self-end border border-[#facc15] bg-[#0c1033]/90 px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.14em] text-[#facc15] shadow-[3px_3px_0_#28c4ff] md:mt-0">
+        &apos;026 // 制作
+      </span>
+    </div>
+  </div>
 )}

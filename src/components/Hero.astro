@@ -3,6 +3,10 @@ import { Image } from 'astro:assets';
 import heroPhotoLsd from '../assets/hero-photo-lsd.jpg';
 import heroPhotoStudio from '../assets/hero-photo-studio.jpg';
 import heroPhotoPadang from '../assets/hero-photo-padang.jpg';
+import cardArtChrome from '../assets/card-art-chrome.jpg';
+import cardArtMirror from '../assets/card-art-mirror.jpg';
+import cardArtKlein from '../assets/card-art-klein.jpg';
+import bgArtRays from '../assets/bg-art-rays.jpg';
 import retroCrtTvChrome from '../assets/retro-crt-tv-chrome.png';
 import AbstractVectorheart from './AbstractVectorheart.astro';
 import { contactLinks, profileIdentity } from '../data/profile';
@@ -15,10 +19,15 @@ const heroPhotoCards = [
     rank: 'A',
     suit: 'spade',
     suitSymbol: '♠',
+    swissCode: 'Ac/Sp',
     suitClass: 'poker-suit-indigo',
-    roleTitle: 'ACE',
+    roleTitle: 'ACE OF SPADES',
     caption: 'LSD UNAND · LAB',
-    coord: '01 / 03',
+    artSrc: cardArtChrome,
+    artCode: 'ART // 01',
+    artTitle: 'RE:VIS CHROME',
+    dotPos: '14%',
+    starColor: '#28c4ff',
     alt: 'Muhammad Habib in Laboratory of Systems Development Unand cobalt uniform',
   },
   {
@@ -28,10 +37,15 @@ const heroPhotoCards = [
     rank: 'K',
     suit: 'diamond',
     suitSymbol: '♦',
+    swissCode: 'Ki/Di',
     suitClass: 'poker-suit-cyan',
-    roleTitle: 'KING',
+    roleTitle: 'KING OF DIAMONDS',
     caption: 'SYSTEMS DEV · 26',
-    coord: '02 / 03',
+    artSrc: cardArtMirror,
+    artCode: 'ART // 02',
+    artTitle: 'MIRROR SHARD',
+    dotPos: '50%',
+    starColor: '#facc15',
     alt: 'Muhammad Habib seated studio portrait in cobalt lab uniform',
   },
   {
@@ -41,10 +55,15 @@ const heroPhotoCards = [
     rank: 'J',
     suit: 'club',
     suitSymbol: '♣',
+    swissCode: 'Ja/Cl',
     suitClass: 'poker-suit-gold',
-    roleTitle: 'JACK',
+    roleTitle: 'JACK OF CLUBS',
     caption: 'PADANG · ID',
-    coord: '03 / 03',
+    artSrc: cardArtKlein,
+    artCode: 'ART // 03',
+    artTitle: 'KLEIN ECHOES',
+    dotPos: '86%',
+    starColor: '#2b2da8',
     alt: 'Muhammad Habib outdoors in front of Minangkabau Rumah Gadang in Padang',
   },
 ] as const;
@@ -83,6 +102,18 @@ const swatchSteps = [
 
       <div class="hero-tv-content" data-tv-hero-content>
         <div class="hero-stage-frame flex min-h-[82vh] items-center pb-14 pt-12 md:min-h-0 md:py-8">
+          <div class="section-art-bleed section-bleed-hero-bl" aria-hidden="true">
+            <Image
+              src={bgArtRays}
+              widths={[360, 520]}
+              sizes="26vw"
+              format="webp"
+              quality={82}
+              alt=""
+              loading="eager"
+              decoding="async"
+            />
+          </div>
 
           <svg
             width="11"
@@ -128,7 +159,7 @@ const swatchSteps = [
                   <span>2026</span>
                 </span>
 
-                <span class="jp-kicker rounded border border-[#2b2da8]/25 bg-white/80 px-2 py-1">
+                <span class="jp-kicker rounded-none border-[1.5px] border-[#0c1033] bg-white/90 px-2 py-1 shadow-[2px_2px_0_#28c4ff]">
                   序章
                 </span>
 
@@ -153,8 +184,8 @@ const swatchSteps = [
                   Padang, Indonesia
                 </span>
 
-                <span class="inline-flex items-center gap-2 rounded-full border border-[#22c55e]/50 bg-[#22c55e]/12 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-[#0b4d22]">
-                  <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#22c55e]" aria-hidden="true"></span>
+                <span class="inline-flex items-center gap-2 rounded-none border-[1.5px] border-[#0c1033] bg-[#dcfce7] px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.04em] text-[#0b4d22] shadow-[2px_2px_0_#22c55e]">
+                  <span class="h-1.5 w-1.5 shrink-0 rounded-none bg-[#22c55e]" aria-hidden="true"></span>
                   <span>AVAILABLE</span>
                 </span>
               </div>
@@ -179,7 +210,7 @@ const swatchSteps = [
               </div>
 
               <div
-                class="mt-5 inline-flex max-w-full items-center gap-2.5 rounded-md border-l-4 border-[#2b2da8] bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-[15.5px]"
+                class="hero-role-callout mt-5 inline-flex max-w-full items-center gap-2.5 bg-[#eef2ff] px-3.5 py-2 font-mono text-xs font-medium tracking-[0.02em] text-[#2b2da8] sm:text-[13px] lg:px-5 lg:py-2.5 lg:text-[15.5px]"
                 data-reveal
                 style="--reveal-delay: 140ms"
               >
@@ -274,73 +305,233 @@ const swatchSteps = [
                     heroPhotoCards.map((card, idx) => (
                       <button
                         type="button"
+                        class={`hero-photo-card ${card.suitClass}`}
                         data-photo-card={idx}
-                        data-photo-caption={card.caption}
-                        data-photo-coord={card.coord}
-                        data-photo-suit={card.suitSymbol}
-                        data-photo-rank={card.roleTitle}
                         data-slot={card.initialSlot}
+                        data-flipped="false"
+                        data-photo-suit={card.suitSymbol}
+                        data-photo-swiss={card.swissCode}
+                        data-photo-caption={card.caption}
+                        data-photo-art={card.artTitle}
                         aria-pressed={card.initialSlot === 'front' ? 'true' : 'false'}
-                        aria-label={`Highlight ${card.roleTitle} card: ${card.caption}`}
-                        class={`hero-photo-card poker-card-shell ${card.suitClass} group border-0 bg-transparent p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2b2da8]`}
+                        aria-label={`${card.roleTitle}: ${card.caption}. Click front card to flip art, or click back card to focus.`}
                       >
-                        <div class="poker-card-body" data-poker-body>
-                          <span class="poker-inner-border" aria-hidden="true"></span>
+                        <svg
+                          viewBox="0 0 64 64"
+                          fill="none"
+                          aria-hidden="true"
+                          class="poker-star poker-star-tl"
+                        >
+                          <polygon
+                            points="32,2 40.5,22 62,23.5 45.5,37.5 50.5,59 32,47.5 13.5,59 18.5,37.5 2,23.5 23.5,22"
+                            fill="#ffffff"
+                          />
+                          <polygon
+                            points="32,9 38.6,24.4 55,25.6 42.3,36.2 46.2,52.5 32,43.7 17.8,52.5 21.7,36.2 9,25.6 25.4,24.4"
+                            fill="#0c1033"
+                          />
+                          <polygon
+                            points="32,18 35.8,26.8 45.2,27.5 37.9,33.6 40.1,43 32,37.9 23.9,43 26.1,33.6 18.8,27.5 28.2,26.8"
+                            fill={card.starColor}
+                          />
+                        </svg>
 
-                          <span class="poker-index poker-index-tl" aria-hidden="true">
-                            <span class="poker-rank font-eva-display">{card.rank}</span>
-                            <svg viewBox="0 0 24 24" fill="currentColor" class="poker-suit-icon">
-                              {card.suit === 'spade' ? (
-                                <path d="M12 2.2C10.1 5.4 4.2 9.4 4.2 13.7a4.1 4.1 0 0 0 6.5 3.3c-.2 1.8-.9 3.3-2.3 4.8h7.2c-1.4-1.5-2.1-3-2.3-4.8a4.1 4.1 0 0 0 6.5-3.3c0-4.3-5.9-8.3-7.8-11.5z" />
-                              ) : card.suit === 'diamond' ? (
-                                <path d="M12 2.2 20.6 12 12 21.8 3.4 12z" />
-                              ) : (
-                                <path d="M12 2.6a3.9 3.9 0 0 0-3.4 5.8 3.8 3.8 0 1 0 2.1 6.7c-.2 2-.9 3.6-2.3 5h7.2c-1.4-1.4-2.1-3-2.3-5a3.8 3.8 0 1 0 2.1-6.7A3.9 3.9 0 0 0 12 2.6z" />
-                              )}
-                            </svg>
-                          </span>
+                        <svg
+                          viewBox="0 0 64 64"
+                          fill="none"
+                          aria-hidden="true"
+                          class="poker-star poker-star-br"
+                        >
+                          <polygon
+                            points="32,2 40.5,22 62,23.5 45.5,37.5 50.5,59 32,47.5 13.5,59 18.5,37.5 2,23.5 23.5,22"
+                            fill="#ffffff"
+                          />
+                          <polygon
+                            points="32,9 38.6,24.4 55,25.6 42.3,36.2 46.2,52.5 32,43.7 17.8,52.5 21.7,36.2 9,25.6 25.4,24.4"
+                            fill="#0c1033"
+                          />
+                          <polygon
+                            points="32,18 35.8,26.8 45.2,27.5 37.9,33.6 40.1,43 32,37.9 23.9,43 26.1,33.6 18.8,27.5 28.2,26.8"
+                            fill={card.starColor}
+                          />
+                        </svg>
 
-                          <div class="poker-court-frame">
-                            <Image
-                              src={card.src}
-                              widths={[420, 680]}
-                              sizes="(max-width: 639px) 58vw, 320px"
-                              format="webp"
-                              quality={92}
-                              alt={card.alt}
-                              loading="eager"
-                              decoding="async"
-                              class="block h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
+                        <div class="poker-card-tilt" data-poker-tilt>
+                          <div class="poker-card-flipper">
+                            <div class="poker-card-body poker-card-face poker-card-front">
+                              <svg
+                                viewBox="0 0 250 350"
+                                preserveAspectRatio="none"
+                                aria-hidden="true"
+                                class="poker-constructivist-art"
+                              >
+                                {card.suit === 'spade' && (
+                                  <g>
+                                    <polygon points="250,150 250,350 96,350 212,202" fill="#2b2da8" opacity="0.94" />
+                                    <polygon points="250,218 250,350 132,350" fill="#0c1033" opacity="0.9" />
+                                    <path d="M52 292 A106 106 0 0 1 206 164" fill="none" stroke="#28c4ff" stroke-width="5" />
+                                    <path d="M74 300 A84 84 0 0 1 202 192" fill="none" stroke="#28c4ff" stroke-width="1.6" stroke-dasharray="10 6" />
+                                    <rect x="174" y="20" width="56" height="4.5" fill="#0c1033" />
+                                    <rect x="194" y="30" width="36" height="2.5" fill="#2b2da8" />
+                                    <rect x="218" y="10" width="4" height="58" fill="#0c1033" />
+                                    <rect x="226" y="10" width="2.5" height="44" fill="#28c4ff" />
+                                    <rect x="16" y="268" width="40" height="4" fill="#facc15" />
+                                    <g fill="#2b2da8" opacity="0.28">
+                                      <circle cx="24" cy="284" r="1.5" />
+                                      <circle cx="34" cy="284" r="1.5" />
+                                      <circle cx="44" cy="284" r="1.5" />
+                                      <circle cx="24" cy="294" r="1.5" />
+                                      <circle cx="34" cy="294" r="1.5" />
+                                      <circle cx="44" cy="294" r="1.5" />
+                                      <circle cx="54" cy="294" r="1.5" />
+                                    </g>
+                                  </g>
+                                )}
+                                {card.suit === 'diamond' && (
+                                  <g>
+                                    <polygon points="0,350 202,0 242,0 38,350" fill="#28c4ff" opacity="0.28" />
+                                    <polygon points="250,0 250,158 148,0" fill="#0c1033" opacity="0.92" />
+                                    <polygon points="0,248 92,350 0,350" fill="#2b2da8" opacity="0.9" />
+                                    <circle cx="192" cy="82" r="34" fill="none" stroke="#facc15" stroke-width="5" />
+                                    <circle cx="192" cy="82" r="22" fill="none" stroke="#28c4ff" stroke-width="1.8" />
+                                    <line x1="16" y1="74" x2="16" y2="128" stroke="#0c1033" stroke-width="2" />
+                                    <line x1="22" y1="86" x2="22" y2="128" stroke="#28c4ff" stroke-width="2" />
+                                    <line x1="28" y1="98" x2="28" y2="128" stroke="#facc15" stroke-width="2" />
+                                    <polygon points="154,284 228,284 218,302 144,302" fill="#facc15" opacity="0.9" />
+                                  </g>
+                                )}
+                                {card.suit === 'club' && (
+                                  <g>
+                                    <rect x="0" y="214" width="250" height="136" fill="#0c1033" opacity="0.95" />
+                                    <circle cx="125" cy="214" r="76" fill="#fbfcff" class="poker-cutout-circle" />
+                                    <circle cx="125" cy="214" r="82" fill="none" stroke="#facc15" stroke-width="3.5" />
+                                    <polygon points="250,0 250,42 126,214 96,214" fill="#facc15" opacity="0.88" />
+                                    <polygon points="18,0 44,0 0,68 0,24" fill="#2b2da8" opacity="0.92" />
+                                    <rect x="172" y="22" width="58" height="3.5" fill="#0c1033" />
+                                    <rect x="190" y="31" width="40" height="2" fill="#facc15" />
+                                    <g fill="#28c4ff" opacity="0.85">
+                                      <rect x="198" y="236" width="6" height="6" />
+                                      <rect x="208" y="236" width="6" height="6" />
+                                      <rect x="218" y="236" width="6" height="6" />
+                                      <rect x="208" y="246" width="6" height="6" />
+                                      <rect x="218" y="246" width="6" height="6" />
+                                      <rect x="218" y="256" width="6" height="6" />
+                                    </g>
+                                  </g>
+                                )}
+                              </svg>
 
-                            <span class="poker-watermark" aria-hidden="true">
-                              {card.suitSymbol}
-                            </span>
+                              <span class="poker-inner-border" aria-hidden="true"></span>
 
-                            <span class="poker-corner-pip poker-pip-tr" aria-hidden="true"></span>
-                            <span class="poker-corner-pip poker-pip-bl" aria-hidden="true"></span>
+                              <div class="poker-index-tl" aria-hidden="true">
+                                <div class="poker-index-stack">
+                                  <span class="poker-rank">{card.rank}</span>
+                                  {card.suit === 'spade' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <polygon points="12,1 21,12.5 12,17 3,12.5" fill="currentColor" />
+                                      <polygon points="12,14.5 16.5,22.5 7.5,22.5" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                  {card.suit === 'diamond' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <polygon points="12,1 21.5,12 12,23 2.5,12" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                  {card.suit === 'club' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <circle cx="12" cy="7" r="4.5" fill="currentColor" />
+                                      <circle cx="7" cy="13.5" r="4.2" fill="currentColor" />
+                                      <circle cx="17" cy="13.5" r="4.2" fill="currentColor" />
+                                      <polygon points="12,12 16,22.5 8,22.5" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                </div>
+                                <span class="poker-swiss-code">{card.swissCode}</span>
+                              </div>
 
-                            <span class="poker-ribbon-stamp" aria-hidden="true">
-                              <span class="opacity-80">{card.roleTitle}</span>
-                              <span class="opacity-45">//</span>
-                              <span>{card.caption}</span>
-                            </span>
+                              <div class="poker-index-br" aria-hidden="true">
+                                <div class="poker-index-stack">
+                                  <span class="poker-rank">{card.rank}</span>
+                                  {card.suit === 'spade' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <polygon points="12,1 21,12.5 12,17 3,12.5" fill="currentColor" />
+                                      <polygon points="12,14.5 16.5,22.5 7.5,22.5" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                  {card.suit === 'diamond' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <polygon points="12,1 21.5,12 12,23 2.5,12" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                  {card.suit === 'club' && (
+                                    <svg viewBox="0 0 24 24" class="poker-suit-glyph">
+                                      <circle cx="12" cy="7" r="4.5" fill="currentColor" />
+                                      <circle cx="7" cy="13.5" r="4.2" fill="currentColor" />
+                                      <circle cx="17" cy="13.5" r="4.2" fill="currentColor" />
+                                      <polygon points="12,12 16,22.5 8,22.5" fill="currentColor" />
+                                    </svg>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div class="poker-court-frame">
+                                <Image
+                                  src={card.src}
+                                  widths={[420, 680]}
+                                  sizes="(max-width: 639px) 56vw, (max-width: 1023px) 34vw, 310px"
+                                  format="webp"
+                                  quality={92}
+                                  alt={card.alt}
+                                  loading="eager"
+                                  decoding="async"
+                                  draggable="false"
+                                  class="block h-full w-full select-none object-cover object-top"
+                                />
+                                <span class="poker-reg-mark poker-reg-tl" aria-hidden="true">+</span>
+                                <span class="poker-reg-mark poker-reg-tr" aria-hidden="true">+</span>
+                                <span class="poker-ribbon-stamp" aria-hidden="true">
+                                  {card.roleTitle}
+                                </span>
+                              </div>
+
+                              <div class="poker-swiss-footer" aria-hidden="true">
+                                <span class="poker-footer-id">
+                                  <span class="poker-footer-suit">{card.suitSymbol}</span>
+                                  <span>{card.rank}</span>
+                                </span>
+                                <span class="poker-footer-rail">
+                                  <span class="poker-footer-dot" style={`left: ${card.dotPos}`}></span>
+                                </span>
+                                <span class="poker-footer-cap">{card.caption}</span>
+                              </div>
+
+                              <span class="poker-foil-sheen" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="poker-card-body poker-card-face poker-card-back" aria-hidden="true">
+                              <Image
+                                src={card.artSrc}
+                                widths={[420, 680]}
+                                sizes="(max-width: 639px) 56vw, 310px"
+                                format="webp"
+                                quality={92}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                draggable="false"
+                                class="poker-back-art-img"
+                              />
+                              <span class="poker-inner-border poker-inner-border-dark" aria-hidden="true"></span>
+                              <span class="poker-back-corner-tag" aria-hidden="true">
+                                {card.rank} {card.suitSymbol} · {card.swissCode}
+                              </span>
+                              <div class="poker-back-footer">
+                                <span class="poker-back-art-label">{card.artCode} · {card.artTitle}</span>
+                                <span class="poker-back-return">FLIP ↻</span>
+                              </div>
+                              <span class="poker-foil-sheen" aria-hidden="true"></span>
+                            </div>
                           </div>
-
-                          <span class="poker-index poker-index-br" aria-hidden="true">
-                            <span class="poker-rank font-eva-display">{card.rank}</span>
-                            <svg viewBox="0 0 24 24" fill="currentColor" class="poker-suit-icon">
-                              {card.suit === 'spade' ? (
-                                <path d="M12 2.2C10.1 5.4 4.2 9.4 4.2 13.7a4.1 4.1 0 0 0 6.5 3.3c-.2 1.8-.9 3.3-2.3 4.8h7.2c-1.4-1.5-2.1-3-2.3-4.8a4.1 4.1 0 0 0 6.5-3.3c0-4.3-5.9-8.3-7.8-11.5z" />
-                              ) : card.suit === 'diamond' ? (
-                                <path d="M12 2.2 20.6 12 12 21.8 3.4 12z" />
-                              ) : (
-                                <path d="M12 2.6a3.9 3.9 0 0 0-3.4 5.8 3.8 3.8 0 1 0 2.1 6.7c-.2 2-.9 3.6-2.3 5h7.2c-1.4-1.4-2.1-3-2.3-5a3.8 3.8 0 1 0 2.1-6.7A3.9 3.9 0 0 0 12 2.6z" />
-                              )}
-                            </svg>
-                          </span>
-
-                          <span class="poker-foil-sheen" aria-hidden="true"></span>
                         </div>
                       </button>
                     ))
@@ -348,22 +539,28 @@ const swatchSteps = [
                 </div>
 
                 <div class="hero-deck-controls">
-                  <span
-                    data-hero-deck-counter
-                    aria-live="polite"
-                    class="truncate font-mono text-[10.5px] font-semibold tracking-[0.06em] text-[#2b2da8]"
-                  >
-                    ♠ ACE · LSD UNAND · LAB
+                  <span data-hero-deck-counter class="hero-deck-counter">
+                    ♠ Ac/Sp · LSD UNAND · LAB
                   </span>
                   <button
                     type="button"
+                    data-hero-deck-flip
+                    aria-pressed="false"
+                    class="hero-deck-flip-btn"
+                    aria-label="Flip front card to reveal artwork"
+                  >
+                    <span>FLIP ART</span>
+                    <span aria-hidden="true">↻</span>
+                  </button>
+                  <button
+                    type="button"
                     data-hero-deck-next
-                    aria-label="Deal next playing card portrait"
-                    class="hero-deck-next-btn inline-flex shrink-0 items-center gap-1.5 rounded-md border-[1.5px] border-[#0c1033] bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.07em] text-white shadow-[2px_2px_0_#facc15] transition-all hover:-translate-y-0.5 hover:bg-[#facc15] hover:text-[#0c1033] hover:shadow-[3px_3px_0_#0c1033] active:translate-y-0"
+                    class="hero-deck-next-btn"
+                    aria-label="Deal next portrait card"
                   >
                     <span>DEAL NEXT</span>
                     <span aria-hidden="true">-&gt;</span>
-                    <span class="font-display font-bold tracking-[0.12em] opacity-85">切替</span>
+                    <span class="opacity-80">切替</span>
                   </button>
                 </div>
               </div>

@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import bgArtRays from '../assets/bg-art-rays.jpg';
 import { engineeringNotes } from '../data/profile';
 ---
 
@@ -8,7 +10,20 @@ import { engineeringNotes } from '../data/profile';
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="heisei-frame py-14 md:py-20">
+  <div class="section-art-bleed section-bleed-left" aria-hidden="true">
+    <Image
+      src={bgArtRays}
+      widths={[360, 520]}
+      sizes="28vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="heisei-frame relative z-10 py-14 md:py-20">
 
     <svg
       viewBox="0 0 1120 2"
@@ -48,7 +63,7 @@ import { engineeringNotes } from '../data/profile';
 
       <a
         href="/notes"
-        class="inline-flex w-fit items-center gap-2 rounded-full border border-[#2b2da8]/30 bg-white px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.14)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8]"
+        class="inline-flex w-fit items-center gap-2 rounded-none border-2 border-[#0c1033] bg-white px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8] shadow-[4px_4px_0_#2b2da8] transition-all hover:-translate-y-0.5 hover:bg-[#facc15] hover:text-[#0c1033] hover:shadow-[5px_5px_0_#0c1033]"
       >
         <span>VIEW ALL NOTES</span>
         <span aria-hidden="true">-&gt;</span>
@@ -59,7 +74,7 @@ import { engineeringNotes } from '../data/profile';
       {
         engineeringNotes.map((note, idx) => (
           <div
-            class="folder-card-wrap h-full"
+            class="folder-card-wrap sharp-cant-alt h-full"
             data-reveal
             style={`--reveal-delay: ${idx * 70}ms`}
           >
@@ -79,7 +94,7 @@ import { engineeringNotes } from '../data/profile';
                 </div>
 
                 <div class="mt-2.5 flex items-center gap-2">
-                  <span class="rounded border border-[#2b2da8]/20 bg-[#eef2ff] px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]">
+                  <span class="rounded-none border-[1.5px] border-[#0c1033] bg-[#eef2ff] px-1.5 py-0.5 font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]">
                     {note.jpTag}
                   </span>
                   <span class="truncate font-mono text-[10.5px] font-medium text-[#2b2da8]">

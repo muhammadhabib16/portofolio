@@ -40,7 +40,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
       <article class="aero-panel aero-panel-interactive group h-full" data-tilt-card>
         <a
           href={`/work/${project.slug}`}
-          class="flex h-full flex-col focus-visible:rounded-[16px]"
+          class="flex h-full flex-col focus-visible:rounded-none"
           aria-label={`Open case study for ${project.title}`}
         >
 
@@ -62,7 +62,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
               <div class="grid flex-1 grid-cols-1 gap-6 p-6 md:grid-cols-12 md:items-center md:gap-6 md:p-6 lg:gap-8 lg:p-7">
                 <div class="flex flex-col md:col-span-6">
                   <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-                    <span class="inline-flex items-center rounded bg-[#2b2da8] px-2.5 py-0.5 font-semibold text-white">
+                    <span class="inline-flex items-center rounded-none border border-[#0c1033] bg-[#2b2da8] px-2.5 py-0.5 font-semibold text-white shadow-[2px_2px_0_#facc15]">
                       {project.badge}
                     </span>
                     <span class="font-semibold text-ink-muted">{project.year}</span>
@@ -86,7 +86,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                       ))}
                     </ul>
 
-                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#2b2da8] px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.04em] text-white shadow-[3px_3px_0_#facc15] transition-transform duration-200 group-hover:translate-x-1">
+                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-none border-[1.5px] border-[#0c1033] bg-[#2b2da8] px-3.5 py-1.5 font-mono text-xs font-semibold tracking-[0.04em] text-white shadow-[3px_3px_0_#facc15] transition-transform duration-200 group-hover:translate-x-1">
                       <span>OPEN_LOG</span>
                       <span aria-hidden="true">-&gt;</span>
                     </span>
@@ -96,7 +96,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                 <div class="md:col-span-6">
                   <div
                     data-schematic-viewport
-                    class="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border-2 border-[#2b2da8]/25 bg-[#181a6b] shadow-[4px_4px_0_rgba(43,45,168,0.14)]"
+                    class="relative aspect-[16/10] w-full overflow-hidden rounded-none border-2 border-[#0c1033] bg-[#181a6b] shadow-[5px_5px_0_#2b2da8]"
                   >
                     <Image
                       src={artSiagaPadang}
@@ -137,7 +137,7 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
 
                     <span
                       aria-hidden="true"
-                      class="absolute left-3 top-3 rounded bg-[#0c1033]/85 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#28c4ff]"
+                      class="absolute left-3 top-3 rounded-none border border-[#28c4ff] bg-[#0c1033]/90 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#28c4ff] shadow-[2px_2px_0_#2b2da8]"
                     >
                       OFFLINE EVACUATION ROUTE
                     </span>

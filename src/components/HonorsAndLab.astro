@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import artHonorsEmblem from '../assets/art-lab-editorial.jpg';
+import cardArtMirror from '../assets/card-art-mirror.jpg';
 import { educationAndNow, honorHighlights } from '../data/profile';
 ---
 
@@ -10,7 +11,20 @@ import { educationAndNow, honorHighlights } from '../data/profile';
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="heisei-frame py-16 md:py-24">
+  <div class="section-art-bleed section-bleed-left" aria-hidden="true">
+    <Image
+      src={cardArtMirror}
+      widths={[360, 520]}
+      sizes="28vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="heisei-frame relative z-10 py-16 md:py-24">
 
     <svg
       viewBox="0 0 1120 2"
@@ -56,13 +70,13 @@ import { educationAndNow, honorHighlights } from '../data/profile';
       {
         honorHighlights.map((item, idx) => (
           <article
-            class="aero-panel aero-panel-interactive flex flex-col p-5"
+            class="aero-panel aero-panel-interactive sharp-cant-alt flex flex-col p-5"
             data-reveal
             style={`--reveal-delay: ${idx * 65}ms`}
           >
             <div class="flex items-center justify-between gap-2">
               <span
-                class={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.06em] ${item.accentClass}`}
+                class={`inline-flex items-center rounded-none border-[1.5px] border-[#0c1033] px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.06em] shadow-[2px_2px_0_#0c1033] ${item.accentClass}`}
               >
                 {item.index}
               </span>
@@ -160,11 +174,11 @@ import { educationAndNow, honorHighlights } from '../data/profile';
               alt="Duotone cobalt-indigo 35mm film editorial photograph of a concrete university corridor opening toward utility wires and sky, framed with minimal crop hairlines"
               loading="lazy"
               decoding="async"
-              class="block h-full min-h-[210px] w-full rounded-[10px] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              class="block h-full min-h-[210px] w-full rounded-none border-2 border-[#0c1033] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
             <span
               aria-hidden="true"
-              class="absolute bottom-4 left-4 rounded bg-[#0c1033]/88 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#facc15]"
+              class="absolute bottom-4 left-4 rounded-none border border-[#facc15] bg-[#0c1033]/92 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#facc15] shadow-[2px_2px_0_#28c4ff]"
             >
               進行中 // 2026
             </span>

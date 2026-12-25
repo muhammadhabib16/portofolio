@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import artStackBlueprint from '../assets/art-stack-print.jpg';
+import bgArtChromeBleed from '../assets/bg-art-chrome-bleed.jpg';
 import { techStackCategories } from '../data/profile';
 
 const staggerOffsets: readonly { mobile: string; desktop: string }[] = [
@@ -18,7 +19,20 @@ const defaultOpenId = 'fullstack';
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="heisei-frame py-16 md:py-24">
+  <div class="section-art-bleed section-bleed-right" aria-hidden="true">
+    <Image
+      src={bgArtChromeBleed}
+      widths={[360, 520]}
+      sizes="28vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+
+  <div class="heisei-frame relative z-10 py-16 md:py-24">
 
     <svg
       viewBox="0 0 1120 2"
@@ -177,11 +191,11 @@ const defaultOpenId = 'fullstack';
                 alt="Flat-lay risograph screenprint of a 3.5-inch floppy disk, MiniDisc cartridge, monochrome printed circuit board, and architectural scale ruler on textured off-white paper"
                 loading="lazy"
                 decoding="async"
-                class="block aspect-[4/3] w-full rounded-[10px] border border-[#2b2da8]/15 object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                class="block aspect-[4/3] w-full rounded-none border-2 border-[#0c1033] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <span
                 aria-hidden="true"
-                class="jp-vertical-rail absolute bottom-5 right-5 rounded bg-white/90 px-1 py-2 font-display text-[10px] font-bold text-[#2b2da8] shadow-[2px_2px_0_#facc15]"
+                class="jp-vertical-rail absolute bottom-5 right-5 rounded-none border-[1.5px] border-[#0c1033] bg-white/95 px-1 py-2 font-display text-[10px] font-bold text-[#2b2da8] shadow-[3px_3px_0_#facc15]"
               >
                 構造設計
               </span>

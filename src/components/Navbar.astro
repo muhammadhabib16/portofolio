@@ -11,12 +11,12 @@ const isNotes = currentPath.startsWith('/notes');
 ---
 
 <header data-site-navbar class="pointer-events-none sticky top-0 z-40 w-full px-3 pt-3 sm:px-6 sm:pt-4">
-  <div class="aero-navbar pointer-events-auto relative mx-auto flex h-[54px] w-full max-w-[940px] items-center justify-between gap-2 overflow-hidden rounded-full px-3 sm:h-[58px] sm:gap-3 sm:px-5">
+  <div class="aero-navbar pointer-events-auto relative mx-auto flex h-[54px] w-full max-w-[940px] items-center justify-between gap-2 overflow-hidden rounded-none px-3 sm:h-[58px] sm:gap-3 sm:px-5">
     <a
       href="/"
       class="group inline-flex min-w-0 items-center gap-2.5 text-ink-primary transition-colors hover:text-[#2b2da8]"
     >
-      <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2b2da8] text-white shadow-[2px_2px_0_#facc15] transition-transform duration-200 group-hover:-rotate-6">
+      <span class="inline-flex h-8 w-8 shrink-0 -skew-x-6 items-center justify-center rounded-none border-[1.5px] border-[#0c1033] bg-[#2b2da8] text-white shadow-[3px_3px_0_#facc15] transition-transform duration-200 group-hover:skew-x-0 group-hover:-rotate-6">
         <svg
           width="15"
           height="15"
@@ -84,7 +84,7 @@ const isNotes = currentPath.startsWith('/notes');
         data-open-cmd
         aria-label="Open command palette (Ctrl+K)"
         title="Quick Jump (Ctrl+K / ⌘K)"
-        class="hidden shrink-0 items-center gap-1 rounded-full border border-[#2b2da8]/30 bg-[#eef2ff] px-2.5 py-1 font-mono text-[10.5px] font-semibold leading-none tracking-[0.04em] text-[#2b2da8] transition-colors hover:border-[#2b2da8] hover:bg-[#2b2da8] hover:text-white md:inline-flex"
+        class="hidden shrink-0 items-center gap-1 rounded-none border-[1.5px] border-[#0c1033] bg-[#eef2ff] px-2.5 py-1 font-mono text-[10.5px] font-semibold leading-none tracking-[0.04em] text-[#2b2da8] shadow-[2px_2px_0_#2b2da8] transition-colors hover:border-[#0c1033] hover:bg-[#2b2da8] hover:text-white md:inline-flex"
       >
         <span>&#8984;K</span>
       </button>
@@ -101,7 +101,7 @@ const isNotes = currentPath.startsWith('/notes');
         aria-pressed="false"
         aria-label="Switch to Dark Midnight Persona Theme"
         title="Switch to Dark Theme"
-        class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#2b2da8]/35 bg-[#eef2ff] px-2 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:bg-[#2b2da8] hover:text-white sm:px-2.5 sm:text-[10.5px]"
+        class="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-none border-[1.5px] border-[#0c1033] bg-[#eef2ff] px-2 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_#2b2da8] transition-all hover:-translate-y-0.5 hover:border-[#0c1033] hover:bg-[#2b2da8] hover:text-white sm:px-2.5 sm:text-[10.5px]"
       >
         <svg
           class="theme-icon-moon h-3.5 w-3.5 shrink-0"
@@ -147,10 +147,10 @@ const isNotes = currentPath.startsWith('/notes');
         aria-pressed="false"
         aria-label="Toggle between Full 3D Aero and Lightweight Heisei Mode"
         title="Toggle between Full 3D Aero and Lightweight Heisei Mode"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-[#2b2da8]/45 bg-white px-2.5 py-1.5 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_rgba(43,45,168,0.18)] transition-all hover:-translate-y-0.5 hover:border-[#2b2da8] hover:shadow-[3px_3px_0_#2b2da8] sm:px-3.5 sm:text-[11px]"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-none border-[1.5px] border-[#0c1033] bg-white px-2.5 py-1.5 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_#2b2da8] transition-all hover:-translate-y-0.5 hover:border-[#0c1033] hover:shadow-[3px_3px_0_#2b2da8] sm:px-3.5 sm:text-[11px]"
       >
         <span
-          class="perf-indicator h-2 w-2 shrink-0 rounded-full"
+          class="perf-indicator h-2 w-2 shrink-0 rotate-45 rounded-none"
           aria-hidden="true"
         ></span>
         <span class="perf-label-aero whitespace-nowrap">MODE: AERO</span>
@@ -163,7 +163,7 @@ const isNotes = currentPath.startsWith('/notes');
         aria-expanded="false"
         aria-controls="mobile-nav-drawer"
         aria-label="Toggle navigation menu"
-        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#2b2da8]/45 bg-white text-[#2b2da8] transition-colors hover:border-[#2b2da8] hover:bg-[#eef2ff] sm:hidden"
+        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-none border-[1.5px] border-[#0c1033] bg-white text-[#2b2da8] shadow-[2px_2px_0_#2b2da8] transition-colors hover:border-[#0c1033] hover:bg-[#eef2ff] sm:hidden"
       >
         <svg
           width="15"
@@ -234,7 +234,7 @@ const isNotes = currentPath.startsWith('/notes');
         class="mobile-nav-item mt-1 border-t border-[#2b2da8]/15 pt-2 text-left text-[#2b2da8]"
       >
         <span>Quick Jump (Search)</span>
-        <span class="rounded bg-[#eef2ff] px-1.5 py-0.5 text-[10px]">&#8984;K</span>
+        <span class="rounded-none border border-[#0c1033] bg-[#eef2ff] px-1.5 py-0.5 text-[10px]">&#8984;K</span>
       </button>
     </div>
   </nav>

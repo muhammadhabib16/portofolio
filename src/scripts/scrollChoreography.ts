@@ -622,102 +622,123 @@ function bindInteractiveWidgets(): void {
   const heroDeck = document.querySelector<HTMLElement>('[data-hero-photo-deck]');
   if (heroDeck) {
     const cards = Array.from(heroDeck.querySelectorAll<HTMLButtonElement>('[data-photo-card]'));
-    const nextBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-next]');
     const counterEl = heroDeck.querySelector<HTMLElement>('[data-hero-deck-counter]');
-    const total = cards.length;
-    let activeIdx = Math.max(
-      0,
-      cards.findIndex((card) => card.dataset.slot === 'front')
-    );
-
+    const flipBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-flip]');
+    const nextBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-next]');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const canMotion = (): boolean =>
+      getPerfMode() === 'aero' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const resetCardFoil = (card: HTMLButtonElement): void => {
-      const body = card.querySelector<HTMLElement>('[data-poker-body]');
-      if (body) {
-        body.style.removeProperty('--card-rx');
-        body.style.removeProperty('--card-ry');
-        body.style.removeProperty('--card-mx');
-        body.style.removeProperty('--card-my');
+    let activeIdx = 0;
+    let isFlipped = false;
+
+    const resetBodyTilt = (card: HTMLButtonElement): void => {
+      const tilt = card.querySelector<HTMLElement>('[data-poker-tilt]');
+      if (!tilt) {
+        return;
+      }
+      tilt.style.removeProperty('--card-rx');
+      tilt.style.removeProperty('--card-ry');
+      tilt.style.removeProperty('--card-mx');
+      tilt.style.removeProperty('--card-my');
+    };
+
+    const syncCounterAndFlipUI = (): void => {
+      cards.forEach((card, cardIdx) => {
+        card.dataset.flipped = cardIdx === activeIdx && isFlipped ? 'true' : 'false';
+      });
+
+      if (flipBtn) {
+        flipBtn.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+      }
+
+      const activeCard = cards[activeIdx];
+      if (counterEl && activeCard) {
+        const suit = activeCard.dataset.photoSuit ?? '';
+        const swiss = activeCard.dataset.photoSwiss ?? '';
+        const caption = activeCard.dataset.photoCaption ?? '';
+        const artTitle = activeCard.dataset.photoArt ?? '';
+        counterEl.textContent = isFlipped
+          ? `${suit} ${swiss} · ART // ${artTitle}`
+          : `${suit} ${swiss} · ${caption}`;
       }
     };
 
-    const applyDeckSlots = (nextActive: number, pulse = false): void => {
-      if (total === 0) {
-        return;
-      }
-      activeIdx = ((nextActive % total) + total) % total;
-      cards.forEach((card, idx) => {
-        let slot: 'front' | 'right' | 'left' = 'left';
-        if (idx === activeIdx) {
-          slot = 'front';
-        } else if (idx === (activeIdx + 1) % total) {
-          slot = 'right';
-        }
-        card.dataset.slot = slot;
-        card.setAttribute('aria-pressed', slot === 'front' ? 'true' : 'false');
-        if (slot !== 'front') {
-          resetCardFoil(card);
-        }
-      });
-
-      const frontCard = cards[activeIdx];
-      if (counterEl && frontCard) {
-        const suit = frontCard.dataset.photoSuit ?? '♠';
-        const rank = frontCard.dataset.photoRank ?? 'ACE';
-        const caption = frontCard.dataset.photoCaption ?? 'PROFILE';
-        counterEl.textContent = `${suit} ${rank} · ${caption}`;
-      }
-
-      if (pulse && getPerfMode() === 'aero' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const toggleFrontFlip = (): void => {
+      isFlipped = !isFlipped;
+      syncCounterAndFlipUI();
+      if (canMotion()) {
         gsap.fromTo(
           scrollState,
-          { spinBoost: 0.72 },
-          { spinBoost: 0, duration: 0.85, ease: 'power3.out', overwrite: 'auto' }
+          { spinBoost: isFlipped ? 0.85 : -0.85 },
+          { spinBoost: 0, duration: 0.68, ease: 'power3.out', overwrite: 'auto' }
         );
       }
     };
 
-    applyDeckSlots(activeIdx, false);
+    const renderDeck = (idx: number, pulse = false): void => {
+      const total = cards.length;
+      if (total === 0) {
+        return;
+      }
+      activeIdx = ((idx % total) + total) % total;
+      const rightIdx = (activeIdx + 1) % total;
+
+      cards.forEach((card, cardIdx) => {
+        const slot =
+          cardIdx === activeIdx ? 'front' : cardIdx === rightIdx ? 'right' : 'left';
+        card.dataset.slot = slot;
+        card.setAttribute('aria-pressed', slot === 'front' ? 'true' : 'false');
+        if (slot !== 'front') {
+          resetBodyTilt(card);
+        }
+      });
+
+      syncCounterAndFlipUI();
+
+      if (pulse && canMotion()) {
+        gsap.fromTo(
+          scrollState,
+          { spinBoost: 0.72 },
+          { spinBoost: 0, duration: 0.65, ease: 'power3.out', overwrite: 'auto' }
+        );
+      }
+    };
 
     cards.forEach((card, idx) => {
       card.addEventListener(
         'click',
         () => {
           if (idx === activeIdx) {
-            applyDeckSlots(activeIdx + 1, true);
+            toggleFrontFlip();
           } else {
-            applyDeckSlots(idx, true);
+            isFlipped = false;
+            renderDeck(idx, true);
           }
         },
         { signal }
       );
 
       if (finePointer) {
+        const tilt = card.querySelector<HTMLElement>('[data-poker-tilt]');
         card.addEventListener(
           'pointermove',
           (event: PointerEvent) => {
-            if (
-              card.dataset.slot !== 'front' ||
-              getPerfMode() !== 'aero' ||
-              window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            ) {
+            if (!tilt || !canMotion() || card.dataset.slot !== 'front') {
               return;
             }
-            const body = card.querySelector<HTMLElement>('[data-poker-body]');
-            if (!body) {
-              return;
-            }
-            const rect = body.getBoundingClientRect();
+            const rect = tilt.getBoundingClientRect();
             if (rect.width <= 0 || rect.height <= 0) {
               return;
             }
             const relX = gsap.utils.clamp(0, 1, (event.clientX - rect.left) / rect.width);
             const relY = gsap.utils.clamp(0, 1, (event.clientY - rect.top) / rect.height);
-            body.style.setProperty('--card-mx', `${(relX * 100).toFixed(1)}%`);
-            body.style.setProperty('--card-my', `${(relY * 100).toFixed(1)}%`);
-            body.style.setProperty('--card-ry', `${((relX - 0.5) * 8).toFixed(2)}deg`);
-            body.style.setProperty('--card-rx', `${((0.5 - relY) * 8).toFixed(2)}deg`);
+            const ry = (relX - 0.5) * 9;
+            const rx = (0.5 - relY) * 9;
+            tilt.style.setProperty('--card-mx', `${(relX * 100).toFixed(1)}%`);
+            tilt.style.setProperty('--card-my', `${(relY * 100).toFixed(1)}%`);
+            tilt.style.setProperty('--card-rx', `${rx.toFixed(2)}deg`);
+            tilt.style.setProperty('--card-ry', `${ry.toFixed(2)}deg`);
           },
           { signal, passive: true }
         );
@@ -725,22 +746,29 @@ function bindInteractiveWidgets(): void {
         card.addEventListener(
           'pointerleave',
           () => {
-            resetCardFoil(card);
+            resetBodyTilt(card);
           },
           { signal, passive: true }
         );
       }
     });
 
+    if (flipBtn) {
+      flipBtn.addEventListener('click', toggleFrontFlip, { signal });
+    }
+
     if (nextBtn) {
       nextBtn.addEventListener(
         'click',
         () => {
-          applyDeckSlots(activeIdx + 1, true);
+          isFlipped = false;
+          renderDeck(activeIdx + 1, true);
         },
         { signal }
       );
     }
+
+    renderDeck(0, false);
   }
 
   const tvRunway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');

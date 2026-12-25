@@ -1,13 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import bgArtShards from '../assets/bg-art-shards.jpg';
+import bgArtChromeBleed from '../assets/bg-art-chrome-bleed.jpg';
+---
+
 <div
   aria-hidden="true"
   class="pointer-events-none fixed inset-0 z-0 overflow-hidden"
 >
+  <div class="backdrop-art-bleed backdrop-art-tr">
+    <Image
+      src={bgArtShards}
+      widths={[380, 600]}
+      sizes="(max-width: 767px) 280px, 34vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+
+  <div class="backdrop-art-bleed backdrop-art-bl">
+    <Image
+      src={bgArtChromeBleed}
+      widths={[360, 560]}
+      sizes="(max-width: 767px) 260px, 30vw"
+      format="webp"
+      quality={82}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
 
   <svg
     viewBox="0 0 1440 900"
     preserveAspectRatio="xMidYMid slice"
     fill="none"
-    class="h-full w-full opacity-[0.46]"
+    class="h-full w-full opacity-[0.42]"
   >
     <defs>
       <pattern
@@ -16,7 +47,7 @@
         height="10"
         patternUnits="userSpaceOnUse"
       >
-        <circle cx="2" cy="2" r="1" fill="#2b2da8" fill-opacity="0.18"></circle>
+        <circle cx="2" cy="2" r="1" fill="#2b2da8" fill-opacity="0.2"></circle>
       </pattern>
       <pattern
         id="bgPixelChecker"
@@ -24,9 +55,15 @@
         height="16"
         patternUnits="userSpaceOnUse"
       >
-        <rect x="0" y="0" width="8" height="8" fill="#2b2da8" fill-opacity="0.2"></rect>
-        <rect x="8" y="8" width="8" height="8" fill="#2b2da8" fill-opacity="0.2"></rect>
+        <rect x="0" y="0" width="8" height="8" fill="#2b2da8" fill-opacity="0.24"></rect>
+        <rect x="8" y="8" width="8" height="8" fill="#2b2da8" fill-opacity="0.24"></rect>
       </pattern>
+      <linearGradient id="bgPrismSliver" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#28c4ff" stop-opacity="0.72"></stop>
+        <stop offset="42%" stop-color="#2b2da8" stop-opacity="0.64"></stop>
+        <stop offset="74%" stop-color="#ec4899" stop-opacity="0.58"></stop>
+        <stop offset="100%" stop-color="#facc15" stop-opacity="0.72"></stop>
+      </linearGradient>
       <linearGradient id="bgSlashIndigo" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#2b2da8" stop-opacity="0.1"></stop>
         <stop offset="100%" stop-color="#28c4ff" stop-opacity="0"></stop>
@@ -88,6 +125,13 @@
     <rect x="24" y="96" width="96" height="48" fill="url(#bgPixelChecker)"></rect>
     <rect x="1312" y="772" width="104" height="48" fill="url(#bgPixelChecker)"></rect>
 
+    <!-- Thin vertical prismatic sliver on left margin (Ref 1 Internet Echoes) -->
+    <rect x="26" y="346" width="3" height="128" fill="url(#bgPrismSliver)"></rect>
+
+    <!-- Sharp diagonal hairline slash in lower-right margin (Ref 3 Mirror World) -->
+    <line x1="1276" y1="736" x2="1428" y2="594" stroke="#2b2da8" stroke-opacity="0.28" stroke-width="1.2"></line>
+    <line x1="1288" y1="744" x2="1434" y2="610" stroke="#28c4ff" stroke-opacity="0.34" stroke-width="1"></line>
+
     <g fill="#2b2da8" fill-opacity="0.22">
       <rect x="0" y="420" width="94" height="4"></rect>
       <rect x="0" y="429" width="66" height="2"></rect>
@@ -108,8 +152,15 @@
       {'{+}'}
     </text>
 
-    <circle cx="1360" cy="148" r="36" stroke="#2b2da8" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 6"></circle>
-    <circle cx="1360" cy="148" r="5" fill="#facc15" fill-opacity="0.55"></circle>
+    <!-- Upper-right margin: Y2K four-point star + tilted orbital ellipse + 3 beaded dots (Ref 4) -->
+    <g transform="translate(1360, 148)">
+      <ellipse cx="0" cy="0" rx="46" ry="12" transform="rotate(-24)" stroke="#2b2da8" stroke-opacity="0.28" stroke-width="1" fill="none"></ellipse>
+      <circle cx="0" cy="0" r="36" stroke="#2b2da8" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 6"></circle>
+      <path d="M0 -24 Q2.5 -2.5 24 0 Q2.5 2.5 0 24 Q-2.5 2.5 -24 0 Q-2.5 -2.5 0 -24 Z" fill="#ffffff" fill-opacity="0.88" stroke="#2b2da8" stroke-opacity="0.45" stroke-width="1.2"></path>
+      <circle cx="34" cy="-12" r="3.5" fill="#facc15" fill-opacity="0.7"></circle>
+      <circle cx="-34" cy="12" r="2.5" fill="#28c4ff" fill-opacity="0.7"></circle>
+      <circle cx="-26" cy="20" r="1.8" fill="#2b2da8" fill-opacity="0.5"></circle>
+    </g>
     <circle cx="72" cy="740" r="24" stroke="#28c4ff" stroke-opacity="0.3" stroke-width="1"></circle>
     <circle cx="72" cy="740" r="3.5" fill="#2b2da8" fill-opacity="0.4"></circle>
   </svg>
