@@ -10,6 +10,7 @@ import HonorsAndLab from '../components/HonorsAndLab.astro';
 import ExperienceLog from '../components/ExperienceLog.astro';
 import EngineeringNotesPreview from '../components/EngineeringNotesPreview.astro';
 import AbstractVectorheart from '../components/AbstractVectorheart.astro';
+import ChannelRail from '../components/ChannelRail.astro';
 import { projects } from '../data/profile';
 
 const ribbonBaseItems = [
@@ -35,6 +36,8 @@ const stackRibbonItems = [...stackRibbonBaseItems, ...stackRibbonBaseItems] as c
 
 <BaseLayout routeMode="home">
   <Hero />
+
+  <ChannelRail />
 
   <div class="persona-ribbon -rotate-[0.8deg]" aria-hidden="true">
     <div class="persona-ribbon-track" data-kinetic-track>

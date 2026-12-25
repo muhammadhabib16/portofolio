@@ -1,0 +1,38 @@
+---
+const channels = [
+  { id: 'hero', code: '01', label: 'HERO' },
+  { id: 'work', code: '02', label: 'WORK' },
+  { id: 'stack', code: '03', label: 'STACK' },
+  { id: 'highlights', code: '04', label: 'LAB' },
+  { id: 'log', code: '05', label: 'LOG' },
+  { id: 'connect', code: '06', label: 'CONNECT' },
+] as const;
+---
+
+<aside
+  class="channel-rail hidden xl:flex"
+  aria-label="Broadcast channel navigation"
+  data-channel-rail
+>
+  <span class="channel-rail-header" aria-hidden="true">CH</span>
+  <div class="channel-rail-list">
+    {
+      channels.map((ch, idx) => (
+        <button
+          type="button"
+          class="channel-rail-btn"
+          data-channel-btn={ch.id}
+          data-channel-code={ch.code}
+          data-active={idx === 0 ? 'true' : 'false'}
+          aria-label={`Jump to CH ${ch.code} ${ch.label}`}
+        >
+          <span class="channel-rail-label" aria-hidden="true">
+            CH {ch.code} // {ch.label}
+          </span>
+          <span class="channel-rail-pip" aria-hidden="true"></span>
+          <span class="channel-rail-code">{ch.code}</span>
+        </button>
+      ))
+    }
+  </div>
+</aside>

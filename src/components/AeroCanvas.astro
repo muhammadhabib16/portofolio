@@ -36,6 +36,8 @@
   let mountGeneration = 0;
   let pendingIdleId: number | null = null;
   let pendingTimeoutId: number | null = null;
+  let pendingBootAbort: AbortController | null = null;
+  let pendingBootFallbackId: number | null = null;
 
   function readRouteMode(): RouteMode {
     return document.body.getAttribute('data-route-mode') === 'detail' ? 'detail' : 'home';
@@ -49,6 +51,14 @@
     if (pendingTimeoutId !== null) {
       window.clearTimeout(pendingTimeoutId);
       pendingTimeoutId = null;
+    }
+    if (pendingBootAbort) {
+      pendingBootAbort.abort();
+      pendingBootAbort = null;
+    }
+    if (pendingBootFallbackId !== null) {
+      window.clearTimeout(pendingBootFallbackId);
+      pendingBootFallbackId = null;
     }
   }
 
@@ -150,20 +160,45 @@
       return;
     }
 
-    if (typeof window.requestIdleCallback === 'function') {
-      pendingIdleId = window.requestIdleCallback(
-        () => {
-          pendingIdleId = null;
+    const startIdleMount = (): void => {
+      if (pendingBootAbort) {
+        pendingBootAbort.abort();
+        pendingBootAbort = null;
+      }
+      if (pendingBootFallbackId !== null) {
+        window.clearTimeout(pendingBootFallbackId);
+        pendingBootFallbackId = null;
+      }
+      if (expectedGen !== mountGeneration || webglFailed || getPerfMode() !== 'aero') {
+        return;
+      }
+      if (typeof window.requestIdleCallback === 'function') {
+        pendingIdleId = window.requestIdleCallback(
+          () => {
+            pendingIdleId = null;
+            void mountSceneNow(expectedGen);
+          },
+          { timeout: 500 }
+        );
+      } else {
+        pendingTimeoutId = window.setTimeout(() => {
+          pendingTimeoutId = null;
           void mountSceneNow(expectedGen);
-        },
-        { timeout: 500 }
-      );
-    } else {
-      pendingTimeoutId = window.setTimeout(() => {
-        pendingTimeoutId = null;
-        void mountSceneNow(expectedGen);
-      }, 120);
+        }, 120);
+      }
+    };
+
+    if (document.documentElement.dataset.bootIntro === 'active') {
+      pendingBootAbort = new AbortController();
+      window.addEventListener('habib:boot-done', startIdleMount, {
+        once: true,
+        signal: pendingBootAbort.signal,
+      });
+      pendingBootFallbackId = window.setTimeout(startIdleMount, 1800);
+      return;
     }
+
+    startIdleMount();
   }
 
   function syncDebugHandle(): void {

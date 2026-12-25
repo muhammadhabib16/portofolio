@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { gsap } from 'gsap';
 import { scrollState } from './scrollProxy';
 import { audioReactiveState } from './audioReactive';
 
@@ -110,7 +111,7 @@ function normalizePlanarUVs(geometry: THREE.BufferGeometry, outerRadius: number)
 }
 
 function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 1024;
+  const size = 512;
   const half = size / 2;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -177,10 +178,10 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     drawSpecularBlade(0.95, 0.14, 0.52);
 
     const zoneBands: readonly { r: number; w: number; color: string }[] = [
-      { r: 0.43, w: 6, color: 'rgba(148, 163, 184, 0.14)' },
-      { r: 0.58, w: 12, color: 'rgba(255, 255, 255, 0.14)' },
-      { r: 0.74, w: 8, color: 'rgba(148, 163, 184, 0.1)' },
-      { r: 0.89, w: 5, color: 'rgba(255, 255, 255, 0.18)' },
+      { r: 0.43, w: 3, color: 'rgba(148, 163, 184, 0.14)' },
+      { r: 0.58, w: 6, color: 'rgba(255, 255, 255, 0.14)' },
+      { r: 0.74, w: 4, color: 'rgba(148, 163, 184, 0.1)' },
+      { r: 0.89, w: 2.5, color: 'rgba(255, 255, 255, 0.18)' },
     ];
     for (const band of zoneBands) {
       ctx.beginPath();
@@ -190,12 +191,12 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    for (let r = half * 0.39; r < half * 0.96; r += 2.6) {
+    for (let r = half * 0.39; r < half * 0.96; r += 2.0) {
       ctx.beginPath();
       ctx.arc(half, half, r, 0, Math.PI * 2);
       ctx.strokeStyle =
         Math.floor(r) % 5 === 0 ? 'rgba(255, 255, 255, 0.2)' : 'rgba(71, 85, 105, 0.08)';
-      ctx.lineWidth = 0.65;
+      ctx.lineWidth = 0.5;
       ctx.stroke();
     }
 
@@ -230,31 +231,31 @@ function createOpticalDiscTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.beginPath();
     ctx.arc(half, half, half * 0.382, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(half, half, half * 0.39, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 0.75;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(half, half, half * 0.968, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(half, half, half * 0.985, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(148, 174, 204, 0.42)';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = Math.min(maxAnisotropy, 8);
+  texture.anisotropy = Math.min(maxAnisotropy, 4);
   texture.needsUpdate = true;
   return texture;
 }
@@ -304,7 +305,7 @@ function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.NoColorSpace;
-  texture.anisotropy = Math.min(maxAnisotropy, 8);
+  texture.anisotropy = Math.min(maxAnisotropy, 4);
   texture.needsUpdate = true;
   return texture;
 }
@@ -316,7 +317,7 @@ function isDisposableObject(
 }
 
 function getPixelRatioCap(): number {
-  const cap = window.innerWidth < MOBILE_BREAKPOINT ? 1.5 : 1.75;
+  const cap = window.innerWidth < MOBILE_BREAKPOINT ? 1.2 : 1.35;
   return Math.min(window.devicePixelRatio || 1, cap);
 }
 
@@ -378,7 +379,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   discGroup.add(discSpinGroup);
   heroEnsemble.add(discGroup);
 
-  const discCurveSegments = isMobile ? 80 : 128;
+  const discCurveSegments = isMobile ? 64 : 96;
   const discShape = createCircularRingShape(DISC_OUTER_RADIUS, DISC_INNER_RADIUS);
   const discGeometry = new THREE.ExtrudeGeometry(discShape, {
     depth: 0.022,
@@ -480,7 +481,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   for (const spec of SPLINE_SPECS) {
     const curvePoints = spec.points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
     const curve = new THREE.CatmullRomCurve3(curvePoints);
-    const tubeGeometry = new THREE.TubeGeometry(curve, 72, spec.radius, 12, false);
+    const tubeGeometry = new THREE.TubeGeometry(curve, 52, spec.radius, 10, false);
     const tubeMesh = new THREE.Mesh(tubeGeometry, chromeMaterial);
     splineGroup.add(tubeMesh);
   }
@@ -488,7 +489,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
 
   const bubbleGroup = new THREE.Group();
   const bubbleCount = isMobile ? 6 : 12;
-  const bubbleGeometry = new THREE.SphereGeometry(1, 20, 16);
+  const bubbleGeometry = new THREE.SphereGeometry(1, 14, 12);
   const bubbleMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xe8f6ff,
     transparent: true,
@@ -547,8 +548,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   scene.add(aquaLight);
 
   let disposed = false;
-  let rafId: number | null = null;
-  let lastTimestamp = 0;
+  let tickerActive = false;
   let elapsed = 0;
   let discSpinAngle = 0;
   let reactiveEnergy = 0;
@@ -611,32 +611,23 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   }
 
   function stopLoop(): void {
-    if (rafId !== null) {
-      window.cancelAnimationFrame(rafId);
-      rafId = null;
+    if (tickerActive) {
+      gsap.ticker.remove(onTicker);
+      tickerActive = false;
     }
-    lastTimestamp = 0;
   }
 
-  function tick(timestamp: number): void {
+  function onTicker(_time: number, deltaMs: number): void {
     if (disposed || document.hidden || reducedMotionQuery.matches) {
       stopLoop();
       return;
     }
 
-    if (lastTimestamp === 0) {
-      lastTimestamp = timestamp;
-    }
-
-    const rawDelta = (timestamp - lastTimestamp) / 1000;
-    lastTimestamp = timestamp;
-    const delta = clamp(rawDelta, 0, MAX_DELTA_SECONDS);
-
-    if (scrollState.occluded) {
-      rafId = window.requestAnimationFrame(tick);
+    if (scrollState.occluded || document.documentElement.dataset.bootIntro === 'active') {
       return;
     }
 
+    const delta = clamp(deltaMs / 1000, 0, MAX_DELTA_SECONDS);
     elapsed += delta;
 
     const pointerAlpha = 1 - Math.exp(-POINTER_SMOOTH_RATE * delta);
@@ -657,12 +648,10 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     updateBubbles(delta, elapsed);
     syncFromProxy(elapsed);
     renderFrame();
-
-    rafId = window.requestAnimationFrame(tick);
   }
 
   function startLoop(): void {
-    if (disposed || document.hidden || rafId !== null) {
+    if (disposed || document.hidden || tickerActive) {
       return;
     }
 
@@ -672,8 +661,8 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
       return;
     }
 
-    lastTimestamp = 0;
-    rafId = window.requestAnimationFrame(tick);
+    tickerActive = true;
+    gsap.ticker.add(onTicker);
   }
 
   function handleResize(): void {

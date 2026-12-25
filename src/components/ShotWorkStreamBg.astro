@@ -3,144 +3,111 @@
 
 <div class="shot-work-stream-bg" aria-hidden="true">
   <div class="shot-unified-beam" data-shot-unified-beam>
-    <svg
-      viewBox="0 0 4200 1000"
-      preserveAspectRatio="none"
-      fill="none"
-      aria-hidden="true"
-      data-shot-unified-svg
-      class="block h-full w-full"
-    >
-      <defs>
-        <pattern id="shot-u-halftone-cyan" width="18" height="18" patternUnits="userSpaceOnUse">
-          <circle cx="4" cy="4" r="2.4" fill="#28c4ff" fill-opacity="0.48" />
-        </pattern>
-        <pattern id="shot-u-halftone-indigo" width="20" height="20" patternUnits="userSpaceOnUse">
-          <circle cx="5" cy="5" r="2.2" fill="#ffffff" fill-opacity="0.22" />
-        </pattern>
-        <pattern id="shot-u-halftone-yellow" width="16" height="16" patternUnits="userSpaceOnUse">
-          <circle cx="4" cy="4" r="1.8" fill="#facc15" fill-opacity="0.72" />
-        </pattern>
+    <div class="shot-beam-layer" data-shot-reveal="indigo" style="z-index: 1;">
+      <svg
+        viewBox="0 0 4200 1000"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+        class="block h-full w-full"
+      >
+        <defs>
+          <linearGradient id="shot-u-grad-indigo" x1="0%" y1="44%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#4346d9" />
+            <stop offset="18%" stop-color="#2b2da8" />
+            <stop offset="56%" stop-color="#262898" />
+            <stop offset="100%" stop-color="#181a6b" stop-opacity="0.96" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 440 L180 342 L390 250 L620 165 L920 226 L1240 160 L1580 232 L1960 158 L2340 228 L2720 162 L3100 224 L3480 172 L3820 236 L4020 174 L4240 206 L4240 848 L3980 806 L3740 864 L3500 848 L3120 798 L2740 874 L2360 806 L1980 882 L1600 818 L1220 894 L860 822 L620 885 L360 760 L170 604 L0 440 Z"
+          fill="url(#shot-u-grad-indigo)"
+          opacity="0.96"
+        />
+        <polygon points="0,440 820,175 1540,320 420,420" fill="#4346d9" opacity="0.62" />
+        <polygon points="940,188 2280,168 2940,360 1420,420" fill="#181a6b" opacity="0.44" />
+        <polygon points="2180,188 3640,182 4240,360 2640,420" fill="#4346d9" opacity="0.46" />
+        <polygon points="100,450 760,540 1120,840 420,760" fill="#181a6b" opacity="0.52" />
+        <polygon points="1080,520 2480,460 2960,820 1380,850" fill="#2b2da8" opacity="0.48" />
+        <polygon points="2480,500 4240,430 4240,830 2880,830" fill="#181a6b" opacity="0.5" />
+      </svg>
+    </div>
 
-        <linearGradient id="shot-u-grad-indigo" x1="0%" y1="44%" x2="100%" y2="50%">
-          <stop offset="0%" stop-color="#4346d9" />
-          <stop offset="18%" stop-color="#2b2da8" />
-          <stop offset="56%" stop-color="#262898" />
-          <stop offset="100%" stop-color="#181a6b" stop-opacity="0.96" />
-        </linearGradient>
+    <div class="shot-beam-layer" data-shot-reveal="cyan" style="z-index: 2;">
+      <svg
+        viewBox="0 0 4200 1000"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+        class="block h-full w-full"
+      >
+        <defs>
+          <linearGradient id="shot-u-grad-cyan" x1="0%" y1="44%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="22%" stop-color="#28c4ff" />
+            <stop offset="68%" stop-color="#0ea5e9" stop-opacity="0.94" />
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 440 L190 368 L380 296 L580 240 L890 302 L1230 232 L1600 304 L1990 236 L2390 308 L2790 242 L3180 314 L3560 264 L3900 326 L4080 268 L4240 292 L4240 734 L4020 704 L3780 756 L3480 732 L3090 676 L2700 756 L2310 688 L1920 768 L1530 698 L1140 778 L780 712 L580 780 L340 662 L165 538 L0 440 Z"
+          fill="url(#shot-u-grad-cyan)"
+          opacity="0.93"
+        />
+        <polygon points="40,440 1080,256 1580,418 320,468" fill="#7dd3fc" opacity="0.58" />
+        <polygon points="1220,256 2740,262 3280,432 1620,470" fill="#28c4ff" opacity="0.6" />
+        <polygon points="2740,294 4240,286 4240,516 2920,472" fill="#7dd3fc" opacity="0.46" />
+        <polygon points="280,530 1560,486 1280,740 180,620" fill="#0284c7" opacity="0.44" />
+        <polygon points="1720,516 3340,484 3160,726 1560,710" fill="#0284c7" opacity="0.4" />
+        <polygon points="3260,510 4240,492 4240,724 3180,726" fill="#0ea5e9" opacity="0.48" />
+      </svg>
+    </div>
 
-        <linearGradient id="shot-u-grad-cyan" x1="0%" y1="44%" x2="100%" y2="50%">
-          <stop offset="0%" stop-color="#7dd3fc" />
-          <stop offset="22%" stop-color="#28c4ff" />
-          <stop offset="68%" stop-color="#0ea5e9" stop-opacity="0.94" />
-          <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92" />
-        </linearGradient>
+    <div class="shot-beam-layer" data-shot-reveal="yellow" style="z-index: 3;">
+      <svg
+        viewBox="0 0 4200 1000"
+        preserveAspectRatio="none"
+        fill="none"
+        aria-hidden="true"
+        class="block h-full w-full"
+      >
+        <defs>
+          <linearGradient id="shot-u-grad-yellow" x1="0%" y1="44%" x2="100%" y2="48%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="12%" stop-color="#fef08a" />
+            <stop offset="38%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#fde047" stop-opacity="0.92" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0 440 L260 392 L540 342 L780 394 L1040 330 L1250 388 L1640 418 L2120 378 L2620 424 L3140 382 L3640 428 L3980 392 L4240 416 L4240 538 L3920 554 L3540 518 L3020 554 L2480 516 L1940 556 L1420 516 L1120 570 L840 506 L580 568 L300 496 L0 440 Z"
+          fill="url(#shot-u-grad-yellow)"
+          opacity="0.95"
+        />
 
-        <linearGradient id="shot-u-grad-yellow" x1="0%" y1="44%" x2="100%" y2="48%">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="12%" stop-color="#fef08a" />
-          <stop offset="38%" stop-color="#facc15" />
-          <stop offset="100%" stop-color="#fde047" stop-opacity="0.92" />
-        </linearGradient>
+        <line x1="0" y1="440" x2="4240" y2="440" stroke="#ffffff" stroke-width="6" stroke-opacity="0.94" />
+        <line x1="0" y1="436" x2="4240" y2="392" stroke="#28c4ff" stroke-width="3.2" stroke-opacity="0.82" />
+        <line x1="0" y1="444" x2="4240" y2="496" stroke="#facc15" stroke-width="3.8" stroke-opacity="0.9" />
+        <line x1="120" y1="392" x2="4240" y2="338" stroke="#ffffff" stroke-width="2.8" stroke-opacity="0.72" />
+        <line x1="140" y1="494" x2="4240" y2="562" stroke="#ffffff" stroke-width="3" stroke-opacity="0.74" />
+        <line x1="420" y1="322" x2="4240" y2="282" stroke="#28c4ff" stroke-width="2.4" stroke-opacity="0.64" />
+        <line x1="460" y1="572" x2="4240" y2="634" stroke="#facc15" stroke-width="2.6" stroke-opacity="0.7" />
 
-        <linearGradient id="shot-u-fade-mask-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="88%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="94%" stop-color="#b4b4b4" stop-opacity="1" />
-          <stop offset="98%" stop-color="#3c3c3c" stop-opacity="1" />
-          <stop offset="100%" stop-color="#000000" stop-opacity="1" />
-        </linearGradient>
-        <mask id="shot-u-bottom-mask">
-          <rect x="-40" y="0" width="4280" height="1000" fill="url(#shot-u-fade-mask-grad)" />
-        </mask>
-
-        <clipPath id="shot-u-shape-indigo">
-          <path d="M0 440 L180 342 L390 250 L620 165 L920 226 L1240 160 L1580 232 L1960 158 L2340 228 L2720 162 L3100 224 L3480 172 L3820 236 L4020 174 L4240 206 L4240 848 L3980 806 L3740 864 L3500 848 L3120 798 L2740 874 L2360 806 L1980 882 L1600 818 L1220 894 L860 822 L620 885 L360 760 L170 604 L0 440 Z" />
-        </clipPath>
-        <clipPath id="shot-u-shape-cyan">
-          <path d="M0 440 L190 368 L380 296 L580 240 L890 302 L1230 232 L1600 304 L1990 236 L2390 308 L2790 242 L3180 314 L3560 264 L3900 326 L4080 268 L4240 292 L4240 734 L4020 704 L3780 756 L3480 732 L3090 676 L2700 756 L2310 688 L1920 768 L1530 698 L1140 778 L780 712 L580 780 L340 662 L165 538 L0 440 Z" />
-        </clipPath>
-
-        <clipPath id="shot-unified-clip-indigo">
-          <polygon data-shot-reveal="indigo" points="-200,0 4460,0 4240,1000 -200,1000" />
-        </clipPath>
-        <clipPath id="shot-unified-clip-cyan">
-          <polygon data-shot-reveal="cyan" points="-200,0 4460,0 4240,1000 -200,1000" />
-        </clipPath>
-        <clipPath id="shot-unified-clip-yellow">
-          <polygon data-shot-reveal="yellow" points="-200,0 4460,0 4240,1000 -200,1000" />
-        </clipPath>
-      </defs>
-
-      <g mask="url(#shot-u-bottom-mask)">
-        <g clip-path="url(#shot-unified-clip-indigo)">
-          <path
-            d="M0 440 L180 342 L390 250 L620 165 L920 226 L1240 160 L1580 232 L1960 158 L2340 228 L2720 162 L3100 224 L3480 172 L3820 236 L4020 174 L4240 206 L4240 848 L3980 806 L3740 864 L3500 848 L3120 798 L2740 874 L2360 806 L1980 882 L1600 818 L1220 894 L860 822 L620 885 L360 760 L170 604 L0 440 Z"
-            fill="url(#shot-u-grad-indigo)"
-            opacity="0.96"
-          />
-          <g clip-path="url(#shot-u-shape-indigo)">
-            <polygon points="0,440 820,170 1540,320 420,420" fill="#4346d9" opacity="0.68" />
-            <polygon points="940,180 2280,158 2940,360 1420,420" fill="#181a6b" opacity="0.46" />
-            <polygon points="2180,180 3640,176 4240,360 2640,420" fill="#4346d9" opacity="0.48" />
-            <polygon points="0,440 760,540 1120,890 360,880" fill="#181a6b" opacity="0.56" />
-            <polygon points="1080,520 2480,460 2960,860 1380,890" fill="#2b2da8" opacity="0.5" />
-            <polygon points="2480,500 4240,430 4240,860 2880,860" fill="#181a6b" opacity="0.54" />
-            <rect x="260" y="450" width="3980" height="460" fill="url(#shot-u-halftone-indigo)" opacity="0.4" />
-            <rect x="120" y="160" width="1840" height="320" fill="url(#shot-u-halftone-cyan)" opacity="0.24" />
-            <rect x="2200" y="500" width="2040" height="380" fill="url(#shot-u-halftone-cyan)" opacity="0.24" />
-          </g>
-        </g>
-
-        <g clip-path="url(#shot-unified-clip-cyan)">
-          <path
-            d="M0 440 L190 368 L380 296 L580 240 L890 302 L1230 232 L1600 304 L1990 236 L2390 308 L2790 242 L3180 314 L3560 264 L3900 326 L4080 268 L4240 292 L4240 734 L4020 704 L3780 756 L3480 732 L3090 676 L2700 756 L2310 688 L1920 768 L1530 698 L1140 778 L780 712 L580 780 L340 662 L165 538 L0 440 Z"
-            fill="url(#shot-u-grad-cyan)"
-            opacity="0.93"
-          />
-          <g clip-path="url(#shot-u-shape-cyan)">
-            <polygon points="0,440 1080,248 1580,418 320,468" fill="#7dd3fc" opacity="0.6" />
-            <polygon points="1220,248 2740,254 3280,432 1620,470" fill="#28c4ff" opacity="0.62" />
-            <polygon points="2740,290 4240,280 4240,516 2920,472" fill="#7dd3fc" opacity="0.48" />
-            <polygon points="280,530 1560,486 1280,770 160,640" fill="#0284c7" opacity="0.48" />
-            <polygon points="1720,516 3340,484 3160,748 1560,730" fill="#0284c7" opacity="0.42" />
-            <polygon points="3260,510 4240,492 4240,740 3180,746" fill="#0ea5e9" opacity="0.5" />
-            <rect x="260" y="340" width="1880" height="330" fill="url(#shot-u-halftone-yellow)" opacity="0.34" />
-            <rect x="2180" y="360" width="2060" height="330" fill="url(#shot-u-halftone-cyan)" opacity="0.42" />
-          </g>
-        </g>
-
-        <g clip-path="url(#shot-unified-clip-yellow)">
-          <path
-            d="M0 440 L260 392 L540 342 L780 394 L1040 330 L1250 388 L1640 418 L2120 378 L2620 424 L3140 382 L3640 428 L3980 392 L4240 416 L4240 538 L3920 554 L3540 518 L3020 554 L2480 516 L1940 556 L1420 516 L1120 570 L840 506 L580 568 L300 496 L0 440 Z"
-            fill="url(#shot-u-grad-yellow)"
-            opacity="0.95"
-          />
-
-          <line x1="0" y1="440" x2="4240" y2="440" stroke="#ffffff" stroke-width="6" stroke-opacity="0.94" />
-          <line x1="0" y1="436" x2="4240" y2="392" stroke="#28c4ff" stroke-width="3.2" stroke-opacity="0.82" />
-          <line x1="0" y1="444" x2="4240" y2="496" stroke="#facc15" stroke-width="3.8" stroke-opacity="0.9" />
-          <line x1="120" y1="392" x2="4240" y2="338" stroke="#ffffff" stroke-width="2.8" stroke-opacity="0.72" />
-          <line x1="140" y1="494" x2="4240" y2="562" stroke="#ffffff" stroke-width="3" stroke-opacity="0.74" />
-          <line x1="420" y1="322" x2="4240" y2="282" stroke="#28c4ff" stroke-width="2.4" stroke-opacity="0.64" />
-          <line x1="460" y1="572" x2="4240" y2="634" stroke="#facc15" stroke-width="2.6" stroke-opacity="0.7" />
-
-          <rect x="260" y="382" width="16" height="16" transform="rotate(18 260 382)" fill="#facc15" />
-          <rect x="520" y="492" width="14" height="14" transform="rotate(-22 520 492)" fill="#ffffff" />
-          <rect x="820" y="358" width="15" height="15" transform="rotate(14 820 358)" fill="#28c4ff" />
-          <rect x="1140" y="544" width="14" height="14" transform="rotate(-18 1140 544)" fill="#facc15" />
-          <rect x="1520" y="366" width="14" height="14" transform="rotate(26 1520 366)" fill="#ffffff" opacity="0.92" />
-          <rect x="1920" y="532" width="16" height="16" transform="rotate(-14 1920 532)" fill="#28c4ff" opacity="0.88" />
-          <rect x="2340" y="374" width="13" height="13" transform="rotate(16 2340 374)" fill="#facc15" opacity="0.92" />
-          <rect x="2760" y="548" width="14" height="14" transform="rotate(-24 2760 548)" fill="#ffffff" opacity="0.86" />
-          <rect x="3180" y="388" width="15" height="15" transform="rotate(20 3180 388)" fill="#28c4ff" opacity="0.88" />
-          <rect x="3580" y="528" width="14" height="14" transform="rotate(-16 3580 528)" fill="#facc15" opacity="0.9" />
-          <rect x="3920" y="446" width="12" height="12" transform="rotate(28 3920 446)" fill="#ffffff" opacity="0.86" />
-          <rect x="4080" y="376" width="14" height="14" transform="rotate(-16 4080 376)" fill="#facc15" opacity="0.9" />
-          <rect x="4150" y="514" width="14" height="14" transform="rotate(22 4150 514)" fill="#28c4ff" opacity="0.88" />
-        </g>
-      </g>
-    </svg>
+        <rect x="260" y="382" width="16" height="16" transform="rotate(18 260 382)" fill="#facc15" />
+        <rect x="520" y="492" width="14" height="14" transform="rotate(-22 520 492)" fill="#ffffff" />
+        <rect x="820" y="358" width="15" height="15" transform="rotate(14 820 358)" fill="#28c4ff" />
+        <rect x="1140" y="544" width="14" height="14" transform="rotate(-18 1140 544)" fill="#facc15" />
+        <rect x="1520" y="366" width="14" height="14" transform="rotate(26 1520 366)" fill="#ffffff" opacity="0.92" />
+        <rect x="1920" y="532" width="16" height="16" transform="rotate(-14 1920 532)" fill="#28c4ff" opacity="0.88" />
+        <rect x="2340" y="374" width="13" height="13" transform="rotate(16 2340 374)" fill="#facc15" opacity="0.92" />
+        <rect x="2760" y="548" width="14" height="14" transform="rotate(-24 2760 548)" fill="#ffffff" opacity="0.86" />
+        <rect x="3180" y="388" width="15" height="15" transform="rotate(20 3180 388)" fill="#28c4ff" opacity="0.88" />
+        <rect x="3580" y="528" width="14" height="14" transform="rotate(-16 3580 528)" fill="#facc15" opacity="0.9" />
+        <rect x="3920" y="446" width="12" height="12" transform="rotate(28 3920 446)" fill="#ffffff" opacity="0.86" />
+        <rect x="4080" y="376" width="14" height="14" transform="rotate(-16 4080 376)" fill="#facc15" opacity="0.9" />
+        <rect x="4150" y="514" width="14" height="14" transform="rotate(22 4150 514)" fill="#28c4ff" opacity="0.88" />
+      </svg>
+    </div>
   </div>
 
   <div class="shot-unified-flash" data-shot-unified-flash>

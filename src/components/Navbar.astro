@@ -95,6 +95,46 @@ const isNotes = currentPath.startsWith('/notes');
       ></span>
 
       <button
+        id="sfx-toggle"
+        type="button"
+        data-sfx-toggle
+        aria-pressed="true"
+        aria-label="Mute tactile sound effects"
+        title="SFX On — Click to mute"
+        class="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-none border-[1.5px] border-[#0c1033] bg-[#eef2ff] px-2 font-mono text-[10px] font-semibold leading-none tracking-[0.05em] text-[#2b2da8] shadow-[2px_2px_0_#2b2da8] transition-all hover:-translate-y-0.5 hover:border-[#0c1033] hover:bg-[#2b2da8] hover:text-white lg:px-2.5 lg:text-[10.5px]"
+      >
+        <svg
+          class="sfx-icon-on h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg
+          class="sfx-icon-off h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span class="hidden whitespace-nowrap lg:inline">SFX</span>
+      </button>
+
+      <button
         id="theme-toggle"
         type="button"
         data-theme-toggle
@@ -216,6 +256,17 @@ const isNotes = currentPath.startsWith('/notes');
         <span>06 // Connect</span>
         <span class="font-display text-[10px] opacity-70">連絡</span>
       </a>
+      <button
+        type="button"
+        data-sfx-toggle
+        data-mobile-nav-link
+        aria-pressed="true"
+        aria-label="Toggle tactile sound effects"
+        class="mobile-nav-item text-left text-[#2b2da8]"
+      >
+        <span>SFX: <span class="sfx-label-on">On</span><span class="sfx-label-off">Muted</span></span>
+        <span class="font-display text-[10px] opacity-70">効果音</span>
+      </button>
       <button
         type="button"
         data-theme-toggle

@@ -70,7 +70,8 @@ import { educationAndNow, honorHighlights } from '../data/profile';
       {
         honorHighlights.map((item, idx) => (
           <article
-            class="aero-panel aero-panel-interactive sharp-cant-alt flex flex-col p-5"
+            class="aero-panel aero-panel-interactive sharp-cant-alt honor-card-target relative flex flex-col p-5"
+            data-honor-card={idx}
             data-reveal
             style={`--reveal-delay: ${idx * 65}ms`}
           >
@@ -91,9 +92,14 @@ import { educationAndNow, honorHighlights } from '../data/profile';
               {item.context}
             </p>
 
-            <span class="mt-auto pt-4 font-mono text-[10.5px] font-semibold tracking-[0.06em] text-ink-muted">
-              {item.year}
-            </span>
+            <div class="mt-auto flex items-center justify-between gap-2 pt-4">
+              <span class="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-ink-muted">
+                {item.year}
+              </span>
+              <span class="honor-roll-badge" data-honor-roll-badge aria-hidden="true">
+                ★ ROLLED
+              </span>
+            </div>
           </article>
         ))
       }

@@ -25,6 +25,13 @@ import {
   toggleWalkmanPlayback,
 } from './walkmanPlayer';
 import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
+import {
+  destroySmoothScroll,
+  initSmoothScroll,
+  isSmoothScrollActive,
+  scrollPageTo,
+} from './smoothScroll';
+import { playSfx, syncSfxToggleButtons, toggleSfx } from './uiSfx';
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.config({ force3D: true });
@@ -51,20 +58,23 @@ interface RouteBadgeInfo {
 
 const MAX_TILT_DEG = 4.0;
 const MAX_MAGNETIC_PX = 4.5;
-const MAX_VELOCITY_LAG_PX = 8;
-const MAX_VELOCITY_SKEW_DEG = 1.6;
+const MAX_VELOCITY_LAG_PX = 4;
 const ROUTE_WIPE_ENTER_WAIT_MS = 340;
 const ROUTE_WIPE_LEAVE_CLEAN_MS = 540;
 
 let lifecycleBound = false;
 let toggleAbort: AbortController | null = null;
 let themeToggleAbort: AbortController | null = null;
+let sfxToggleAbort: AbortController | null = null;
 let widgetAbort: AbortController | null = null;
+let clockCleanup: (() => void) | null = null;
 let toastTimerId: number | null = null;
 let copyResetTimerId: number | null = null;
 let routeWipeTimerId: number | null = null;
 let isRouteTransitionActive = false;
 let currentCleanup: (() => void) | null = null;
+let cachedSwatchSteps: HTMLElement[] = [];
+let lastSwatchIdx = -1;
 
 function teardownWidgets(): void {
   widgetAbort?.abort();
@@ -106,9 +116,8 @@ function scrollToHorizontalWork(behavior: ScrollBehavior = 'smooth'): boolean {
   }
   const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
   const scrollable = Math.max(0, runway.offsetHeight - window.innerHeight);
-  window.scrollTo({
-    top: runwayTop + scrollable * gsap.utils.clamp(0, 1, progress),
-    behavior,
+  scrollPageTo(runwayTop + scrollable * gsap.utils.clamp(0, 1, progress), {
+    immediate: behavior === 'auto',
   });
   return true;
 }
@@ -123,6 +132,7 @@ function bindInteractiveWidgets(): void {
   const shoulders = Array.from(document.querySelectorAll<HTMLElement>('[data-folder-shoulder]'));
 
   const openFolder = (targetId: string, shouldFocus: boolean): void => {
+    playSfx('folder');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     for (const sheet of sheets) {
@@ -243,11 +253,12 @@ function bindInteractiveWidgets(): void {
           return;
         }
         const ok = await copyTextSafe(email);
+        playSfx('ui-click');
         const labelEl = btn.querySelector<HTMLElement>('[data-copy-label]');
         if (labelEl) {
-          labelEl.textContent = ok ? 'COPIED ✓' : 'COPY FAILED';
+          labelEl.textContent = ok ? 'COPIED âœ“' : 'COPY FAILED';
         }
-        showToast(ok ? 'EMAIL COPIED // コピー完了' : 'PLEASE COPY MANUALLY');
+        showToast(ok ? 'EMAIL COPIED // ã‚³ãƒ”ãƒ¼å®Œäº†' : 'PLEASE COPY MANUALLY');
 
         if (copyResetTimerId !== null) {
           window.clearTimeout(copyResetTimerId);
@@ -334,11 +345,12 @@ function bindInteractiveWidgets(): void {
     const waveIndigo = shotSection.querySelector<SVGElement>('[data-shot-wave="indigo"]');
     const runwayEl = shotSection.closest<HTMLElement>('[data-shot-work-runway]');
     const unifiedFlash = runwayEl?.querySelector<HTMLElement>('[data-shot-unified-flash]') ?? null;
-    const revealIndigo = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="indigo"]') ?? null;
-    const revealCyan = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="cyan"]') ?? null;
-    const revealYellow = runwayEl?.querySelector<SVGElement>('[data-shot-reveal="yellow"]') ?? null;
+    const revealIndigo = runwayEl?.querySelector<HTMLElement>('[data-shot-reveal="indigo"]') ?? null;
+    const revealCyan = runwayEl?.querySelector<HTMLElement>('[data-shot-reveal="cyan"]') ?? null;
+    const revealYellow = runwayEl?.querySelector<HTMLElement>('[data-shot-reveal="yellow"]') ?? null;
 
     const playFireBurst = (): void => {
+      playSfx('shot');
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (getPerfMode() !== 'aero' || reduced) {
         return;
@@ -381,7 +393,7 @@ function bindInteractiveWidgets(): void {
             overwrite: 'auto',
           }
         );
-        const revealLayers: readonly { el: SVGElement | null; delay: number; dur: number }[] = [
+        const revealLayers: readonly { el: HTMLElement | null; delay: number; dur: number }[] = [
           { el: revealIndigo, delay: 0.08, dur: 1.35 },
           { el: revealCyan, delay: 0.22, dur: 1.45 },
           { el: revealYellow, delay: 0.36, dur: 1.55 },
@@ -392,9 +404,10 @@ function bindInteractiveWidgets(): void {
           }
           gsap.fromTo(
             layer.el,
-            { x: -4400 },
+            { scaleX: 0, opacity: 0.15 },
             {
-              x: 0,
+              scaleX: 1,
+              opacity: 1,
               delay: layer.delay,
               duration: layer.dur,
               ease: 'power3.out',
@@ -512,6 +525,58 @@ function bindInteractiveWidgets(): void {
     { signal }
   );
 
+  const channelButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-channel-btn]'));
+  for (const btn of channelButtons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const id = btn.dataset.channelBtn;
+        if (!id) {
+          return;
+        }
+        playSfx('channel-jump');
+        if (id === 'hero') {
+          scrollPageTo(0);
+          window.history.replaceState(null, '', '#top');
+          return;
+        }
+        if (id === 'work' && scrollToHorizontalWork('smooth')) {
+          window.history.replaceState(null, '', '#work');
+          return;
+        }
+        scrollPageTo(`#${id}`, { offset: -76 });
+        window.history.replaceState(null, '', `#${id}`);
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element) || !isSmoothScrollActive()) {
+        return;
+      }
+      const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) {
+        return;
+      }
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#' || href === '#work') {
+        return;
+      }
+      const dest = document.querySelector<HTMLElement>(href);
+      if (!dest) {
+        return;
+      }
+      event.preventDefault();
+      scrollPageTo(dest, { offset: -76 });
+      window.history.replaceState(null, '', href);
+    },
+    { signal }
+  );
+
   const diceSection = document.getElementById('dice-transition');
   if (diceSection) {
     const handBtn = diceSection.querySelector<HTMLElement>('[data-dice-hand]');
@@ -520,26 +585,141 @@ function bindInteractiveWidgets(): void {
     const bandIndigo = diceSection.querySelector<SVGElement>('[data-dice-bg-band="indigo"]');
     const bandCyan = diceSection.querySelector<SVGElement>('[data-dice-bg-band="cyan"]');
     const bandHalftone = diceSection.querySelector<SVGElement>('[data-dice-bg-band="halftone"]');
+    const arcs = Array.from(diceSection.querySelectorAll<SVGGeometryElement>('[data-dice-arc]'));
+    const rippleLines = Array.from(
+      diceSection.querySelectorAll<SVGGeometryElement>('[data-dice-ripple-line]')
+    );
     const sfxEl = diceSection.querySelector<HTMLElement>('[data-dice-sfx]');
     const scoreEl = diceSection.querySelector<HTMLElement>('[data-dice-score]');
     const diceItems = Array.from(diceSection.querySelectorAll<HTMLElement>('[data-dice-item]'));
+    const honorCards = Array.from(document.querySelectorAll<HTMLElement>('[data-honor-card]'));
 
-    const playDiceRoll = (): void => {
+    for (const line of rippleLines) {
+      prepareStrokeDraw(line);
+    }
+
+    let lastRolledCard = -1;
+    let rollSeq = 0;
+    let spotlightTimer: number | null = null;
+
+    signal.addEventListener('abort', () => {
+      if (spotlightTimer !== null) {
+        window.clearTimeout(spotlightTimer);
+        spotlightTimer = null;
+      }
+    });
+
+    const applyHonorSpotlight = (
+      cardIdx: number,
+      isCritical: boolean,
+      animateWave: boolean
+    ): void => {
+      honorCards.forEach((card, idx) => {
+        const isWinner = idx === cardIdx;
+        card.dataset.rolled = isWinner ? 'true' : 'false';
+        card.dataset.critical = isWinner && isCritical ? 'true' : 'false';
+        const badge = card.querySelector<HTMLElement>('[data-honor-roll-badge]');
+        if (badge) {
+          badge.textContent = isWinner && isCritical ? '★ CRITICAL' : '★ ROLLED';
+        }
+      });
+
+      if (!animateWave || honorCards.length === 0) {
+        return;
+      }
+
+      gsap.fromTo(
+        honorCards,
+        { y: -6 },
+        {
+          y: 0,
+          duration: 0.34,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'y',
+          overwrite: 'auto',
+        }
+      );
+
+      const winnerCard = honorCards[cardIdx];
+      if (winnerCard) {
+        gsap.fromTo(
+          winnerCard,
+          { scale: 1.038 },
+          {
+            scale: 1,
+            delay: 0.14,
+            duration: 0.38,
+            ease: 'back.out(2)',
+            clearProps: 'scale',
+            overwrite: 'auto',
+          }
+        );
+      }
+    };
+
+    const fireRippleLines = (): void => {
+      for (const line of rippleLines) {
+        const len = Number.parseFloat(line.dataset.strokeLength ?? '0');
+        if (len <= 0) {
+          continue;
+        }
+        gsap.killTweensOf(line);
+        gsap
+          .timeline()
+          .fromTo(
+            line,
+            { strokeDashoffset: len, opacity: 0 },
+            { strokeDashoffset: 0, opacity: 0.95, duration: 0.34, ease: 'power3.out' }
+          )
+          .to(line, { opacity: 0, duration: 0.24, ease: 'power2.in' });
+      }
+    };
+
+    const playDiceRoll = (isManualClick = true): void => {
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      const sum = d1 + d2;
+      const isCritical = d1 === d2 || sum >= 11;
+      if (isManualClick) {
+        playSfx(isCritical ? 'dice-crit' : 'dice');
+      }
+      const d1Str = String(d1).padStart(2, '0');
+      const d2Str = String(d2).padStart(2, '0');
+
+      let targetIdx = 0;
+      if (honorCards.length > 0) {
+        targetIdx =
+          lastRolledCard < 0
+            ? sum % honorCards.length
+            : (lastRolledCard + 1 + Math.floor(Math.random() * Math.max(1, honorCards.length - 1))) %
+              honorCards.length;
+        lastRolledCard = targetIdx;
+      }
+
       if (scoreEl) {
-        const d1 = String(1 + Math.floor(Math.random() * 6)).padStart(2, '0');
-        const d2 = String(1 + Math.floor(Math.random() * 6)).padStart(2, '0');
-        scoreEl.textContent = `ROLL // ${d1} + ${d2}`;
+        const cardNum = String(targetIdx + 1).padStart(2, '0');
+        scoreEl.textContent = isCritical
+          ? `CRIT // ${d1Str} + ${d2Str} · ★`
+          : `ROLL // ${d1Str} + ${d2Str} · #${cardNum}`;
+      }
+
+      rollSeq += 1;
+      if (sfxEl) {
+        sfxEl.textContent = isCritical ? '大当り!!' : rollSeq % 2 === 0 ? 'コロッ!!' : 'カラッ!!';
+        sfxEl.dataset.critical = isCritical ? 'true' : 'false';
       }
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (getPerfMode() !== 'aero' || reduced) {
+        applyHonorSpotlight(targetIdx, isCritical, false);
         return;
       }
 
       const bgBands: readonly { el: SVGElement | null; origin: string; delay: number; dur: number }[] = [
-        { el: bandIndigo, origin: '0 260', delay: 0, dur: 0.95 },
-        { el: bandCyan, origin: '140 240', delay: 0.1, dur: 1.02 },
-        { el: bandHalftone, origin: '240 230', delay: 0.2, dur: 0.96 },
+        { el: bandIndigo, origin: '1440 260', delay: 0, dur: isManualClick ? 0.85 : 0.72 },
+        { el: bandCyan, origin: '1300 240', delay: 0.08, dur: isManualClick ? 0.9 : 0.76 },
+        { el: bandHalftone, origin: '1200 230', delay: 0.16, dur: isManualClick ? 0.85 : 0.72 },
       ];
       for (const band of bgBands) {
         if (!band.el) {
@@ -547,7 +727,7 @@ function bindInteractiveWidgets(): void {
         }
         gsap.fromTo(
           band.el,
-          { scaleX: 0.16, opacity: 0.2, svgOrigin: band.origin },
+          { scaleX: 0.12, opacity: 0.15, svgOrigin: band.origin },
           {
             scaleX: 1,
             opacity: 1,
@@ -562,12 +742,14 @@ function bindInteractiveWidgets(): void {
       if (handBtn) {
         gsap.fromTo(
           handBtn,
-          { x: 0, y: 0, rotation: 0 },
+          isManualClick
+            ? { x: 0, y: 0, rotation: 0, opacity: 1 }
+            : { x: 110, y: -12, rotation: 8, opacity: 0 },
           {
             keyframes: [
-              { x: -18, y: 8, rotation: -7, duration: 0.18, ease: 'power2.in' },
-              { x: 14, y: -4, rotation: 9, duration: 0.24, ease: 'power3.out' },
-              { x: 0, y: 0, rotation: 0, duration: 0.48, ease: 'expo.out' },
+              { x: 18, y: -8, rotation: 8, opacity: 1, duration: 0.2, ease: 'power2.in' },
+              { x: -16, y: 6, rotation: -10, opacity: 1, duration: 0.22, ease: 'power3.out' },
+              { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.44, ease: 'expo.out' },
             ],
             overwrite: 'auto',
           }
@@ -577,28 +759,47 @@ function bindInteractiveWidgets(): void {
       if (burstEl) {
         gsap.fromTo(
           burstEl,
-          { scale: 0.45, opacity: 0.35, svgOrigin: '180 210' },
-          { scale: 1, opacity: 1, duration: 0.82, ease: 'back.out(1.35)', overwrite: 'auto' }
+          { scale: 0.35, opacity: 0.2, svgOrigin: '1260 210' },
+          { scale: 1, opacity: 1, duration: 0.72, ease: 'back.out(1.4)', overwrite: 'auto' }
         );
       }
 
+      if (arcs.length > 0) {
+        for (const arc of arcs) {
+          const len = Number.parseFloat(arc.dataset.strokeLength ?? '0');
+          if (len > 0) {
+            gsap.fromTo(
+              arc,
+              { strokeDashoffset: len },
+              {
+                strokeDashoffset: 0,
+                duration: 0.72,
+                delay: 0.18,
+                ease: 'power2.out',
+                overwrite: 'auto',
+              }
+            );
+          }
+        }
+      }
+
       diceItems.forEach((die, idx) => {
-        const startX = -(120 + idx * 95);
-        const startY = 85 - idx * 14;
-        const spin = (idx % 2 === 0 ? 1 : -1) * (240 + Math.floor(Math.random() * 160));
-        const endRot = (Math.random() - 0.5) * 26;
+        const startX = 120 + idx * 95;
+        const startY = -36 + idx * 14;
+        const spin = (idx % 2 === 0 ? -1 : 1) * (240 + Math.floor(Math.random() * 160));
+        const endRot = (Math.random() - 0.5) * 24;
         gsap.fromTo(
           die,
-          { x: startX, y: startY, rotation: spin, scale: 0.34, opacity: 0.25 },
+          { x: startX, y: startY, rotation: spin, scale: 0.32, opacity: 0.1 },
           {
             x: 0,
             y: 0,
             rotation: endRot,
             scale: 1,
             opacity: 1,
-            delay: idx * 0.11,
-            duration: 1.15,
-            ease: 'back.out(1.2)',
+            delay: 0.12 + idx * 0.09,
+            duration: 0.92,
+            ease: 'back.out(1.25)',
             overwrite: 'auto',
           }
         );
@@ -607,31 +808,50 @@ function bindInteractiveWidgets(): void {
       if (sfxEl) {
         gsap.fromTo(
           sfxEl,
-          { scale: 0.62, rotation: 14, opacity: 0.2 },
+          { scale: isCritical ? 0.5 : 0.62, rotation: -14, opacity: 0.1 },
           {
-            scale: 1,
-            rotation: 4,
+            scale: isCritical ? 1.12 : 1,
+            rotation: -4,
             opacity: 1,
-            duration: 0.62,
-            ease: 'back.out(1.6)',
+            delay: 0.34,
+            duration: 0.52,
+            ease: 'back.out(1.8)',
             overwrite: 'auto',
           }
         );
       }
 
+      if (spotlightTimer !== null) {
+        window.clearTimeout(spotlightTimer);
+      }
+      spotlightTimer = window.setTimeout(() => {
+        fireRippleLines();
+        applyHonorSpotlight(targetIdx, isCritical, true);
+        spotlightTimer = null;
+      }, 360);
+
       gsap.fromTo(
         scrollState,
-        { spinBoost: 1.45 },
+        { spinBoost: isCritical ? -1.85 : -1.45 },
         { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
       );
     };
 
+    const handleManualRoll = (): void => {
+      playDiceRoll(true);
+    };
+
+    const handleAutoRoll = (): void => {
+      playDiceRoll(false);
+    };
+
     if (handBtn) {
-      handBtn.addEventListener('click', playDiceRoll, { signal });
+      handBtn.addEventListener('click', handleManualRoll, { signal });
     }
     if (rollBtn) {
-      rollBtn.addEventListener('click', playDiceRoll, { signal });
+      rollBtn.addEventListener('click', handleManualRoll, { signal });
     }
+    window.addEventListener('dice-auto-trigger', handleAutoRoll, { signal });
   }
 
   const heroDeck = document.querySelector<HTMLElement>('[data-hero-photo-deck]');
@@ -689,12 +909,13 @@ function bindInteractiveWidgets(): void {
         const caption = activeCard.dataset.photoCaption ?? '';
         const artTitle = activeCard.dataset.photoArt ?? '';
         counterEl.textContent = flippedStates[activeIdx]
-          ? `${suit} ${swiss} · ART // ${artTitle}`
-          : `${suit} ${swiss} · ${caption}`;
+          ? `${suit} ${swiss} Â· ART // ${artTitle}`
+          : `${suit} ${swiss} Â· ${caption}`;
       }
     };
 
     const toggleFrontFlip = (): void => {
+      playSfx('card-flip');
       flippedStates[activeIdx] = !flippedStates[activeIdx];
       syncCounterAndFlipUI(false);
       if (canMotion()) {
@@ -707,6 +928,7 @@ function bindInteractiveWidgets(): void {
     };
 
     const toggleAllFlip = (): void => {
+      playSfx('card-flip');
       const nextAll = !flippedStates.every(Boolean);
       for (let i = 0; i < flippedStates.length; i += 1) {
         flippedStates[i] = nextAll;
@@ -742,6 +964,7 @@ function bindInteractiveWidgets(): void {
       syncCounterAndFlipUI(false);
 
       if (pulse && canMotion()) {
+        playSfx('card-swap');
         gsap.fromTo(
           scrollState,
           { spinBoost: 0.72 },
@@ -765,18 +988,38 @@ function bindInteractiveWidgets(): void {
 
       if (finePointer) {
         const tilt = card.querySelector<HTMLElement>('[data-poker-tilt]');
+        let tiltRect: DOMRect | null = null;
+        const invalidateTiltRect = (): void => {
+          tiltRect = null;
+        };
+        window.addEventListener('scroll', invalidateTiltRect, { signal, passive: true });
+        window.addEventListener('resize', invalidateTiltRect, { signal, passive: true });
+
+        card.addEventListener(
+          'pointerenter',
+          () => {
+            if (!tilt || !canMotion() || card.dataset.slot !== 'front') {
+              return;
+            }
+            tiltRect = tilt.getBoundingClientRect();
+          },
+          { signal, passive: true }
+        );
+
         card.addEventListener(
           'pointermove',
           (event: PointerEvent) => {
             if (!tilt || !canMotion() || card.dataset.slot !== 'front') {
               return;
             }
-            const rect = tilt.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) {
+            if (!tiltRect) {
+              tiltRect = tilt.getBoundingClientRect();
+            }
+            if (tiltRect.width <= 0 || tiltRect.height <= 0) {
               return;
             }
-            const relX = gsap.utils.clamp(0, 1, (event.clientX - rect.left) / rect.width);
-            const relY = gsap.utils.clamp(0, 1, (event.clientY - rect.top) / rect.height);
+            const relX = gsap.utils.clamp(0, 1, (event.clientX - tiltRect.left) / tiltRect.width);
+            const relY = gsap.utils.clamp(0, 1, (event.clientY - tiltRect.top) / tiltRect.height);
             const ry = (relX - 0.5) * 9;
             const rx = (0.5 - relY) * 9;
             tilt.style.setProperty('--card-mx', `${(relX * 100).toFixed(1)}%`);
@@ -790,6 +1033,7 @@ function bindInteractiveWidgets(): void {
         card.addEventListener(
           'pointerleave',
           () => {
+            tiltRect = null;
             resetBodyTilt(card);
           },
           { signal, passive: true }
@@ -852,7 +1096,7 @@ function bindInteractiveWidgets(): void {
       const runwayTop = tvRunway.getBoundingClientRect().top + window.scrollY;
       const targetY =
         runwayTop + Math.max(0, tvRunway.offsetHeight - window.innerHeight) * 0.85;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      scrollPageTo(targetY);
       gsap.fromTo(
         scrollState,
         { spinBoost: 1.1 },
@@ -870,8 +1114,7 @@ function bindInteractiveWidgets(): void {
       }
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
-        const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 76);
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        scrollPageTo(targetEl, { offset: -76 });
       }
     };
 
@@ -884,7 +1127,7 @@ function bindInteractiveWidgets(): void {
         code: 'CH 01',
         tag: 'CH 01 // HERO',
         osd: 'CH 01 // HABIBDEV',
-        kicker: 'CH 01 // 序章',
+        kicker: 'CH 01 // åºç« ',
         title: 'HERO BROADCAST',
         desc: 'Live portfolio overview & interactive poker deck.',
         tags: ['HERO', 'PROFILE', 'RESUME'],
@@ -894,7 +1137,7 @@ function bindInteractiveWidgets(): void {
         code: 'CH 02',
         tag: 'CH 02 // WORK',
         osd: 'CH 02 // WORK',
-        kicker: 'CH 02 // 制作実績',
+        kicker: 'CH 02 // åˆ¶ä½œå®Ÿç¸¾',
         title: 'SELECTED WORK',
         desc: 'Shipped full-stack, mobile offline-first & AI systems.',
         tags: ['SIAGAPADANG', 'EVA', 'FACULTYWARE'],
@@ -904,17 +1147,17 @@ function bindInteractiveWidgets(): void {
         code: 'CH 03',
         tag: 'CH 03 // STACK',
         osd: 'CH 03 // STACK',
-        kicker: 'CH 03 // 技術構成',
+        kicker: 'CH 03 // æŠ€è¡“æ§‹æˆ',
         title: 'TECHNICAL STACK',
         desc: 'Languages, frameworks, databases & systems tooling.',
-        tags: ['TYPESCRIPT', 'RUST · TAURI', 'KOTLIN'],
+        tags: ['TYPESCRIPT', 'RUST Â· TAURI', 'KOTLIN'],
         targetId: 'stack',
       },
       {
         code: 'CH 04',
         tag: 'CH 04 // LAB',
         osd: 'CH 04 // LAB',
-        kicker: 'CH 04 // 研究実績',
+        kicker: 'CH 04 // ç ”ç©¶å®Ÿç¸¾',
         title: 'HONORS & LAB',
         desc: 'Laboratory of Systems Development UNAND & awards.',
         tags: ['LSD UNAND', 'GEMASTIK', 'RESEARCH'],
@@ -924,17 +1167,17 @@ function bindInteractiveWidgets(): void {
         code: 'CH 05',
         tag: 'CH 05 // LOG',
         osd: 'CH 05 // LOG',
-        kicker: 'CH 05 // 経歴記録',
+        kicker: 'CH 05 // çµŒæ­´è¨˜éŒ²',
         title: 'EXPERIENCE LOG',
         desc: 'Academic journey, lab leadership & engineering milestones.',
-        tags: ['UNAND', 'FULL-STACK', '2024–2026'],
+        tags: ['UNAND', 'FULL-STACK', '2024â€“2026'],
         targetId: 'log',
       },
       {
         code: 'CH 06',
         tag: 'CH 06 // CONNECT',
         osd: 'CH 06 // CONNECT',
-        kicker: 'CH 06 // 連絡窓口',
+        kicker: 'CH 06 // é€£çµ¡çª“å£',
         title: 'NOTES & CONNECT',
         desc: 'Engineering essays, GitHub, email & direct channels.',
         tags: ['NOTES', 'GITHUB', 'CONTACT'],
@@ -1144,6 +1387,8 @@ function bindInteractiveWidgets(): void {
     };
 
     const handleChannelCycle = (): void => {
+      playSfx('dial');
+      playSfx('static');
       channelIdx = (channelIdx + 1) % channels.length;
       chAngle += 60;
       rotateDial(chDial, chAngle);
@@ -1160,7 +1405,7 @@ function bindInteractiveWidgets(): void {
         audioDial.dataset.active = playing ? 'true' : 'false';
       }
       if (audioTag) {
-        audioTag.textContent = playing ? `BGM // ${trackNum} ♪` : 'BGM // PLAY';
+        audioTag.textContent = playing ? `BGM // ${trackNum} â™ª` : 'BGM // PLAY';
         audioTag.dataset.active = playing ? 'true' : 'false';
       }
       if (audioOsd) {
@@ -1185,11 +1430,12 @@ function bindInteractiveWidgets(): void {
         }
       }
       if (audioLabel) {
-        audioLabel.textContent = playing ? `♪ ${track.lcdTitle}` : '♪ AUDIO OFF';
+        audioLabel.textContent = playing ? `â™ª ${track.lcdTitle}` : 'â™ª AUDIO OFF';
       }
     };
 
     const handleAudioDial = (): void => {
+      playSfx('dial');
       audioAngle += 90;
       rotateDial(audioDial, audioAngle);
       triggerCrtFlicker();
@@ -1214,6 +1460,7 @@ function bindInteractiveWidgets(): void {
     };
 
     const handleThemeDial = (): void => {
+      playSfx('dial');
       themeAngle += 180;
       rotateDial(themeDial, themeAngle);
       const nextTheme = toggleThemeMode();
@@ -1234,6 +1481,8 @@ function bindInteractiveWidgets(): void {
     chResetBtn?.addEventListener(
       'click',
       () => {
+        playSfx('dial');
+        playSfx('static');
         channelIdx = 0;
         chAngle += 60;
         rotateDial(chDial, chAngle);
@@ -1267,15 +1516,18 @@ function readRouteMode(): RouteMode {
 }
 
 function updateSkySwatch(progress: number): void {
-  const swatchSteps = document.querySelectorAll<HTMLElement>('[data-swatch-step]');
-  if (swatchSteps.length === 0) {
+  if (cachedSwatchSteps.length === 0) {
     return;
   }
 
   const clamped = gsap.utils.clamp(0, 1, progress);
-  const activeIdx = Math.min(swatchSteps.length - 1, Math.floor(clamped * swatchSteps.length));
+  const activeIdx = Math.min(cachedSwatchSteps.length - 1, Math.floor(clamped * cachedSwatchSteps.length));
+  if (activeIdx === lastSwatchIdx) {
+    return;
+  }
+  lastSwatchIdx = activeIdx;
 
-  swatchSteps.forEach((stepEl, index) => {
+  cachedSwatchSteps.forEach((stepEl, index) => {
     stepEl.classList.toggle('is-active', index === activeIdx);
   });
 }
@@ -1337,6 +1589,81 @@ function showThemeToast(message: string): void {
   }, 2400);
 }
 
+function bindSfxToggles(): void {
+  sfxToggleAbort?.abort();
+  sfxToggleAbort = new AbortController();
+
+  syncSfxToggleButtons();
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sfx-toggle]');
+  for (const btn of buttons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const next = toggleSfx();
+        if (next) {
+          playSfx('ui-click');
+        }
+        showThemeToast(next ? 'SFX // TACTILE ON' : 'SFX // MUTED');
+      },
+      { signal: sfxToggleAbort.signal }
+    );
+  }
+}
+
+function setupLiveWibClock(): () => void {
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-live-wib-clock]'));
+  if (nodes.length === 0) {
+    return () => {};
+  }
+
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  const renderClock = (): void => {
+    const label = `${formatter.format(new Date())} WIB`;
+    for (const node of nodes) {
+      if (node.textContent !== label) {
+        node.textContent = label;
+      }
+    }
+  };
+
+  let intervalId: number | null = null;
+  const startTimer = (): void => {
+    if (intervalId !== null || document.hidden) {
+      return;
+    }
+    renderClock();
+    intervalId = window.setInterval(renderClock, 1000);
+  };
+  const stopTimer = (): void => {
+    if (intervalId !== null) {
+      window.clearInterval(intervalId);
+      intervalId = null;
+    }
+  };
+  const onVis = (): void => {
+    if (document.hidden) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  };
+
+  startTimer();
+  document.addEventListener('visibilitychange', onVis);
+
+  return () => {
+    stopTimer();
+    document.removeEventListener('visibilitychange', onVis);
+  };
+}
+
 function bindThemeToggles(): void {
   themeToggleAbort?.abort();
   themeToggleAbort = new AbortController();
@@ -1354,7 +1681,7 @@ function bindThemeToggles(): void {
           { spinBoost: 0, duration: 0.7, ease: 'power3.out', overwrite: 'auto' }
         );
         showThemeToast(
-          next === 'dark' ? '☾ THEME // MIDNIGHT DARK' : '☀ THEME // ICE-SILVER LIGHT'
+          next === 'dark' ? 'â˜¾ THEME // MIDNIGHT DARK' : 'â˜€ THEME // ICE-SILVER LIGHT'
         );
       },
       { signal: themeToggleAbort.signal }
@@ -1537,11 +1864,17 @@ function setNavSectionActive(activeId: string | null): void {
   for (const link of navLinks) {
     link.classList.toggle('is-active', activeId !== null && link.dataset.navSection === activeId);
   }
+  const activeChannel = activeId ?? 'hero';
+  const channelButtons = document.querySelectorAll<HTMLButtonElement>('[data-channel-btn]');
+  for (const btn of channelButtons) {
+    btn.dataset.active = btn.dataset.channelBtn === activeChannel ? 'true' : 'false';
+  }
 }
 
 function setupActiveNavScrollSpy(skipWork = false): () => void {
   const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
-  if (navLinks.length === 0) {
+  const channelButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-channel-btn]'));
+  if (navLinks.length === 0 && channelButtons.length === 0) {
     return () => {};
   }
 
@@ -1551,11 +1884,16 @@ function setupActiveNavScrollSpy(skipWork = false): () => void {
   }
 
   const triggers: ScrollTrigger[] = [];
+  const sectionIds = new Set<string>();
   for (const link of navLinks) {
     const sectionId = link.dataset.navSection;
-    if (!sectionId || (skipWork && sectionId === 'work')) {
-      continue;
+    if (sectionId && !(skipWork && sectionId === 'work')) {
+      sectionIds.add(sectionId);
     }
+  }
+  sectionIds.add('highlights');
+
+  for (const sectionId of sectionIds) {
     const sectionEl = document.getElementById(sectionId);
     if (!sectionEl) {
       continue;
@@ -1577,8 +1915,8 @@ function setupActiveNavScrollSpy(skipWork = false): () => void {
         trigger: heroEl,
         start: 'top top',
         end: 'bottom 45%',
-        onEnter: () => setNavSectionActive(null),
-        onEnterBack: () => setNavSectionActive(null),
+        onEnter: () => setNavSectionActive('hero'),
+        onEnterBack: () => setNavSectionActive('hero'),
       })
     );
   }
@@ -1594,32 +1932,32 @@ function setupActiveNavScrollSpy(skipWork = false): () => void {
 function resolveRouteBadge(pathname: string): RouteBadgeInfo {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   if (normalized === '/') {
-    return { kicker: 'INDEX // 00', title: 'OVERVIEW', jp: '序章' };
+    return { kicker: 'INDEX // 00', title: 'OVERVIEW', jp: 'åºç« ' };
   }
   if (normalized === '/work/siagapadang') {
-    return { kicker: 'CASE // ①', title: 'SIAGAPADANG', jp: '経路探索' };
+    return { kicker: 'CASE // â‘ ', title: 'SIAGAPADANG', jp: 'çµŒè·¯æŽ¢ç´¢' };
   }
   if (normalized === '/work/eva') {
-    return { kicker: 'CASE // ②', title: 'EVA ASSISTANT', jp: '記憶基盤' };
+    return { kicker: 'CASE // â‘¡', title: 'EVA ASSISTANT', jp: 'è¨˜æ†¶åŸºç›¤' };
   }
   if (normalized === '/work/portal-proteksi-tanaman') {
-    return { kicker: 'CASE // ③', title: 'PORTAL UNAND', jp: '学術基盤' };
+    return { kicker: 'CASE // â‘¢', title: 'PORTAL UNAND', jp: 'å­¦è¡“åŸºç›¤' };
   }
   if (normalized === '/work/facultyware') {
-    return { kicker: 'CASE // ④', title: 'FACULTYWARE', jp: '業務設計' };
+    return { kicker: 'CASE // â‘£', title: 'FACULTYWARE', jp: 'æ¥­å‹™è¨­è¨ˆ' };
   }
   if (normalized === '/notes') {
-    return { kicker: 'ARCHIVE // NOTES', title: 'ENGINEERING NOTES', jp: '技術記録' };
+    return { kicker: 'ARCHIVE // NOTES', title: 'ENGINEERING NOTES', jp: 'æŠ€è¡“è¨˜éŒ²' };
   }
   if (normalized.startsWith('/notes/')) {
     const slug = normalized.slice('/notes/'.length);
     return {
       kicker: 'NOTE // LOG',
       title: slug.toUpperCase().replace(/-/g, ' ').slice(0, 26),
-      jp: '技術記録',
+      jp: 'æŠ€è¡“è¨˜éŒ²',
     };
   }
-  return { kicker: 'ROUTE // TRANSFER', title: 'HABIBDEV.SITE', jp: '移動中' };
+  return { kicker: 'ROUTE // TRANSFER', title: 'HABIBDEV.SITE', jp: 'ç§»å‹•ä¸­' };
 }
 
 function waitMs(durationMs: number): Promise<void> {
@@ -1782,6 +2120,14 @@ function setupHeroTvZoom(): () => void {
   let targetScale = 1;
   let heroMinScale = 0.58;
   let lastAppliedP = -1;
+  let portalExpanded = false;
+  let cachedStageRect = { left: 0, top: 0, width: 1, height: 1 };
+  let cachedShellBounds = { left: 0, right: 0, top: 0, bottom: 0 };
+  let lastTiltNx = Number.NaN;
+  let lastTiltNy = Number.NaN;
+  let lastTiltP = -1;
+  let lastGradNx = Number.NaN;
+  let lastGradNy = Number.NaN;
 
   const canTilt = window.matchMedia('(pointer: fine)').matches;
   const liquidSvg = backdrop?.querySelector<SVGSVGElement>('[data-tv-liquid-svg]') ?? null;
@@ -1842,7 +2188,7 @@ function setupHeroTvZoom(): () => void {
   const mapClientToSvg = (
     clientX: number,
     clientY: number,
-    rect: DOMRect
+    rect: { left: number; top: number; width: number; height: number }
   ): { x: number; y: number } => {
     const scale = Math.max(rect.width / 1440, rect.height / 900);
     const drawnW = 1440 * scale;
@@ -1856,6 +2202,17 @@ function setupHeroTvZoom(): () => void {
   };
 
   const syncTilt = (): void => {
+    if (
+      Math.abs(curNx - lastTiltNx) < 0.0005 &&
+      Math.abs(curNy - lastTiltNy) < 0.0005 &&
+      Math.abs(lastAppliedP - lastTiltP) < 0.0005
+    ) {
+      return;
+    }
+    lastTiltNx = curNx;
+    lastTiltNy = curNy;
+    lastTiltP = lastAppliedP;
+
     const tiltFactor = gsap.utils.clamp(0, 1, 1 - Math.max(0, lastAppliedP) / 0.14);
     if (tiltFactor <= 0.005) {
       if (unit) {
@@ -1888,7 +2245,7 @@ function setupHeroTvZoom(): () => void {
   };
 
   const shouldRunLiquidLoop = (): boolean =>
-    !document.hidden && lastAppliedP < 0.45 && (liquidSvg !== null || canTilt);
+    !document.hidden && lastAppliedP < 0.02 && (liquidSvg !== null || canTilt);
 
   const tickLiquid = (now: number): void => {
     liquidRafId = null;
@@ -1994,21 +2351,28 @@ function setupHeroTvZoom(): () => void {
       );
     }
 
-    if (gradDrop) {
-      gradDrop.setAttribute('cx', `${(34 + curNx * 20).toFixed(1)}%`);
-      gradDrop.setAttribute('cy', `${(28 + curNy * 18).toFixed(1)}%`);
-    }
-    if (gradA) {
-      gradA.setAttribute('x1', `${(curNx * 22).toFixed(1)}%`);
-      gradA.setAttribute('y1', `${(curNy * 18).toFixed(1)}%`);
-      gradA.setAttribute('x2', `${(100 - curNx * 16).toFixed(1)}%`);
-      gradA.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
-    }
-    if (gradB) {
-      gradB.setAttribute('x1', `${(100 - curNx * 20).toFixed(1)}%`);
-      gradB.setAttribute('y1', `${(curNy * 16).toFixed(1)}%`);
-      gradB.setAttribute('x2', `${(curNx * 18).toFixed(1)}%`);
-      gradB.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
+    if (
+      Math.abs(curNx - lastGradNx) > 0.002 ||
+      Math.abs(curNy - lastGradNy) > 0.002
+    ) {
+      lastGradNx = curNx;
+      lastGradNy = curNy;
+      if (gradDrop) {
+        gradDrop.setAttribute('cx', `${(34 + curNx * 20).toFixed(1)}%`);
+        gradDrop.setAttribute('cy', `${(28 + curNy * 18).toFixed(1)}%`);
+      }
+      if (gradA) {
+        gradA.setAttribute('x1', `${(curNx * 22).toFixed(1)}%`);
+        gradA.setAttribute('y1', `${(curNy * 18).toFixed(1)}%`);
+        gradA.setAttribute('x2', `${(100 - curNx * 16).toFixed(1)}%`);
+        gradA.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
+      }
+      if (gradB) {
+        gradB.setAttribute('x1', `${(100 - curNx * 20).toFixed(1)}%`);
+        gradB.setAttribute('y1', `${(curNy * 16).toFixed(1)}%`);
+        gradB.setAttribute('x2', `${(curNx * 18).toFixed(1)}%`);
+        gradB.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
+      }
     }
 
     if (cursorOrb) {
@@ -2043,7 +2407,7 @@ function setupHeroTvZoom(): () => void {
       orbTargetOpacity = 0;
       return;
     }
-    const rect = stage.getBoundingClientRect();
+    const rect = cachedStageRect.width > 1 ? cachedStageRect : stage.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
@@ -2064,12 +2428,11 @@ function setupHeroTvZoom(): () => void {
     pointerSvgY = mapped.y;
     pointerActive = true;
 
-    const shellRect = shell.getBoundingClientRect();
     const insideTv =
-      e.clientX >= shellRect.left - 12 &&
-      e.clientX <= shellRect.right + 12 &&
-      e.clientY >= shellRect.top - 12 &&
-      e.clientY <= shellRect.bottom + 12;
+      e.clientX >= cachedShellBounds.left - 12 &&
+      e.clientX <= cachedShellBounds.right + 12 &&
+      e.clientY >= cachedShellBounds.top - 12 &&
+      e.clientY <= cachedShellBounds.bottom + 12;
     const targetEl = e.target instanceof Element ? e.target : null;
     const overControl = Boolean(targetEl?.closest('button, a'));
     orbTargetOpacity = !insideTv && !overControl ? 0.88 : 0;
@@ -2095,7 +2458,7 @@ function setupHeroTvZoom(): () => void {
     if (targetEl?.closest('button, a, [data-tv-channel-screen]')) {
       return;
     }
-    const rect = stage.getBoundingClientRect();
+    const rect = cachedStageRect.width > 1 ? cachedStageRect : stage.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
@@ -2156,12 +2519,33 @@ function setupHeroTvZoom(): () => void {
     }
     shell.style.transform = 'none';
     shell.style.transformOrigin = '0 0';
+    portal.style.left = '0px';
+    portal.style.top = '0px';
+    portal.style.width = '100%';
+    portal.style.height = '100%';
+    portal.style.borderRadius = '0px';
+    portal.style.overflow = 'visible';
+    portal.style.transform = 'none';
+    heroContent.style.width = '';
     heroContent.style.transform = 'none';
 
     const stageRect = stage.getBoundingClientRect();
     const shellRect = shell.getBoundingClientRect();
     const apRect = aperture.getBoundingClientRect();
     const contentRect = heroContent.getBoundingClientRect();
+
+    cachedStageRect = {
+      left: stageRect.left,
+      top: stageRect.top,
+      width: Math.max(stageRect.width, 1),
+      height: Math.max(stageRect.height, 1),
+    };
+    cachedShellBounds = {
+      left: shellRect.left,
+      right: shellRect.right,
+      top: shellRect.top,
+      bottom: shellRect.bottom,
+    };
 
     vw = Math.max(stageRect.width, 1);
     vh = Math.max(stageRect.height, 1);
@@ -2187,14 +2571,17 @@ function setupHeroTvZoom(): () => void {
     );
 
     if (crtFx) {
-      crtFx.style.left = `${apLeft}px`;
-      crtFx.style.top = `${apTop}px`;
-      crtFx.style.right = 'auto';
-      crtFx.style.bottom = 'auto';
-      crtFx.style.width = `${apW}px`;
-      crtFx.style.height = `${apH}px`;
-      crtFx.style.transformOrigin = 'center center';
+      crtFx.style.left = '0px';
+      crtFx.style.top = '0px';
+      crtFx.style.right = '0px';
+      crtFx.style.bottom = '0px';
+      crtFx.style.width = '100%';
+      crtFx.style.height = '100%';
+      crtFx.style.transform = 'none';
     }
+
+    heroContent.style.width = `${vw}px`;
+    portalExpanded = false;
 
     if (unit) {
       unit.style.transform = prevUnitTransform;
@@ -2227,31 +2614,44 @@ function setupHeroTvZoom(): () => void {
       shellInner.style.filter = t > 0.28 ? 'none' : '';
     }
 
-    if (t >= 0.992) {
-      portal.style.clipPath = 'none';
-    } else {
-      const curW = apW * tvScale;
-      const curH = apH * tvScale;
-      const top = Math.max(0, curCy - curH / 2);
-      const right = Math.max(0, vw - (curCx + curW / 2));
-      const bottom = Math.max(0, vh - (curCy + curH / 2));
-      const left = Math.max(0, curCx - curW / 2);
-      const radius = 26 * (1 - t);
-      portal.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px round ${radius.toFixed(1)}px)`;
-    }
-
     const scaleT = gsap.utils.clamp(0, 1, t / 0.84);
-    if (scaleT >= 0.995) {
-      heroContent.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+    if (t >= 0.992) {
+      if (!portalExpanded || force) {
+        portalExpanded = true;
+        portal.style.left = '0px';
+        portal.style.top = '0px';
+        portal.style.right = '0px';
+        portal.style.bottom = '0px';
+        portal.style.width = '100%';
+        portal.style.height = '100%';
+        portal.style.borderRadius = '0px';
+        portal.style.overflow = 'visible';
+        portal.style.transform = 'none';
+      }
+      heroContent.style.transform = 'none';
     } else {
+      if (portalExpanded || force) {
+        portalExpanded = false;
+        portal.style.left = `${apLeft.toFixed(1)}px`;
+        portal.style.top = `${apTop.toFixed(1)}px`;
+        portal.style.right = 'auto';
+        portal.style.bottom = 'auto';
+        portal.style.width = `${apW.toFixed(1)}px`;
+        portal.style.height = `${apH.toFixed(1)}px`;
+        portal.style.borderRadius = '26px';
+        portal.style.overflow = 'hidden';
+        portal.style.transformOrigin = 'center center';
+      }
+      portal.style.transform = `translate3d(${(curCx - apCx).toFixed(2)}px, ${(curCy - apCy).toFixed(2)}px, 0) scale(${tvScale.toFixed(4)})`;
       const heroScale = heroMinScale + (1 - heroMinScale) * scaleT;
-      heroContent.style.transform = `translate3d(${(curCx - vw / 2).toFixed(1)}px, ${(curCy - vh / 2).toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
+      const innerScale = heroScale / Math.max(tvScale, 0.001);
+      heroContent.style.transform = `scale(${innerScale.toFixed(4)})`;
     }
 
     const fxOpacity = gsap.utils.clamp(0, 1, 1 - Math.max(0, t - 0.42) / 0.42);
     if (crtFx) {
-      crtFx.style.transform = `translate3d(${(curCx - apCx).toFixed(1)}px, ${(curCy - apCy).toFixed(1)}px, 0) scale(${tvScale.toFixed(4)})`;
       crtFx.style.opacity = fxOpacity.toFixed(3);
+      crtFx.style.visibility = fxOpacity <= 0.005 ? 'hidden' : 'visible';
     }
     if (screenBg) {
       screenBg.style.opacity = fxOpacity.toFixed(3);
@@ -2291,7 +2691,7 @@ function setupHeroTvZoom(): () => void {
       trigger: runway,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.42,
+      scrub: isSmoothScrollActive() ? true : 0.42,
       onRefresh: (self) => {
         measure();
         zoomProxy.p = self.progress;
@@ -2352,6 +2752,8 @@ function setupHeroTvZoom(): () => void {
       el.style.removeProperty('opacity');
       el.style.removeProperty('visibility');
       el.style.removeProperty('clip-path');
+      el.style.removeProperty('border-radius');
+      el.style.removeProperty('overflow');
       el.style.removeProperty('pointer-events');
       el.style.removeProperty('left');
       el.style.removeProperty('top');
@@ -2377,9 +2779,9 @@ function setupShotWorkHorizontal(): () => void {
   const sfxEl = runway?.querySelector<HTMLElement>('[data-shot-sfx]');
   const unifiedFlash = runway?.querySelector<HTMLElement>('[data-shot-unified-flash]');
   const unifiedBeam = runway?.querySelector<HTMLElement>('[data-shot-unified-beam]');
-  const revealIndigo = runway?.querySelector<SVGElement>('[data-shot-reveal="indigo"]');
-  const revealCyan = runway?.querySelector<SVGElement>('[data-shot-reveal="cyan"]');
-  const revealYellow = runway?.querySelector<SVGElement>('[data-shot-reveal="yellow"]');
+  const revealIndigo = runway?.querySelector<HTMLElement>('[data-shot-reveal="indigo"]');
+  const revealCyan = runway?.querySelector<HTMLElement>('[data-shot-reveal="cyan"]');
+  const revealYellow = runway?.querySelector<HTMLElement>('[data-shot-reveal="yellow"]');
   const corridorParallax = runway?.querySelector<HTMLElement>('[data-corridor-parallax]');
   const evacRoute = runway?.querySelector<SVGGeometryElement>('[data-evac-route]');
   const hudFill = runway?.querySelector<HTMLElement>('[data-work-hud-fill]');
@@ -2395,7 +2797,7 @@ function setupShotWorkHorizontal(): () => void {
   const totalCards = cardSlots.length;
   const cardTitles = cardSlots.map((slot, idx) => {
     const title = slot.dataset.projectTitle?.trim() || `PROJECT ${idx + 1}`;
-    return `${String(idx + 1).padStart(2, '0')} / ${String(totalCards).padStart(2, '0')} · ${title}`;
+    return `${String(idx + 1).padStart(2, '0')} / ${String(totalCards).padStart(2, '0')} Â· ${title}`;
   });
 
   if (evacRoute) {
@@ -2408,6 +2810,7 @@ function setupShotWorkHorizontal(): () => void {
   let cardCenters: number[] = [];
   let lastActiveIdx = -1;
   let workNavActive = false;
+  const workNavLink = document.querySelector<HTMLAnchorElement>('[data-nav-section="work"]');
   let autoShotTl: gsap.core.Timeline | null = null;
 
   const setPreShotState = (): void => {
@@ -2418,13 +2821,13 @@ function setupShotWorkHorizontal(): () => void {
       gsap.set(sfxEl, { scale: 0.54, rotation: -14, opacity: 0 });
     }
     if (revealIndigo) {
-      gsap.set(revealIndigo, { x: -4400 });
+      gsap.set(revealIndigo, { scaleX: 0, opacity: 0.15 });
     }
     if (revealCyan) {
-      gsap.set(revealCyan, { x: -4400 });
+      gsap.set(revealCyan, { scaleX: 0, opacity: 0.15 });
     }
     if (revealYellow) {
-      gsap.set(revealYellow, { x: -4400 });
+      gsap.set(revealYellow, { scaleX: 0, opacity: 0.15 });
     }
     if (gunBtn) {
       gsap.set(gunBtn, { x: 0, rotation: 0 });
@@ -2439,13 +2842,13 @@ function setupShotWorkHorizontal(): () => void {
       gsap.set(sfxEl, { scale: 1, rotation: -4, opacity: 1 });
     }
     if (revealIndigo) {
-      gsap.set(revealIndigo, { x: 0 });
+      gsap.set(revealIndigo, { scaleX: 1, opacity: 1 });
     }
     if (revealCyan) {
-      gsap.set(revealCyan, { x: 0 });
+      gsap.set(revealCyan, { scaleX: 1, opacity: 1 });
     }
     if (revealYellow) {
-      gsap.set(revealYellow, { x: 0 });
+      gsap.set(revealYellow, { scaleX: 1, opacity: 1 });
     }
     if (gunBtn) {
       gsap.set(gunBtn, { x: 0, rotation: 0 });
@@ -2465,13 +2868,13 @@ function setupShotWorkHorizontal(): () => void {
 
     const tl = gsap.timeline();
     if (revealYellow) {
-      tl.to(revealYellow, { x: -4400, duration: 0.62, ease: 'power3.in' }, 0);
+      tl.to(revealYellow, { scaleX: 0, opacity: 0.15, duration: 0.62, ease: 'power3.in' }, 0);
     }
     if (revealCyan) {
-      tl.to(revealCyan, { x: -4400, duration: 0.68, ease: 'power3.in' }, 0.08);
+      tl.to(revealCyan, { scaleX: 0, opacity: 0.15, duration: 0.68, ease: 'power3.in' }, 0.08);
     }
     if (revealIndigo) {
-      tl.to(revealIndigo, { x: -4400, duration: 0.72, ease: 'power3.in' }, 0.16);
+      tl.to(revealIndigo, { scaleX: 0, opacity: 0.15, duration: 0.72, ease: 'power3.in' }, 0.16);
     }
     if (sfxEl) {
       tl.to(
@@ -2541,13 +2944,13 @@ function setupShotWorkHorizontal(): () => void {
       );
     }
     if (revealIndigo) {
-      tl.to(revealIndigo, { x: 0, duration: 1.45, ease: 'power3.out' }, 0.06);
+      tl.to(revealIndigo, { scaleX: 1, opacity: 1, duration: 1.45, ease: 'power3.out' }, 0.06);
     }
     if (revealCyan) {
-      tl.to(revealCyan, { x: 0, duration: 1.55, ease: 'power3.out' }, 0.22);
+      tl.to(revealCyan, { scaleX: 1, opacity: 1, duration: 1.55, ease: 'power3.out' }, 0.22);
     }
     if (revealYellow) {
-      tl.to(revealYellow, { x: 0, duration: 1.65, ease: 'power3.out' }, 0.38);
+      tl.to(revealYellow, { scaleX: 1, opacity: 1, duration: 1.65, ease: 'power3.out' }, 0.38);
     }
 
     autoShotTl = tl;
@@ -2631,7 +3034,7 @@ function setupShotWorkHorizontal(): () => void {
       trigger: runway,
       start: 'top 86%',
       end: 'top top',
-      scrub: 0.7,
+      scrub: isSmoothScrollActive() ? true : 0.7,
     },
   });
 
@@ -2665,7 +3068,7 @@ function setupShotWorkHorizontal(): () => void {
       trigger: runway,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.9,
+      scrub: isSmoothScrollActive() ? true : 0.9,
       invalidateOnRefresh: true,
       onLeave: () => {
         if (workNavActive) {
@@ -2687,11 +3090,7 @@ function setupShotWorkHorizontal(): () => void {
           workNavActive = shouldBeActive;
           if (shouldBeActive) {
             setNavSectionActive('work');
-          } else if (
-            document
-              .querySelector<HTMLAnchorElement>('[data-nav-section="work"]')
-              ?.classList.contains('is-active')
-          ) {
+          } else if (workNavLink?.classList.contains('is-active')) {
             setNavSectionActive(null);
           }
         }
@@ -2745,11 +3144,11 @@ function setupShotWorkHorizontal(): () => void {
   if (workHeading) {
     horizTl.fromTo(
       workHeading,
-      { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', x: -24, skewX: -6 },
+      { y: 20, x: -12, opacity: 0 },
       {
-        clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+        y: 0,
         x: 0,
-        skewX: 0,
+        opacity: 1,
         duration: 0.12,
         ease: 'expo.out',
       },
@@ -2911,9 +3310,40 @@ function setupExperienceFocusRail(): () => void {
   };
 }
 
+function setupOffscreenAnimationPauser(): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    return () => {};
+  }
+  const ribbons = Array.from(document.querySelectorAll<HTMLElement>('.persona-ribbon'));
+  if (ribbons.length === 0) {
+    return () => {};
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.target instanceof HTMLElement) {
+          entry.target.dataset.offscreen = entry.isIntersecting ? 'false' : 'true';
+        }
+      }
+    },
+    { rootMargin: '120px 0px' }
+  );
+  for (const ribbon of ribbons) {
+    observer.observe(ribbon);
+  }
+  return () => {
+    observer.disconnect();
+    for (const ribbon of ribbons) {
+      delete ribbon.dataset.offscreen;
+    }
+  };
+}
+
 export function initScrollChoreography(): () => void {
   syncPerfToggleButton();
   const routeMode = readRouteMode();
+  cachedSwatchSteps = Array.from(document.querySelectorAll<HTMLElement>('[data-swatch-step]'));
+  lastSwatchIdx = -1;
 
   if (getPerfMode() === 'lite') {
     delete document.documentElement.dataset.tvNavHidden;
@@ -2922,6 +3352,7 @@ export function initScrollChoreography(): () => void {
   }
 
   let cleaned = false;
+  const cleanupOffscreenPauser = setupOffscreenAnimationPauser();
   const mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -2939,7 +3370,7 @@ export function initScrollChoreography(): () => void {
             trigger: document.documentElement,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.25,
+            scrub: true,
           },
         }
       );
@@ -2952,17 +3383,17 @@ export function initScrollChoreography(): () => void {
       gsap.fromTo(
         heading,
         {
-          clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
-          x: -24,
-          skewX: -6,
+          y: 20,
+          x: -12,
+          opacity: 0,
         },
         {
-          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+          y: 0,
           x: 0,
-          skewX: 0,
-          duration: 0.68,
+          opacity: 1,
+          duration: 0.62,
           ease: 'expo.out',
-          clearProps: 'clipPath,transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: heading,
             start: 'top 90%',
@@ -3133,94 +3564,55 @@ export function initScrollChoreography(): () => void {
         prepareStrokeDraw(arc);
       }
 
-      const diceTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: diceSection,
-          start: 'top 95%',
-          end: 'bottom 42%',
-          scrub: 1.35,
-          onEnter: () => {
-            gsap.fromTo(
-              scrollState,
-              { spinBoost: 1.2 },
-              { spinBoost: 0, duration: 1.35, ease: 'power3.out', overwrite: 'auto' }
-            );
-          },
+      const setDicePreRoll = (): void => {
+        if (bandIndigo) {
+          gsap.set(bandIndigo, { scaleX: 0.08, scaleY: 0.72, opacity: 0, svgOrigin: '1440 260' });
+        }
+        if (bandCyan) {
+          gsap.set(bandCyan, { scaleX: 0.06, scaleY: 0.8, opacity: 0, svgOrigin: '1300 240' });
+        }
+        if (bandHalftone) {
+          gsap.set(bandHalftone, { scaleX: 0.15, opacity: 0, svgOrigin: '1200 230' });
+        }
+        if (handBtn) {
+          gsap.set(handBtn, { x: 110, y: -12, rotation: 8, opacity: 0 });
+        }
+        if (burstEl) {
+          gsap.set(burstEl, { scale: 0.2, opacity: 0, svgOrigin: '1260 210' });
+        }
+        for (const arc of arcs) {
+          const len = Number.parseFloat(arc.dataset.strokeLength ?? '0');
+          if (len > 0) {
+            gsap.set(arc, { strokeDashoffset: len });
+          }
+        }
+        diceItems.forEach((die, idx) => {
+          gsap.set(die, {
+            x: 120 + idx * 95,
+            y: -30 + idx * 12,
+            rotation: idx % 2 === 0 ? 220 : -240,
+            scale: 0.3,
+            opacity: 0,
+          });
+        });
+        if (sfxEl) {
+          gsap.set(sfxEl, { scale: 0.55, rotation: -12, opacity: 0 });
+        }
+      };
+
+      setDicePreRoll();
+
+      ScrollTrigger.create({
+        trigger: diceSection,
+        start: 'top 80%',
+        end: 'bottom top',
+        onEnter: () => {
+          window.dispatchEvent(new CustomEvent('dice-auto-trigger'));
+        },
+        onLeaveBack: () => {
+          setDicePreRoll();
         },
       });
-
-      if (bandIndigo) {
-        diceTl.fromTo(
-          bandIndigo,
-          { scaleX: 0.08, scaleY: 0.72, opacity: 0, svgOrigin: '0 260' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.95, ease: 'power3.out' },
-          0.2
-        );
-      }
-
-      if (bandCyan) {
-        diceTl.fromTo(
-          bandCyan,
-          { scaleX: 0.06, scaleY: 0.8, opacity: 0, svgOrigin: '140 240' },
-          { scaleX: 1, scaleY: 1, opacity: 1, duration: 0.9, ease: 'power3.out' },
-          0.32
-        );
-      }
-
-      if (bandHalftone) {
-        diceTl.fromTo(
-          bandHalftone,
-          { scaleX: 0.15, opacity: 0, svgOrigin: '240 230' },
-          { scaleX: 1, opacity: 1, duration: 0.85, ease: 'power2.out' },
-          0.42
-        );
-      }
-
-      if (handBtn) {
-        diceTl
-          .fromTo(
-            handBtn,
-            { x: -120, y: 12, rotation: -8, opacity: 0 },
-            { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.52, ease: 'power3.out' },
-            0
-          )
-          .to(handBtn, { x: 14, y: -4, rotation: 9, duration: 0.22, ease: 'power3.out' }, 0.52)
-          .to(handBtn, { x: 0, y: 0, rotation: 0, duration: 0.42, ease: 'power2.out' }, 0.76);
-      }
-
-      if (burstEl) {
-        diceTl.fromTo(
-          burstEl,
-          { scale: 0.2, opacity: 0, svgOrigin: '180 210' },
-          { scale: 1, opacity: 1, duration: 0.68, ease: 'power3.out' },
-          0.28
-        );
-      }
-
-      if (arcs.length > 0) {
-        diceTl.to(arcs, { strokeDashoffset: 0, duration: 0.95, ease: 'none', stagger: 0.1 }, 0.36);
-      }
-
-      diceItems.forEach((die, idx) => {
-        const startX = -(120 + idx * 105);
-        const startY = 80 - idx * 12;
-        const startRot = idx % 2 === 0 ? -220 : 240;
-        diceTl.fromTo(
-          die,
-          { x: startX, y: startY, rotation: startRot, scale: 0.3, opacity: 0 },
-          { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.82, ease: 'power3.out' },
-          0.4 + idx * 0.14
-        );
-      });
-
-      if (sfxEl) {
-        diceTl.fromTo(
-          sfxEl,
-          { scale: 0.55, rotation: 12, opacity: 0 },
-          { scale: 1, rotation: 4, opacity: 1, duration: 0.52, ease: 'back.out(1.6)' },
-          0.74
-        );
-      }
     }
 
     const abstractDrifts = Array.from(document.querySelectorAll<SVGElement>('[data-abstract-drift]'));
@@ -3244,6 +3636,7 @@ export function initScrollChoreography(): () => void {
   });
 
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    const lenisActive = initSmoothScroll();
     const cleanupShotWork = setupShotWorkHorizontal();
     const cleanupScrollSpy = setupActiveNavScrollSpy(
       Boolean(document.querySelector<HTMLElement>('[data-shot-work-runway]')?.dataset.workAnchorProgress)
@@ -3260,31 +3653,27 @@ export function initScrollChoreography(): () => void {
     const lagYSetters = lagElements.map((el) =>
       gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' })
     );
-    const lagSkewSetters = lagElements.map((el) =>
-      gsap.quickTo(el, 'skewY', { duration: 0.42, ease: 'power3.out' })
-    );
 
+    let lastNormalizedVel = 0;
     const applyVelocity = (rawVelocityPxPerSec: number): void => {
       const normalized = gsap.utils.clamp(-1, 1, rawVelocityPxPerSec / 2200);
+      if (Math.abs(normalized - lastNormalizedVel) < 0.003) {
+        return;
+      }
+      lastNormalizedVel = normalized;
       scrollState.velocity = normalized;
       spinBoostTo(normalized);
       const offsetPx = normalized * MAX_VELOCITY_LAG_PX;
-      const skewDeg = normalized * MAX_VELOCITY_SKEW_DEG;
       for (const setter of lagYSetters) {
         setter(offsetPx);
-      }
-      for (const setter of lagSkewSetters) {
-        setter(skewDeg);
       }
     };
 
     const handleScrollEnd = (): void => {
+      lastNormalizedVel = 0;
       scrollState.velocity = 0;
       spinBoostTo(0);
       for (const setter of lagYSetters) {
-        setter(0);
-      }
-      for (const setter of lagSkewSetters) {
         setter(0);
       }
     };
@@ -3322,7 +3711,7 @@ export function initScrollChoreography(): () => void {
           trigger: 'main',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.75,
+          scrub: lenisActive ? true : 0.75,
           onUpdate: (self) => {
             scrollState.progress = self.progress;
             updateSkySwatch(self.progress);
@@ -3376,6 +3765,7 @@ export function initScrollChoreography(): () => void {
       cleanupFocusRail();
       cleanupCardTilt();
       cleanupMagnetic();
+      destroySmoothScroll();
       for (const el of lagElements) {
         gsap.set(el, { clearProps: 'transform' });
       }
@@ -3390,17 +3780,17 @@ export function initScrollChoreography(): () => void {
       gsap.fromTo(
         runwayHeading,
         {
-          clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
-          x: -24,
-          skewX: -6,
+          y: 20,
+          x: -12,
+          opacity: 0,
         },
         {
-          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
+          y: 0,
           x: 0,
-          skewX: 0,
-          duration: 0.68,
+          opacity: 1,
+          duration: 0.62,
           ease: 'expo.out',
-          clearProps: 'clipPath,transform',
+          clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: runwayHeading,
             start: 'top 90%',
@@ -3661,6 +4051,9 @@ export function initScrollChoreography(): () => void {
       return;
     }
     cleaned = true;
+    cleanupOffscreenPauser();
+    cachedSwatchSteps = [];
+    lastSwatchIdx = -1;
     mm.revert();
     for (const st of ScrollTrigger.getAll()) {
       st.kill();
@@ -3679,6 +4072,7 @@ function runInitialBootIntro(): void {
   const root = document.documentElement;
   if (window.__habibIntroPlayed) {
     delete root.dataset.bootIntro;
+    window.dispatchEvent(new CustomEvent('habib:boot-done'));
     return;
   }
   window.__habibIntroPlayed = true;
@@ -3687,6 +4081,7 @@ function runInitialBootIntro(): void {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!bootEl || getPerfMode() !== 'aero' || reduced) {
     delete root.dataset.bootIntro;
+    window.dispatchEvent(new CustomEvent('habib:boot-done'));
     return;
   }
 
@@ -3742,6 +4137,7 @@ function runInitialBootIntro(): void {
 
     bootEl.classList.add('is-exiting');
     root.dataset.tvPowerOn = 'true';
+    window.dispatchEvent(new CustomEvent('habib:boot-done'));
 
     gsap.fromTo(
       scrollState,
@@ -3801,6 +4197,8 @@ export function setupScrollChoreographyLifecycle(): void {
   });
 
   document.addEventListener('astro:before-swap', () => {
+    clockCleanup?.();
+    clockCleanup = null;
     teardownWidgets();
     teardownCurrent();
   });
@@ -3808,6 +4206,7 @@ export function setupScrollChoreographyLifecycle(): void {
   document.addEventListener('astro:after-swap', () => {
     syncPerfAttribute();
     syncThemeAttribute();
+    syncSfxToggleButtons();
   });
 
   document.addEventListener('astro:page-load', () => {
@@ -3816,7 +4215,10 @@ export function setupScrollChoreographyLifecycle(): void {
     syncThemeAttribute();
     bindPerfToggle();
     bindThemeToggles();
+    bindSfxToggles();
     bindInteractiveWidgets();
+    clockCleanup?.();
+    clockCleanup = setupLiveWibClock();
     teardownCurrent();
     currentCleanup = initScrollChoreography();
   });
@@ -3836,7 +4238,9 @@ export function setupScrollChoreographyLifecycle(): void {
 
   syncPerfAttribute();
   syncThemeAttribute();
+  syncSfxToggleButtons();
   runInitialBootIntro();
   bindPerfToggle();
   bindThemeToggles();
+  bindSfxToggles();
 }
