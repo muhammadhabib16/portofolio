@@ -8,7 +8,22 @@ import {
   togglePerfMode,
   type PerfModeChangeDetail,
 } from './perfMode';
-import { syncThemeAttribute, syncThemeToggleButtons, toggleThemeMode } from './themeMode';
+import {
+  THEME_CHANGE_EVENT,
+  getThemeMode,
+  syncThemeAttribute,
+  syncThemeToggleButtons,
+  toggleThemeMode,
+} from './themeMode';
+import {
+  WALKMAN_CHANGE_EVENT,
+  WALKMAN_TRACKS,
+  getCurrentWalkmanTrack,
+  getCurrentWalkmanTrackIndex,
+  isWalkmanPlaying,
+  switchWalkmanTrack,
+  toggleWalkmanPlayback,
+} from './walkmanPlayer';
 import { resetScrollState, scrollState, type RouteMode } from './scrollProxy';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -624,13 +639,14 @@ function bindInteractiveWidgets(): void {
     const cards = Array.from(heroDeck.querySelectorAll<HTMLButtonElement>('[data-photo-card]'));
     const counterEl = heroDeck.querySelector<HTMLElement>('[data-hero-deck-counter]');
     const flipBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-flip]');
+    const flipAllBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-flip-all]');
     const nextBtn = heroDeck.querySelector<HTMLButtonElement>('[data-hero-deck-next]');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const canMotion = (): boolean =>
       getPerfMode() === 'aero' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let activeIdx = 0;
-    let isFlipped = false;
+    const flippedStates = cards.map(() => false);
 
     const resetBodyTilt = (card: HTMLButtonElement): void => {
       const tilt = card.querySelector<HTMLElement>('[data-poker-tilt]');
@@ -643,13 +659,27 @@ function bindInteractiveWidgets(): void {
       tilt.style.removeProperty('--card-my');
     };
 
-    const syncCounterAndFlipUI = (): void => {
+    const syncCounterAndFlipUI = (stagger = false): void => {
       cards.forEach((card, cardIdx) => {
-        card.dataset.flipped = cardIdx === activeIdx && isFlipped ? 'true' : 'false';
+        if (stagger && canMotion()) {
+          const slot = card.dataset.slot;
+          const delayMs = slot === 'left' ? '0ms' : slot === 'front' ? '85ms' : '170ms';
+          card.style.setProperty('--flip-delay', delayMs);
+        } else {
+          card.style.removeProperty('--flip-delay');
+        }
+        card.dataset.flipped = flippedStates[cardIdx] ? 'true' : 'false';
       });
 
       if (flipBtn) {
-        flipBtn.setAttribute('aria-pressed', isFlipped ? 'true' : 'false');
+        flipBtn.setAttribute('aria-pressed', flippedStates[activeIdx] ? 'true' : 'false');
+      }
+
+      if (flipAllBtn) {
+        flipAllBtn.setAttribute(
+          'aria-pressed',
+          flippedStates.length > 0 && flippedStates.every(Boolean) ? 'true' : 'false'
+        );
       }
 
       const activeCard = cards[activeIdx];
@@ -658,20 +688,35 @@ function bindInteractiveWidgets(): void {
         const swiss = activeCard.dataset.photoSwiss ?? '';
         const caption = activeCard.dataset.photoCaption ?? '';
         const artTitle = activeCard.dataset.photoArt ?? '';
-        counterEl.textContent = isFlipped
+        counterEl.textContent = flippedStates[activeIdx]
           ? `${suit} ${swiss} · ART // ${artTitle}`
           : `${suit} ${swiss} · ${caption}`;
       }
     };
 
     const toggleFrontFlip = (): void => {
-      isFlipped = !isFlipped;
-      syncCounterAndFlipUI();
+      flippedStates[activeIdx] = !flippedStates[activeIdx];
+      syncCounterAndFlipUI(false);
       if (canMotion()) {
         gsap.fromTo(
           scrollState,
-          { spinBoost: isFlipped ? 0.85 : -0.85 },
+          { spinBoost: flippedStates[activeIdx] ? 0.85 : -0.85 },
           { spinBoost: 0, duration: 0.68, ease: 'power3.out', overwrite: 'auto' }
+        );
+      }
+    };
+
+    const toggleAllFlip = (): void => {
+      const nextAll = !flippedStates.every(Boolean);
+      for (let i = 0; i < flippedStates.length; i += 1) {
+        flippedStates[i] = nextAll;
+      }
+      syncCounterAndFlipUI(true);
+      if (canMotion()) {
+        gsap.fromTo(
+          scrollState,
+          { spinBoost: nextAll ? 1.05 : -1.05 },
+          { spinBoost: 0, duration: 0.78, ease: 'power3.out', overwrite: 'auto' }
         );
       }
     };
@@ -694,7 +739,7 @@ function bindInteractiveWidgets(): void {
         }
       });
 
-      syncCounterAndFlipUI();
+      syncCounterAndFlipUI(false);
 
       if (pulse && canMotion()) {
         gsap.fromTo(
@@ -712,7 +757,6 @@ function bindInteractiveWidgets(): void {
           if (idx === activeIdx) {
             toggleFrontFlip();
           } else {
-            isFlipped = false;
             renderDeck(idx, true);
           }
         },
@@ -757,11 +801,14 @@ function bindInteractiveWidgets(): void {
       flipBtn.addEventListener('click', toggleFrontFlip, { signal });
     }
 
+    if (flipAllBtn) {
+      flipAllBtn.addEventListener('click', toggleAllFlip, { signal });
+    }
+
     if (nextBtn) {
       nextBtn.addEventListener(
         'click',
         () => {
-          isFlipped = false;
           renderDeck(activeIdx + 1, true);
         },
         { signal }
@@ -774,61 +821,444 @@ function bindInteractiveWidgets(): void {
   const tvRunway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');
   if (tvRunway) {
     const expandBtn = tvRunway.querySelector<HTMLElement>('[data-tv-expand-btn]');
-    const knobBtn = tvRunway.querySelector<HTMLElement>('[data-tv-knob]');
     const osdEl = tvRunway.querySelector<HTMLElement>('[data-tv-osd]');
     const crtFxEl = tvRunway.querySelector<HTMLElement>('[data-tv-crt-fx]');
 
+    const chDial = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial="channel"]');
+    const chTrigger = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial-trigger="channel"]');
+    const chTag = tvRunway.querySelector<HTMLElement>('[data-tv-ch-tag]');
+    const chScreen = tvRunway.querySelector<HTMLElement>('[data-tv-channel-screen]');
+    const chCard = chScreen?.querySelector<HTMLElement>('.hero-tv-ch-card') ?? null;
+    const chKicker = tvRunway.querySelector<HTMLElement>('[data-tv-ch-kicker]');
+    const chTitle = tvRunway.querySelector<HTMLElement>('[data-tv-ch-title]');
+    const chDesc = tvRunway.querySelector<HTMLElement>('[data-tv-ch-desc]');
+    const chTagsWrap = tvRunway.querySelector<HTMLElement>('[data-tv-ch-tags]');
+    const chSignal = tvRunway.querySelector<HTMLElement>('[data-tv-ch-signal]');
+    const staticEl = tvRunway.querySelector<HTMLElement>('[data-tv-static]');
+    const chJumpBtn = tvRunway.querySelector<HTMLButtonElement>('[data-tv-ch-jump]');
+    const chResetBtn = tvRunway.querySelector<HTMLButtonElement>('[data-tv-ch-reset]');
+
+    const audioDial = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial="audio"]');
+    const audioTrigger = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial-trigger="audio"]');
+    const audioTag = tvRunway.querySelector<HTMLElement>('[data-tv-audio-tag]');
+    const audioOsd = tvRunway.querySelector<HTMLElement>('[data-tv-audio-osd]');
+    const audioLabel = tvRunway.querySelector<HTMLElement>('[data-tv-audio-label]');
+
+    const themeDial = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial="theme"]');
+    const themeTrigger = tvRunway.querySelector<HTMLButtonElement>('[data-tv-dial-trigger="theme"]');
+    const themeTag = tvRunway.querySelector<HTMLElement>('[data-tv-theme-tag]');
+
+    const jumpToHeroExpanded = (): void => {
+      const runwayTop = tvRunway.getBoundingClientRect().top + window.scrollY;
+      const targetY =
+        runwayTop + Math.max(0, tvRunway.offsetHeight - window.innerHeight) * 0.85;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      gsap.fromTo(
+        scrollState,
+        { spinBoost: 1.1 },
+        { spinBoost: 0, duration: 0.75, ease: 'power3.out', overwrite: 'auto' }
+      );
+    };
+
+    const jumpToSection = (targetId: string): void => {
+      if (targetId === 'hero') {
+        jumpToHeroExpanded();
+        return;
+      }
+      if (targetId === 'work' && scrollToHorizontalWork('smooth')) {
+        return;
+      }
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        const y = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 76);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    };
+
     if (expandBtn) {
-      expandBtn.addEventListener(
-        'click',
-        () => {
-          const runwayTop = tvRunway.getBoundingClientRect().top + window.scrollY;
-          const targetY =
-            runwayTop + Math.max(0, tvRunway.offsetHeight - window.innerHeight) * 0.85;
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-          gsap.fromTo(
-            scrollState,
-            { spinBoost: 1.1 },
-            { spinBoost: 0, duration: 0.75, ease: 'power3.out', overwrite: 'auto' }
-          );
-        },
-        { signal }
-      );
+      expandBtn.addEventListener('click', jumpToHeroExpanded, { signal });
     }
 
-    if (knobBtn) {
-      const channels = [
-        'CH 04 // HABIBDEV',
-        'CH 01 // PADANG-ID',
-        'CH 07 // MIDNIGHT',
-        'VIDEO-1 // ASTRO',
-      ] as const;
-      let channelIdx = 0;
-      let flickerTimer: number | null = null;
+    const channels = [
+      {
+        code: 'CH 01',
+        tag: 'CH 01 // HERO',
+        osd: 'CH 01 // HABIBDEV',
+        kicker: 'CH 01 // 序章',
+        title: 'HERO BROADCAST',
+        desc: 'Live portfolio overview & interactive poker deck.',
+        tags: ['HERO', 'PROFILE', 'RESUME'],
+        targetId: 'hero',
+      },
+      {
+        code: 'CH 02',
+        tag: 'CH 02 // WORK',
+        osd: 'CH 02 // WORK',
+        kicker: 'CH 02 // 制作実績',
+        title: 'SELECTED WORK',
+        desc: 'Shipped full-stack, mobile offline-first & AI systems.',
+        tags: ['SIAGAPADANG', 'EVA', 'FACULTYWARE'],
+        targetId: 'work',
+      },
+      {
+        code: 'CH 03',
+        tag: 'CH 03 // STACK',
+        osd: 'CH 03 // STACK',
+        kicker: 'CH 03 // 技術構成',
+        title: 'TECHNICAL STACK',
+        desc: 'Languages, frameworks, databases & systems tooling.',
+        tags: ['TYPESCRIPT', 'RUST · TAURI', 'KOTLIN'],
+        targetId: 'stack',
+      },
+      {
+        code: 'CH 04',
+        tag: 'CH 04 // LAB',
+        osd: 'CH 04 // LAB',
+        kicker: 'CH 04 // 研究実績',
+        title: 'HONORS & LAB',
+        desc: 'Laboratory of Systems Development UNAND & awards.',
+        tags: ['LSD UNAND', 'GEMASTIK', 'RESEARCH'],
+        targetId: 'highlights',
+      },
+      {
+        code: 'CH 05',
+        tag: 'CH 05 // LOG',
+        osd: 'CH 05 // LOG',
+        kicker: 'CH 05 // 経歴記録',
+        title: 'EXPERIENCE LOG',
+        desc: 'Academic journey, lab leadership & engineering milestones.',
+        tags: ['UNAND', 'FULL-STACK', '2024–2026'],
+        targetId: 'log',
+      },
+      {
+        code: 'CH 06',
+        tag: 'CH 06 // CONNECT',
+        osd: 'CH 06 // CONNECT',
+        kicker: 'CH 06 // 連絡窓口',
+        title: 'NOTES & CONNECT',
+        desc: 'Engineering essays, GitHub, email & direct channels.',
+        tags: ['NOTES', 'GITHUB', 'CONTACT'],
+        targetId: 'connect',
+      },
+    ] as const;
 
-      knobBtn.addEventListener(
-        'click',
-        () => {
-          channelIdx = (channelIdx + 1) % channels.length;
-          if (osdEl) {
-            osdEl.textContent = channels[channelIdx];
+    let channelIdx = 0;
+    let chAngle = 0;
+    let audioAngle = 0;
+    let themeAngle = 0;
+    let flickerTimer: number | null = null;
+    let audioOsdTimer: number | null = null;
+    let osdRestoreTimer: number | null = null;
+    let chSwapTimer: number | null = null;
+    let staticTimer: number | null = null;
+    let lockTimer: number | null = null;
+    const dialTimers = new Map<HTMLButtonElement, number>();
+
+    signal.addEventListener('abort', () => {
+      if (flickerTimer !== null) {
+        window.clearTimeout(flickerTimer);
+        flickerTimer = null;
+      }
+      if (audioOsdTimer !== null) {
+        window.clearTimeout(audioOsdTimer);
+        audioOsdTimer = null;
+      }
+      if (osdRestoreTimer !== null) {
+        window.clearTimeout(osdRestoreTimer);
+        osdRestoreTimer = null;
+      }
+      if (chSwapTimer !== null) {
+        window.clearTimeout(chSwapTimer);
+        chSwapTimer = null;
+      }
+      if (staticTimer !== null) {
+        window.clearTimeout(staticTimer);
+        staticTimer = null;
+      }
+      if (lockTimer !== null) {
+        window.clearTimeout(lockTimer);
+        lockTimer = null;
+      }
+      dialTimers.forEach((timerId) => window.clearTimeout(timerId));
+      dialTimers.clear();
+    });
+
+    const triggerCrtFlicker = (): void => {
+      if (!crtFxEl) {
+        return;
+      }
+      crtFxEl.classList.remove('is-flickering');
+      void crtFxEl.offsetWidth;
+      crtFxEl.classList.add('is-flickering');
+      if (flickerTimer !== null) {
+        window.clearTimeout(flickerTimer);
+      }
+      flickerTimer = window.setTimeout(() => {
+        crtFxEl.classList.remove('is-flickering');
+        flickerTimer = null;
+      }, 240);
+    };
+
+    const flashOsd = (message: string): void => {
+      if (!osdEl) {
+        return;
+      }
+      osdEl.textContent = message;
+      if (osdRestoreTimer !== null) {
+        window.clearTimeout(osdRestoreTimer);
+      }
+      osdRestoreTimer = window.setTimeout(() => {
+        const active = channels[channelIdx];
+        if (osdEl && active) {
+          osdEl.textContent = active.osd;
+        }
+        osdRestoreTimer = null;
+      }, 1400);
+    };
+
+    const rotateDial = (dialEl: HTMLButtonElement | null, angle: number): void => {
+      if (!dialEl) {
+        return;
+      }
+      dialEl.style.setProperty('--dial-angle', `${angle}deg`);
+      dialEl.classList.remove('is-turning');
+      void dialEl.offsetWidth;
+      dialEl.classList.add('is-turning');
+      const prevTimer = dialTimers.get(dialEl);
+      if (prevTimer !== undefined) {
+        window.clearTimeout(prevTimer);
+      }
+      const nextTimer = window.setTimeout(() => {
+        dialEl.classList.remove('is-turning');
+        dialTimers.delete(dialEl);
+      }, 220);
+      dialTimers.set(dialEl, nextTimer);
+    };
+
+    const renderChannel = (idx: number): void => {
+      const ch = channels[idx] ?? channels[0];
+      if (osdEl) {
+        if (osdRestoreTimer !== null) {
+          window.clearTimeout(osdRestoreTimer);
+          osdRestoreTimer = null;
+        }
+        osdEl.textContent = ch.osd;
+      }
+      if (chTag) {
+        chTag.textContent = ch.tag;
+        chTag.dataset.active = idx === 0 ? 'false' : 'true';
+      }
+      if (chDial) {
+        chDial.dataset.active = idx === 0 ? 'false' : 'true';
+      }
+      if (!chScreen) {
+        return;
+      }
+      if (idx === 0) {
+        chScreen.classList.remove('is-active');
+        return;
+      }
+      if (chKicker) {
+        chKicker.textContent = ch.kicker;
+      }
+      if (chTitle) {
+        chTitle.textContent = ch.title;
+      }
+      if (chDesc) {
+        chDesc.textContent = ch.desc;
+      }
+      if (chTagsWrap) {
+        chTagsWrap.innerHTML = '';
+        for (const label of ch.tags) {
+          const chip = document.createElement('span');
+          chip.className = 'hero-tv-ch-tag-chip';
+          chip.textContent = label;
+          chTagsWrap.appendChild(chip);
+        }
+      }
+      chScreen.classList.add('is-active');
+    };
+
+    const switchChannelWithEffect = (nextIdx: number): void => {
+      if (chSwapTimer !== null) {
+        window.clearTimeout(chSwapTimer);
+        chSwapTimer = null;
+      }
+      if (staticTimer !== null) {
+        window.clearTimeout(staticTimer);
+        staticTimer = null;
+      }
+      if (lockTimer !== null) {
+        window.clearTimeout(lockTimer);
+        lockTimer = null;
+      }
+
+      const nextCh = channels[nextIdx] ?? channels[0];
+      if (chTag) {
+        chTag.textContent = nextCh.tag;
+        chTag.dataset.active = nextIdx === 0 ? 'false' : 'true';
+      }
+      if (chDial) {
+        chDial.dataset.active = nextIdx === 0 ? 'false' : 'true';
+      }
+      if (chSignal) {
+        chSignal.textContent = 'TUNING...';
+        chSignal.dataset.tuning = 'true';
+      }
+      if (staticEl) {
+        staticEl.classList.remove('is-tuning');
+        void staticEl.offsetWidth;
+        staticEl.classList.add('is-tuning');
+      }
+      triggerCrtFlicker();
+
+      chSwapTimer = window.setTimeout(() => {
+        renderChannel(nextIdx);
+        if (chCard) {
+          chCard.classList.remove('is-locking');
+          void chCard.offsetWidth;
+          chCard.classList.add('is-locking');
+        }
+        if (osdEl) {
+          osdEl.classList.remove('is-locking');
+          void osdEl.offsetWidth;
+          osdEl.classList.add('is-locking');
+        }
+        chSwapTimer = null;
+      }, 105);
+
+      lockTimer = window.setTimeout(() => {
+        chCard?.classList.remove('is-locking');
+        osdEl?.classList.remove('is-locking');
+        if (chSignal) {
+          chSignal.textContent = 'SIGNAL LOCK';
+          chSignal.dataset.tuning = 'false';
+        }
+        lockTimer = null;
+      }, 340);
+
+      staticTimer = window.setTimeout(() => {
+        staticEl?.classList.remove('is-tuning');
+        staticTimer = null;
+      }, 390);
+    };
+
+    const handleChannelCycle = (): void => {
+      channelIdx = (channelIdx + 1) % channels.length;
+      chAngle += 60;
+      rotateDial(chDial, chAngle);
+      switchChannelWithEffect(channelIdx);
+    };
+
+    const syncTvAudioUi = (flashWhenPaused: boolean): void => {
+      const playing = isWalkmanPlaying();
+      const trackIdx = getCurrentWalkmanTrackIndex();
+      const track = getCurrentWalkmanTrack();
+      const trackNum = String(trackIdx + 1).padStart(2, '0');
+
+      if (audioDial) {
+        audioDial.dataset.active = playing ? 'true' : 'false';
+      }
+      if (audioTag) {
+        audioTag.textContent = playing ? `BGM // ${trackNum} ♪` : 'BGM // PLAY';
+        audioTag.dataset.active = playing ? 'true' : 'false';
+      }
+      if (audioOsd) {
+        audioOsd.dataset.playing = playing ? 'true' : 'false';
+        if (playing) {
+          if (audioOsdTimer !== null) {
+            window.clearTimeout(audioOsdTimer);
+            audioOsdTimer = null;
           }
-          if (crtFxEl) {
-            crtFxEl.classList.remove('is-flickering');
-            void crtFxEl.offsetWidth;
-            crtFxEl.classList.add('is-flickering');
-            if (flickerTimer !== null) {
-              window.clearTimeout(flickerTimer);
-            }
-            flickerTimer = window.setTimeout(() => {
-              crtFxEl.classList.remove('is-flickering');
-              flickerTimer = null;
-            }, 240);
+          audioOsd.classList.add('is-visible');
+        } else if (flashWhenPaused) {
+          audioOsd.classList.add('is-visible');
+          if (audioOsdTimer !== null) {
+            window.clearTimeout(audioOsdTimer);
           }
-        },
-        { signal }
-      );
-    }
+          audioOsdTimer = window.setTimeout(() => {
+            audioOsd.classList.remove('is-visible');
+            audioOsdTimer = null;
+          }, 2600);
+        } else {
+          audioOsd.classList.remove('is-visible');
+        }
+      }
+      if (audioLabel) {
+        audioLabel.textContent = playing ? `♪ ${track.lcdTitle}` : '♪ AUDIO OFF';
+      }
+    };
+
+    const handleAudioDial = (): void => {
+      audioAngle += 90;
+      rotateDial(audioDial, audioAngle);
+      triggerCrtFlicker();
+      if (!isWalkmanPlaying()) {
+        void toggleWalkmanPlayback();
+      } else if (getCurrentWalkmanTrackIndex() < WALKMAN_TRACKS.length - 1) {
+        void switchWalkmanTrack(1);
+      } else {
+        void toggleWalkmanPlayback();
+      }
+    };
+
+    const syncTvThemeUi = (): void => {
+      const isDark = getThemeMode() === 'dark';
+      if (themeTag) {
+        themeTag.textContent = isDark ? 'MODE // NIGHT' : 'MODE // DAY';
+        themeTag.dataset.active = isDark ? 'true' : 'false';
+      }
+      if (themeDial) {
+        themeDial.dataset.active = isDark ? 'true' : 'false';
+      }
+    };
+
+    const handleThemeDial = (): void => {
+      themeAngle += 180;
+      rotateDial(themeDial, themeAngle);
+      const nextTheme = toggleThemeMode();
+      triggerCrtFlicker();
+      flashOsd(nextTheme === 'dark' ? 'MODE // MIDNIGHT' : 'MODE // ICE-SILVER');
+    };
+
+    chDial?.addEventListener('click', handleChannelCycle, { signal });
+    chTrigger?.addEventListener('click', handleChannelCycle, { signal });
+    chJumpBtn?.addEventListener(
+      'click',
+      () => {
+        const active = channels[channelIdx] ?? channels[0];
+        jumpToSection(active.targetId);
+      },
+      { signal }
+    );
+    chResetBtn?.addEventListener(
+      'click',
+      () => {
+        channelIdx = 0;
+        chAngle += 60;
+        rotateDial(chDial, chAngle);
+        switchChannelWithEffect(0);
+      },
+      { signal }
+    );
+
+    audioDial?.addEventListener('click', handleAudioDial, { signal });
+    audioTrigger?.addEventListener('click', handleAudioDial, { signal });
+    window.addEventListener(
+      WALKMAN_CHANGE_EVENT,
+      () => {
+        syncTvAudioUi(true);
+      },
+      { signal }
+    );
+
+    themeDial?.addEventListener('click', handleThemeDial, { signal });
+    themeTrigger?.addEventListener('click', handleThemeDial, { signal });
+    window.addEventListener(THEME_CHANGE_EVENT, syncTvThemeUi, { signal });
+
+    renderChannel(0);
+    syncTvAudioUi(false);
+    syncTvThemeUi();
   }
 }
 
@@ -1322,6 +1752,7 @@ function triggerRouteWipeLeave(): void {
 function setupHeroTvZoom(): () => void {
   const runway = document.querySelector<HTMLElement>('[data-hero-tv-runway]');
   const stage = runway?.querySelector<HTMLElement>('[data-hero-tv-stage]');
+  const unit = runway?.querySelector<HTMLElement>('[data-tv-unit]') ?? null;
   const portal = runway?.querySelector<HTMLElement>('[data-tv-portal]');
   const heroContent = runway?.querySelector<HTMLElement>('[data-tv-hero-content]');
   const shell = runway?.querySelector<HTMLElement>('[data-tv-shell]');
@@ -1352,11 +1783,377 @@ function setupHeroTvZoom(): () => void {
   let heroMinScale = 0.58;
   let lastAppliedP = -1;
 
+  const canTilt = window.matchMedia('(pointer: fine)').matches;
+  const liquidSvg = backdrop?.querySelector<SVGSVGElement>('[data-tv-liquid-svg]') ?? null;
+  const gradA = liquidSvg?.querySelector<SVGLinearGradientElement>('[data-liquid-grad="a"]') ?? null;
+  const gradB = liquidSvg?.querySelector<SVGLinearGradientElement>('[data-liquid-grad="b"]') ?? null;
+  const gradDrop =
+    liquidSvg?.querySelector<SVGRadialGradientElement>('[data-liquid-grad="drop"]') ?? null;
+  const cursorOrb = liquidSvg?.querySelector<SVGGElement>('[data-liquid-cursor-orb]') ?? null;
+
+  const ribbonStates = liquidSvg
+    ? Array.from(liquidSvg.querySelectorAll<SVGGElement>('[data-liquid-ribbon]')).map((el, i) => ({
+        el,
+        baseX: Number.parseFloat(el.dataset.cx ?? '0') || 0,
+        baseY: Number.parseFloat(el.dataset.cy ?? '0') || 0,
+        phase: i * 1.9,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        vRot: 0,
+        skew: 0,
+        vSkew: 0,
+      }))
+    : [];
+
+  const dropStates = liquidSvg
+    ? Array.from(liquidSvg.querySelectorAll<SVGGElement>('[data-liquid-drop]')).map((el) => ({
+        el,
+        baseX: Number.parseFloat(el.dataset.cx ?? '0') || 0,
+        baseY: Number.parseFloat(el.dataset.cy ?? '0') || 0,
+        r: Number.parseFloat(el.dataset.r ?? '34') || 34,
+        phase: Number.parseFloat(el.dataset.phase ?? '0') || 0,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+      }))
+    : [];
+
+  let targetNx = 0;
+  let targetNy = 0;
+  let curNx = 0;
+  let curNy = 0;
+  let pointerActive = false;
+  let pointerSvgX = 720;
+  let pointerSvgY = 450;
+  let pointerVx = 0;
+  let pointerVy = 0;
+  let orbX = 720;
+  let orbY = 450;
+  let orbOpacity = 0;
+  let orbTargetOpacity = 0;
+  let liquidRafId: number | null = null;
+  let lastTickMs = 0;
+  let liquidClock = 0;
+
+  const mapClientToSvg = (
+    clientX: number,
+    clientY: number,
+    rect: DOMRect
+  ): { x: number; y: number } => {
+    const scale = Math.max(rect.width / 1440, rect.height / 900);
+    const drawnW = 1440 * scale;
+    const drawnH = 900 * scale;
+    const offsetX = (rect.width - drawnW) / 2;
+    const offsetY = (rect.height - drawnH) / 2;
+    return {
+      x: (clientX - rect.left - offsetX) / scale,
+      y: (clientY - rect.top - offsetY) / scale,
+    };
+  };
+
+  const syncTilt = (): void => {
+    const tiltFactor = gsap.utils.clamp(0, 1, 1 - Math.max(0, lastAppliedP) / 0.14);
+    if (tiltFactor <= 0.005) {
+      if (unit) {
+        unit.style.transform = '';
+      }
+      if (backdrop) {
+        backdrop.style.removeProperty('--tv-px');
+        backdrop.style.removeProperty('--tv-py');
+      }
+      if (crtFx) {
+        crtFx.style.removeProperty('--tv-gx');
+        crtFx.style.removeProperty('--tv-gy');
+      }
+      return;
+    }
+
+    if (unit) {
+      const rx = -curNy * 3.0 * tiltFactor;
+      const ry = curNx * 3.4 * tiltFactor;
+      unit.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+    }
+    if (backdrop) {
+      backdrop.style.setProperty('--tv-px', `${(-curNx * 14 * tiltFactor).toFixed(2)}px`);
+      backdrop.style.setProperty('--tv-py', `${(-curNy * 10 * tiltFactor).toFixed(2)}px`);
+    }
+    if (crtFx) {
+      crtFx.style.setProperty('--tv-gx', `${(32 + curNx * 24 * tiltFactor).toFixed(1)}%`);
+      crtFx.style.setProperty('--tv-gy', `${(26 + curNy * 18 * tiltFactor).toFixed(1)}%`);
+    }
+  };
+
+  const shouldRunLiquidLoop = (): boolean =>
+    !document.hidden && lastAppliedP < 0.45 && (liquidSvg !== null || canTilt);
+
+  const tickLiquid = (now: number): void => {
+    liquidRafId = null;
+    if (!shouldRunLiquidLoop()) {
+      return;
+    }
+
+    const rawDt = lastTickMs > 0 ? (now - lastTickMs) / 16.667 : 1;
+    const dt = gsap.utils.clamp(0.5, 2.0, rawDt);
+    lastTickMs = now;
+    liquidClock += dt * 0.0165;
+
+    const tiltLerp = 1 - Math.pow(1 - 0.12, dt);
+    curNx += (targetNx - curNx) * tiltLerp;
+    curNy += (targetNy - curNy) * tiltLerp;
+    syncTilt();
+
+    const interactActive = canTilt && pointerActive && lastAppliedP < 0.18;
+    const dampDrop = Math.pow(0.85, dt);
+    const dampRibbon = Math.pow(0.86, dt);
+
+    for (const d of dropStates) {
+      const ambX = Math.sin(liquidClock * 0.95 + d.phase) * 14 + Math.cos(liquidClock * 0.48 + d.phase * 1.4) * 6;
+      const ambY = Math.cos(liquidClock * 0.8 + d.phase * 1.2) * 16 + Math.sin(liquidClock * 0.42 + d.phase) * 5;
+
+      let fx = (ambX - d.x) * 0.048;
+      let fy = (ambY - d.y) * 0.048;
+
+      if (interactActive) {
+        const dx = d.baseX + d.x - pointerSvgX;
+        const dy = d.baseY + d.y - pointerSvgY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.01 && dist < 245) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          if (dist < 155) {
+            const push = (1 - dist / 155) * 4.2;
+            fx += nx * push + pointerVx * 0.12;
+            fy += ny * push + pointerVy * 0.12;
+          } else {
+            const pull = (1 - (dist - 155) / 90) * 0.95;
+            fx -= nx * pull - pointerVx * 0.05;
+            fy -= ny * pull - pointerVy * 0.05;
+          }
+        }
+      }
+
+      d.vx = (d.vx + fx * dt) * dampDrop;
+      d.vy = (d.vy + fy * dt) * dampDrop;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+
+      const speed = Math.hypot(d.vx, d.vy);
+      const stretch = Math.min(0.36, speed * 0.036);
+      const baseScale = d.r / 40;
+      const sx = baseScale * (1 + stretch);
+      const sy = baseScale * (1 / (1 + stretch * 0.72));
+      const angleDeg = speed > 0.08 ? (Math.atan2(d.vy, d.vx) * 180) / Math.PI : 0;
+
+      d.el.setAttribute(
+        'transform',
+        `translate(${(d.baseX + d.x).toFixed(2)} ${(d.baseY + d.y).toFixed(2)}) rotate(${angleDeg.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) rotate(${(-angleDeg).toFixed(1)})`
+      );
+    }
+
+    for (const r of ribbonStates) {
+      const ambX = Math.sin(liquidClock * 0.55 + r.phase) * 11;
+      const ambY = Math.cos(liquidClock * 0.48 + r.phase) * 14;
+      const ambRot = Math.sin(liquidClock * 0.4 + r.phase) * 2.1;
+      const ambSkew = Math.cos(liquidClock * 0.5 + r.phase) * 1.4;
+
+      let fx = (ambX - r.x) * 0.04;
+      let fy = (ambY - r.y) * 0.04;
+      let fRot = (ambRot - r.rot) * 0.04;
+      let fSkew = (ambSkew - r.skew) * 0.045;
+
+      if (interactActive) {
+        const dx = r.baseX + r.x - pointerSvgX;
+        const dy = r.baseY + r.y - pointerSvgY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.01 && dist < 390) {
+          const factor = 1 - dist / 390;
+          fx += (dx / dist) * factor * 2.6 + pointerVx * factor * 0.08;
+          fy += (dy / dist) * factor * 2.4 + pointerVy * factor * 0.08;
+          fRot += ((dy / 220) * factor * 0.65) + pointerVx * factor * 0.012;
+          fSkew += pointerVx * factor * 0.025;
+        }
+      }
+
+      r.vx = (r.vx + fx * dt) * dampRibbon;
+      r.vy = (r.vy + fy * dt) * dampRibbon;
+      r.vRot = (r.vRot + fRot * dt) * dampRibbon;
+      r.vSkew = (r.vSkew + fSkew * dt) * dampRibbon;
+
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      r.rot += r.vRot * dt;
+      r.skew += r.vSkew * dt;
+
+      r.el.setAttribute(
+        'transform',
+        `translate(${r.x.toFixed(2)} ${r.y.toFixed(2)}) rotate(${r.rot.toFixed(2)} ${r.baseX} ${r.baseY}) skewX(${r.skew.toFixed(2)})`
+      );
+    }
+
+    if (gradDrop) {
+      gradDrop.setAttribute('cx', `${(34 + curNx * 20).toFixed(1)}%`);
+      gradDrop.setAttribute('cy', `${(28 + curNy * 18).toFixed(1)}%`);
+    }
+    if (gradA) {
+      gradA.setAttribute('x1', `${(curNx * 22).toFixed(1)}%`);
+      gradA.setAttribute('y1', `${(curNy * 18).toFixed(1)}%`);
+      gradA.setAttribute('x2', `${(100 - curNx * 16).toFixed(1)}%`);
+      gradA.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
+    }
+    if (gradB) {
+      gradB.setAttribute('x1', `${(100 - curNx * 20).toFixed(1)}%`);
+      gradB.setAttribute('y1', `${(curNy * 16).toFixed(1)}%`);
+      gradB.setAttribute('x2', `${(curNx * 18).toFixed(1)}%`);
+      gradB.setAttribute('y2', `${(100 - curNy * 14).toFixed(1)}%`);
+    }
+
+    if (cursorOrb) {
+      const orbLerp = 1 - Math.pow(1 - 0.16, dt);
+      orbX += (pointerSvgX - orbX) * orbLerp;
+      orbY += (pointerSvgY - orbY) * orbLerp;
+      orbOpacity += (orbTargetOpacity - orbOpacity) * orbLerp;
+      const orbSpeed = Math.hypot(pointerSvgX - orbX, pointerSvgY - orbY);
+      const orbScale = 0.34 + Math.min(0.14, orbSpeed * 0.0025);
+      cursorOrb.setAttribute('opacity', (orbOpacity * gsap.utils.clamp(0, 1, 1 - lastAppliedP / 0.14)).toFixed(3));
+      cursorOrb.setAttribute(
+        'transform',
+        `translate(${orbX.toFixed(1)} ${orbY.toFixed(1)}) scale(${orbScale.toFixed(3)})`
+      );
+    }
+
+    pointerVx *= Math.pow(0.76, dt);
+    pointerVy *= Math.pow(0.76, dt);
+
+    liquidRafId = window.requestAnimationFrame(tickLiquid);
+  };
+
+  const ensureLiquidLoop = (): void => {
+    if (liquidRafId === null && shouldRunLiquidLoop()) {
+      lastTickMs = 0;
+      liquidRafId = window.requestAnimationFrame(tickLiquid);
+    }
+  };
+
+  const onStagePointerMove = (e: PointerEvent): void => {
+    if (lastAppliedP >= 0.18) {
+      orbTargetOpacity = 0;
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    targetNx = gsap.utils.clamp(-1, 1, nx);
+    targetNy = gsap.utils.clamp(-1, 1, ny);
+
+    const mapped = mapClientToSvg(e.clientX, e.clientY, rect);
+    if (pointerActive) {
+      pointerVx = gsap.utils.clamp(-24, 24, mapped.x - pointerSvgX);
+      pointerVy = gsap.utils.clamp(-24, 24, mapped.y - pointerSvgY);
+    } else {
+      orbX = mapped.x;
+      orbY = mapped.y;
+    }
+    pointerSvgX = mapped.x;
+    pointerSvgY = mapped.y;
+    pointerActive = true;
+
+    const shellRect = shell.getBoundingClientRect();
+    const insideTv =
+      e.clientX >= shellRect.left - 12 &&
+      e.clientX <= shellRect.right + 12 &&
+      e.clientY >= shellRect.top - 12 &&
+      e.clientY <= shellRect.bottom + 12;
+    const targetEl = e.target instanceof Element ? e.target : null;
+    const overControl = Boolean(targetEl?.closest('button, a'));
+    orbTargetOpacity = !insideTv && !overControl ? 0.88 : 0;
+
+    ensureLiquidLoop();
+  };
+
+  const onStagePointerLeave = (): void => {
+    targetNx = 0;
+    targetNy = 0;
+    pointerActive = false;
+    pointerVx = 0;
+    pointerVy = 0;
+    orbTargetOpacity = 0;
+    ensureLiquidLoop();
+  };
+
+  const onStagePointerDown = (e: PointerEvent): void => {
+    if (lastAppliedP >= 0.14) {
+      return;
+    }
+    const targetEl = e.target instanceof Element ? e.target : null;
+    if (targetEl?.closest('button, a, [data-tv-channel-screen]')) {
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    const mapped = mapClientToSvg(e.clientX, e.clientY, rect);
+
+    for (const d of dropStates) {
+      const dx = d.baseX + d.x - mapped.x;
+      const dy = d.baseY + d.y - mapped.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.01 && dist < 520) {
+        const power = (1 - dist / 520) * 14;
+        d.vx += (dx / dist) * power;
+        d.vy += (dy / dist) * power;
+      }
+    }
+    for (const r of ribbonStates) {
+      const dx = r.baseX + r.x - mapped.x;
+      const dy = r.baseY + r.y - mapped.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0.01 && dist < 580) {
+        const power = (1 - dist / 580) * 9.5;
+        r.vx += (dx / dist) * power;
+        r.vy += (dy / dist) * power;
+        r.vRot += (dy >= 0 ? 1 : -1) * power * 0.16;
+        r.vSkew += (dx >= 0 ? 1 : -1) * power * 0.28;
+      }
+    }
+    ensureLiquidLoop();
+  };
+
+  const onLiquidVisibility = (): void => {
+    if (document.hidden) {
+      if (liquidRafId !== null) {
+        window.cancelAnimationFrame(liquidRafId);
+        liquidRafId = null;
+      }
+    } else {
+      ensureLiquidLoop();
+    }
+  };
+
+  if (canTilt) {
+    stage.addEventListener('pointermove', onStagePointerMove, { passive: true });
+    stage.addEventListener('pointerleave', onStagePointerLeave, { passive: true });
+    stage.addEventListener('pointerdown', onStagePointerDown, { passive: true });
+  }
+  document.addEventListener('visibilitychange', onLiquidVisibility);
+  ensureLiquidLoop();
+
   const measure = (): void => {
+    const prevUnitTransform = unit ? unit.style.transform : '';
     const prevShellTransform = shell.style.transform;
     const prevShellOrigin = shell.style.transformOrigin;
     const prevContentTransform = heroContent.style.transform;
 
+    if (unit) {
+      unit.style.transform = 'none';
+    }
     shell.style.transform = 'none';
     shell.style.transformOrigin = '0 0';
     heroContent.style.transform = 'none';
@@ -1399,6 +2196,9 @@ function setupHeroTvZoom(): () => void {
       crtFx.style.transformOrigin = 'center center';
     }
 
+    if (unit) {
+      unit.style.transform = prevUnitTransform;
+    }
     shell.style.transform = prevShellTransform;
     shell.style.transformOrigin = prevShellOrigin;
     heroContent.style.transform = prevContentTransform;
@@ -1474,6 +2274,9 @@ function setupHeroTvZoom(): () => void {
     if (document.documentElement.dataset.tvNavHidden !== shouldHideNav) {
       document.documentElement.dataset.tvNavHidden = shouldHideNav;
     }
+    stage.dataset.tvZoomed = t > 0.08 ? 'true' : 'false';
+    syncTilt();
+    ensureLiquidLoop();
   };
 
   measure();
@@ -1507,10 +2310,32 @@ function setupHeroTvZoom(): () => void {
   }
 
   return () => {
+    if (canTilt) {
+      stage.removeEventListener('pointermove', onStagePointerMove);
+      stage.removeEventListener('pointerleave', onStagePointerLeave);
+      stage.removeEventListener('pointerdown', onStagePointerDown);
+    }
+    document.removeEventListener('visibilitychange', onLiquidVisibility);
+    if (liquidRafId !== null) {
+      window.cancelAnimationFrame(liquidRafId);
+      liquidRafId = null;
+    }
+    if (unit) {
+      unit.style.removeProperty('transform');
+    }
+    if (backdrop) {
+      backdrop.style.removeProperty('--tv-px');
+      backdrop.style.removeProperty('--tv-py');
+    }
+    if (crtFx) {
+      crtFx.style.removeProperty('--tv-gx');
+      crtFx.style.removeProperty('--tv-gy');
+    }
     zoomTween.scrollTrigger?.kill();
     zoomTween.kill();
     scrollState.occluded = false;
     stage.removeAttribute('data-tv-ready');
+    delete stage.dataset.tvZoomed;
     delete document.documentElement.dataset.tvNavHidden;
     if (backdrop) {
       delete backdrop.dataset.paused;
@@ -2872,7 +3697,7 @@ function runInitialBootIntro(): void {
   const proxy = { pct: 0 };
   const progressTween = gsap.to(proxy, {
     pct: 100,
-    duration: 0.54,
+    duration: 1.15,
     ease: 'power2.inOut',
     onUpdate: () => {
       const clamped = Math.round(gsap.utils.clamp(0, 100, proxy.pct));
@@ -2937,7 +3762,7 @@ function runInitialBootIntro(): void {
     }, 1050);
   };
 
-  autoFinishTimerId = window.setTimeout(finishIntro, 560);
+  autoFinishTimerId = window.setTimeout(finishIntro, 1220);
   failsafeTimerId = window.setTimeout(() => {
     finishIntro();
     delete root.dataset.bootIntro;
@@ -2951,7 +3776,7 @@ function runInitialBootIntro(): void {
       powerOffTimerId = null;
     }
     delete root.dataset.tvPowerOn;
-  }, 1900);
+  }, 2600);
 
   bootEl.addEventListener('click', finishIntro, { signal: abort.signal });
   window.addEventListener(

@@ -1,12 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import heroPhotoLsd from '../assets/hero-photo-lsd.jpg';
+import heroPhotoLsd from '../assets/hero-photo-lsd-light.jpg';
 import heroPhotoStudio from '../assets/hero-photo-studio.jpg';
 import heroPhotoPadang from '../assets/hero-photo-padang.jpg';
 import cardArtChrome from '../assets/card-art-chrome.jpg';
 import cardArtMirror from '../assets/card-art-mirror.jpg';
 import cardArtKlein from '../assets/card-art-klein.jpg';
 import bgArtRays from '../assets/bg-art-rays.jpg';
+import bgArtShards from '../assets/bg-art-shards.jpg';
+import bgArtChromeBleed from '../assets/bg-art-chrome-bleed.jpg';
 import retroCrtTvChrome from '../assets/retro-crt-tv-chrome.png';
 import AbstractVectorheart from './AbstractVectorheart.astro';
 import { contactLinks, profileIdentity } from '../data/profile';
@@ -76,6 +78,34 @@ const swatchSteps = [
   { step: 5, colorVar: 'var(--swatch-5)' },
   { step: 6, colorVar: 'var(--swatch-6)' },
 ] as const;
+
+const tvPrimaryTapeBase = [
+  { text: 'BROADCAST LINE · DO NOT CROSS', jp: '放送区域' },
+  { text: 'FULL-STACK SYSTEMS', jp: '設計' },
+  { text: 'OFFLINE-FIRST MOBILE', jp: '開発' },
+  { text: 'LOCAL-FIRST AI', jp: '応用' },
+  { text: 'CREATIVE WEB ENGINEERING', jp: '制作' },
+  { text: 'MUHAMMAD HABIB // 016', jp: '記録' },
+] as const;
+const tvPrimaryTapeItems = [...tvPrimaryTapeBase, ...tvPrimaryTapeBase] as const;
+
+const tvCautionTapeBase = [
+  { text: 'CAUTION · LIVE SIGNAL', jp: '放送中' },
+  { text: 'TUNE DIALS -> CH / BGM / MODE', jp: '操作' },
+  { text: 'SCROLL TO EXPAND', jp: '拡大' },
+  { text: 'RESTRICTED ARCHIVE · PADANG ID', jp: '記録' },
+  { text: 'HEISEI BROADCAST · 2026', jp: '二〇二六' },
+] as const;
+const tvCautionTapeItems = [...tvCautionTapeBase, ...tvCautionTapeBase] as const;
+
+const tvLiquidDrops = [
+  { id: 'ul', cx: 268, cy: 168, r: 42, phase: 0.2 },
+  { id: 'ml', cx: 168, cy: 565, r: 26, phase: 1.4 },
+  { id: 'll', cx: 292, cy: 746, r: 36, phase: 2.7 },
+  { id: 'ur', cx: 1208, cy: 182, r: 40, phase: 0.9 },
+  { id: 'mr', cx: 1348, cy: 648, r: 24, phase: 2.1 },
+  { id: 'lr', cx: 1196, cy: 752, r: 34, phase: 3.5 },
+] as const;
 ---
 
 <section
@@ -94,8 +124,310 @@ const swatchSteps = [
       <span class="hero-tv-sweep"></span>
       <span class="hero-tv-signal-ring hero-tv-signal-ring-1"></span>
       <span class="hero-tv-signal-ring hero-tv-signal-ring-2"></span>
+
+      <span class="hero-tv-grid"></span>
+
+      <div class="hero-tv-art-bleed hero-tv-art-tr">
+        <Image
+          src={bgArtShards}
+          widths={[360, 560]}
+          sizes="32vw"
+          format="webp"
+          quality={80}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <div class="hero-tv-art-bleed hero-tv-art-tl">
+        <Image
+          src={bgArtChromeBleed}
+          widths={[360, 560]}
+          sizes="30vw"
+          format="webp"
+          quality={80}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+      <div class="hero-tv-art-bleed hero-tv-art-bl">
+        <Image
+          src={bgArtChromeBleed}
+          widths={[360, 560]}
+          sizes="32vw"
+          format="webp"
+          quality={80}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+
+      <div class="hero-tv-liquid-layer">
+        <svg
+          class="hero-tv-liquid-svg"
+          data-tv-liquid-svg
+          viewBox="0 0 1440 900"
+          fill="none"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id="tvChromeRibbonA"
+              data-liquid-grad="a"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+            >
+              <stop offset="0%" stop-color="#ffffff"></stop>
+              <stop offset="22%" stop-color="#dce8ff"></stop>
+              <stop offset="44%" stop-color="#4958cc"></stop>
+              <stop offset="56%" stop-color="#121852"></stop>
+              <stop offset="76%" stop-color="#56d7ff"></stop>
+              <stop offset="100%" stop-color="#ffffff"></stop>
+            </linearGradient>
+            <linearGradient
+              id="tvChromeRibbonB"
+              data-liquid-grad="b"
+              x1="100%"
+              y1="0%"
+              x2="0%"
+              y2="100%"
+            >
+              <stop offset="0%" stop-color="#ffffff"></stop>
+              <stop offset="24%" stop-color="#c9dcff"></stop>
+              <stop offset="48%" stop-color="#2b2da8"></stop>
+              <stop offset="60%" stop-color="#121852"></stop>
+              <stop offset="80%" stop-color="#28c4ff"></stop>
+              <stop offset="100%" stop-color="#f4f8ff"></stop>
+            </linearGradient>
+            <radialGradient
+              id="tvMercuryDrop"
+              data-liquid-grad="drop"
+              cx="34%"
+              cy="28%"
+              r="72%"
+            >
+              <stop offset="0%" stop-color="#ffffff"></stop>
+              <stop offset="26%" stop-color="#e2eeff"></stop>
+              <stop offset="52%" stop-color="#5d72db"></stop>
+              <stop offset="76%" stop-color="#141a52"></stop>
+              <stop offset="92%" stop-color="#56d7ff"></stop>
+              <stop offset="100%" stop-color="#eef6ff"></stop>
+            </radialGradient>
+          </defs>
+
+          <g
+            class="hero-tv-liquid-ribbon"
+            data-liquid-ribbon="left"
+            data-cx="135"
+            data-cy="315"
+          >
+            <path
+              d="M -60 156 C 48 92, 168 128, 224 236 C 272 328, 228 430, 146 472 C 92 499, 34 494, -40 462 L -64 416 C 18 446, 86 446, 134 412 C 194 370, 210 294, 174 226 C 134 152, 34 134, -60 202 Z"
+              fill="url(#tvChromeRibbonA)"
+              fill-opacity="0.9"
+            ></path>
+            <path
+              d="M -52 164 C 46 106, 158 136, 210 236 C 254 320, 214 414, 140 456"
+              stroke="#ffffff"
+              stroke-opacity="0.86"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            ></path>
+          </g>
+
+          <g
+            class="hero-tv-liquid-ribbon"
+            data-liquid-ribbon="right"
+            data-cx="1345"
+            data-cy="410"
+          >
+            <path
+              d="M 1500 228 C 1398 202, 1298 250, 1262 346 C 1228 438, 1270 538, 1358 588 C 1412 618, 1466 632, 1518 622 L 1510 564 C 1464 568, 1418 552, 1378 524 C 1312 478, 1294 402, 1326 332 C 1356 266, 1428 242, 1504 268 Z"
+              fill="url(#tvChromeRibbonB)"
+              fill-opacity="0.88"
+            ></path>
+            <path
+              d="M 1492 238 C 1398 214, 1308 258, 1274 348 C 1244 428, 1280 518, 1358 566"
+              stroke="#ffffff"
+              stroke-opacity="0.82"
+              stroke-width="2"
+              stroke-linecap="round"
+            ></path>
+          </g>
+
+          {
+            tvLiquidDrops.map((drop) => (
+              <g
+                class="hero-tv-mercury-drop"
+                data-liquid-drop
+                data-cx={drop.cx}
+                data-cy={drop.cy}
+                data-r={drop.r}
+                data-phase={drop.phase}
+                transform={`translate(${drop.cx} ${drop.cy}) scale(${(drop.r / 40).toFixed(3)})`}
+              >
+                <path
+                  d="M 6 -38 C 30 -34, 42 -12, 38 14 C 34 36, 12 44, -14 36 C -38 28, -44 2, -32 -20 C -22 -36, -10 -40, 6 -38 Z"
+                  fill="url(#tvMercuryDrop)"
+                ></path>
+                <path
+                  d="M -22 -14 C -18 -26, -6 -32, 8 -30"
+                  stroke="#ffffff"
+                  stroke-opacity="0.88"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M 22 22 C 14 30, 2 33, -10 30"
+                  stroke="#56d7ff"
+                  stroke-opacity="0.65"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                ></path>
+              </g>
+            ))
+          }
+
+          <g
+            class="hero-tv-cursor-mercury"
+            data-liquid-cursor-orb
+            opacity="0"
+          >
+            <path
+              d="M 6 -38 C 30 -34, 42 -12, 38 14 C 34 36, 12 44, -14 36 C -38 28, -44 2, -32 -20 C -22 -36, -10 -40, 6 -38 Z"
+              fill="url(#tvMercuryDrop)"
+              fill-opacity="0.92"
+            ></path>
+            <path
+              d="M -20 -14 C -16 -24, -6 -30, 6 -28"
+              stroke="#ffffff"
+              stroke-opacity="0.9"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            ></path>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-tv-wordmark">
+        <span>HABIB</span>
+        <span class="hero-tv-wordmark-slash">//</span>
+        <span>026</span>
+      </div>
+
+      <div class="hero-tv-tape hero-tv-tape-primary">
+        <div class="hero-tv-tape-track">
+          <div class="hero-tv-tape-group">
+            {
+              tvPrimaryTapeItems.map((item, idx) => (
+                <span class="hero-tv-tape-item">
+                  <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
+                  <span>{item.text}</span>
+                  <span class="hero-tv-tape-jp">{item.jp}</span>
+                </span>
+              ))
+            }
+          </div>
+          <div class="hero-tv-tape-group" aria-hidden="true">
+            {
+              tvPrimaryTapeItems.map((item, idx) => (
+                <span class="hero-tv-tape-item">
+                  <span class={idx % 2 === 0 ? 'text-[#facc15]' : 'text-[#28c4ff]'}>&#10022;</span>
+                  <span>{item.text}</span>
+                  <span class="hero-tv-tape-jp">{item.jp}</span>
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-tv-tape hero-tv-tape-caution">
+        <div class="hero-tv-tape-track hero-tv-tape-track-rev">
+          <div class="hero-tv-tape-group">
+            {
+              tvCautionTapeItems.map((item) => (
+                <span class="hero-tv-tape-item">
+                  <span class="hero-tv-tape-pip" aria-hidden="true"></span>
+                  <span class="hero-tv-tape-hazard">///</span>
+                  <span>{item.text}</span>
+                  <span class="hero-tv-tape-jp">{item.jp}</span>
+                </span>
+              ))
+            }
+          </div>
+          <div class="hero-tv-tape-group" aria-hidden="true">
+            {
+              tvCautionTapeItems.map((item) => (
+                <span class="hero-tv-tape-item">
+                  <span class="hero-tv-tape-pip" aria-hidden="true"></span>
+                  <span class="hero-tv-tape-hazard">///</span>
+                  <span>{item.text}</span>
+                  <span class="hero-tv-tape-jp">{item.jp}</span>
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-tv-topbar">
+        <div class="hero-tv-topbar-left">
+          <span class="hero-tv-stamp">
+            <span class="hero-tv-stamp-dot"></span>
+            <span>BROADCAST // 016</span>
+          </span>
+          <span class="hero-tv-topbar-meta">PADANG · 0°56′S</span>
+        </div>
+        <div class="hero-tv-topbar-right">
+          <span class="hero-tv-topbar-meta">HEISEI ARCHIVE // 2026</span>
+          <svg
+            class="hero-tv-checker"
+            width="32"
+            height="16"
+            viewBox="0 0 32 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="0" y="0" width="8" height="8"></rect>
+            <rect x="16" y="0" width="8" height="8"></rect>
+            <rect x="8" y="8" width="8" height="8"></rect>
+            <rect x="24" y="8" width="8" height="8"></rect>
+          </svg>
+          <span class="hero-tv-prismatic-bar"></span>
+        </div>
+      </div>
+
+      <div class="hero-tv-rail hero-tv-rail-left">放送開始 // チャンネル〇四</div>
+      <div class="hero-tv-rail hero-tv-rail-right">システム開発 // 二〇二六</div>
+
+      <svg
+        class="hero-tv-sparkle hero-tv-sparkle-1"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z"></path>
+      </svg>
+      <svg
+        class="hero-tv-sparkle hero-tv-sparkle-2"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2L12 0Z"></path>
+      </svg>
+
+      <span class="hero-tv-corner hero-tv-corner-tl"></span>
+      <span class="hero-tv-corner hero-tv-corner-br"></span>
     </div>
 
+    <div class="hero-tv-unit" data-tv-unit>
     <div class="hero-tv-portal" data-tv-portal>
 
       <div class="hero-tv-screen-bg" data-tv-screen-bg aria-hidden="true"></div>
@@ -547,18 +879,28 @@ const swatchSteps = [
                     data-hero-deck-flip
                     aria-pressed="false"
                     class="hero-deck-flip-btn"
-                    aria-label="Flip front card to reveal artwork"
+                    aria-label="Flip front card between portrait and artwork"
                   >
-                    <span>FLIP ART</span>
+                    <span>FLIP</span>
                     <span aria-hidden="true">↻</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-deck-flip-all
+                    aria-pressed="false"
+                    class="hero-deck-flip-btn"
+                    aria-label="Flip all three cards to show or hide artwork"
+                  >
+                    <span>ALL ART</span>
+                    <span aria-hidden="true">✦</span>
                   </button>
                   <button
                     type="button"
                     data-hero-deck-next
                     class="hero-deck-next-btn"
-                    aria-label="Deal next portrait card"
+                    aria-label="Deal next card to front"
                   >
-                    <span>DEAL NEXT</span>
+                    <span>NEXT</span>
                     <span aria-hidden="true">-&gt;</span>
                     <span class="opacity-80">切替</span>
                   </button>
@@ -569,14 +911,52 @@ const swatchSteps = [
         </div>
       </div>
 
-      <div class="hero-tv-crt-fx" data-tv-crt-fx aria-hidden="true">
-        <span class="hero-tv-power-flash" data-tv-power-flash></span>
-        <span class="hero-tv-osd" data-tv-osd>CH 04 // HABIBDEV</span>
+      <div class="hero-tv-crt-fx" data-tv-crt-fx>
+        <span class="hero-tv-glare" aria-hidden="true"></span>
+        <span class="hero-tv-power-flash" data-tv-power-flash aria-hidden="true"></span>
+        <span class="hero-tv-osd" data-tv-osd>CH 01 // HABIBDEV</span>
+
+        <div class="hero-tv-channel-screen" data-tv-channel-screen aria-live="polite">
+          <div class="hero-tv-ch-card">
+            <div class="hero-tv-ch-meta">
+              <span class="hero-tv-ch-kicker" data-tv-ch-kicker>CH 02 // 制作実績</span>
+              <span class="hero-tv-ch-signal" data-tv-ch-signal>SIGNAL LOCK</span>
+            </div>
+            <h2 class="hero-tv-ch-title" data-tv-ch-title>SELECTED WORK</h2>
+            <p class="hero-tv-ch-desc" data-tv-ch-desc>
+              Shipped full-stack, mobile offline-first &amp; AI systems.
+            </p>
+            <div class="hero-tv-ch-tags" data-tv-ch-tags></div>
+            <div class="hero-tv-ch-actions">
+              <button type="button" class="hero-tv-ch-jump-btn" data-tv-ch-jump>
+                <span>JUMP TO SECTION</span>
+                <span aria-hidden="true">-&gt;</span>
+              </button>
+              <button type="button" class="hero-tv-ch-reset-btn" data-tv-ch-reset>
+                LIVE HERO (CH 01)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-tv-static" data-tv-static aria-hidden="true">
+          <span class="hero-tv-static-snow"></span>
+          <span class="hero-tv-static-tear"></span>
+          <span class="hero-tv-static-beam"></span>
+        </div>
+
+        <div class="hero-tv-audio-osd" data-tv-audio-osd data-playing="false" aria-live="polite">
+          <span class="hero-tv-audio-eq" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span data-tv-audio-label>BGM // STANDBY</span>
+        </div>
       </div>
     </div>
 
     <div class="hero-tv-shell" data-tv-shell>
       <div class="hero-tv-aperture" data-tv-aperture aria-hidden="true"></div>
+      <span class="hero-tv-floor-shadow" aria-hidden="true"></span>
       <div class="hero-tv-shell-inner">
         <Image
           src={retroCrtTvChrome}
@@ -591,13 +971,65 @@ const swatchSteps = [
           class="pointer-events-none block h-full w-full select-none object-contain"
         />
       </div>
+
       <button
         type="button"
         data-tv-knob
-        aria-label="Switch retro TV channel display"
-        title="Click dial to tune channel"
-        class="hero-tv-knob"
-      ></button>
+        data-tv-dial="channel"
+        aria-label="Tune TV channel to switch portfolio sections"
+        title="Tune Channel / Switch Section"
+        class="hero-tv-knob hero-tv-knob-ch"
+      >
+        <span class="hero-tv-knob-ring" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        data-tv-dial-trigger="channel"
+        class="hero-tv-dial-cue hero-tv-dial-cue-ch"
+        aria-label="Switch TV channel"
+      >
+        <span class="hero-tv-dial-line" aria-hidden="true"></span>
+        <span class="hero-tv-dial-tag" data-tv-ch-tag>CH 01 // HERO</span>
+      </button>
+
+      <button
+        type="button"
+        data-tv-dial="audio"
+        aria-label="Play, switch track, or pause Walkman music"
+        title="Play / Next Track / Pause Music"
+        class="hero-tv-knob hero-tv-knob-audio"
+      >
+        <span class="hero-tv-knob-ring" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        data-tv-dial-trigger="audio"
+        class="hero-tv-dial-cue hero-tv-dial-cue-audio"
+        aria-label="Control Walkman music"
+      >
+        <span class="hero-tv-dial-line" aria-hidden="true"></span>
+        <span class="hero-tv-dial-tag" data-tv-audio-tag>BGM // PLAY</span>
+      </button>
+
+      <button
+        type="button"
+        data-tv-dial="theme"
+        aria-label="Switch between Light and Dark theme"
+        title="Toggle Light / Dark Theme"
+        class="hero-tv-knob hero-tv-knob-theme"
+      >
+        <span class="hero-tv-knob-ring" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        data-tv-dial-trigger="theme"
+        class="hero-tv-dial-cue hero-tv-dial-cue-theme"
+        aria-label="Toggle Light or Dark theme"
+      >
+        <span class="hero-tv-dial-line" aria-hidden="true"></span>
+        <span class="hero-tv-dial-tag" data-tv-theme-tag>MODE // DAY</span>
+      </button>
+    </div>
     </div>
 
     <button

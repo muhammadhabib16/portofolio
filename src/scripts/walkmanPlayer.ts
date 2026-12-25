@@ -12,6 +12,14 @@ export interface WalkmanTrack {
   src: string;
 }
 
+export const WALKMAN_CHANGE_EVENT = 'walkman-state-change';
+
+export interface WalkmanStateDetail {
+  playing: boolean;
+  trackIndex: number;
+  track: WalkmanTrack;
+}
+
 export const WALKMAN_TRACKS: readonly WalkmanTrack[] = [
   {
     id: 'color-your-night',
@@ -313,6 +321,10 @@ export function getCurrentWalkmanTrack(): WalkmanTrack {
   return WALKMAN_TRACKS[currentTrackIndex] ?? WALKMAN_TRACKS[0];
 }
 
+export function getCurrentWalkmanTrackIndex(): number {
+  return currentTrackIndex;
+}
+
 function loadTrackSource(audioEl: HTMLAudioElement, track: WalkmanTrack): void {
   if (audioEl.dataset.trackId === track.id) {
     return;
@@ -353,6 +365,16 @@ function syncWalkmanUI(): void {
       statusEl.textContent = `TRK ${trackNum}/${totalTracks} · PLAY`;
     }
   }
+
+  window.dispatchEvent(
+    new CustomEvent<WalkmanStateDetail>(WALKMAN_CHANGE_EVENT, {
+      detail: {
+        playing: isPlaying,
+        trackIndex: currentTrackIndex,
+        track,
+      },
+    })
+  );
 }
 
 function stopAllPlayback(): void {
