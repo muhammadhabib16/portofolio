@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import bgArtRays from '../assets/bg-art-rays.jpg';
-import { engineeringNotes } from '../data/profile';
+import { getAllNotes } from '../lib/content';
+
+const engineeringNotes = await getAllNotes();
 ---
 
 <section

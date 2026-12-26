@@ -1,15 +1,17 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectArchitectureDiagram from '../../components/ProjectArchitectureDiagram.astro';
 import EvaHardwarePlate from '../../components/EvaHardwarePlate.astro';
 import artSiagaPadang from '../../assets/art-siagapadang-map.jpg';
 import artStackBlueprint from '../../assets/art-stack-print.jpg';
 import artHonorsEmblem from '../../assets/art-lab-editorial.jpg';
-import { projects, type ProjectItem } from '../../data/profile';
+import { getAllProjects, type ProjectEntryItem } from '../../lib/content';
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const projects = await getAllProjects();
   return projects.map((project, index) => ({
     params: { slug: project.slug },
     props: {
@@ -21,12 +23,14 @@ export function getStaticPaths() {
 }
 
 interface Props {
-  project: ProjectItem;
-  prevProject: ProjectItem | null;
-  nextProject: ProjectItem | null;
+  project: ProjectEntryItem;
+  prevProject: ProjectEntryItem | null;
+  nextProject: ProjectEntryItem | null;
 }
 
 const { project, prevProject, nextProject } = Astro.props;
+const { Content } = await render(project.entry);
+const hasMdxBody = Boolean(project.entry.body?.trim());
 
 const bannerBySlug: Record<string, { src: ImageMetadata; alt: string }> = {
   siagapadang: {
@@ -226,6 +230,12 @@ const bannerAsset = bannerBySlug[project.slug];
                   }
                 </ul>
               </div>
+
+              {hasMdxBody && (
+                <div class="heisei-mdx-prose border-t border-[rgba(43,45,168,0.18)] pt-8">
+                  <Content />
+                </div>
+              )}
             </div>
 
             <aside class="space-y-6 md:col-span-4 md:border-l md:border-[rgba(148,174,204,0.34)] md:pl-8">

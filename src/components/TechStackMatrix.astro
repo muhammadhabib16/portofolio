@@ -2,7 +2,9 @@
 import { Image } from 'astro:assets';
 import artStackBlueprint from '../assets/art-stack-print.jpg';
 import bgArtChromeBleed from '../assets/bg-art-chrome-bleed.jpg';
-import { techStackCategories } from '../data/profile';
+import { getAllTechStack } from '../lib/content';
+
+const techStackCategories = await getAllTechStack();
 
 const staggerOffsets: readonly { mobile: string; desktop: string }[] = [
   { mobile: '18%', desktop: '32%' },

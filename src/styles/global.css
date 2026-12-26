@@ -5201,20 +5201,14 @@ html[data-boot-intro='active'] .boot-layer {
   will-change: transform;
 }
 
-.boot-layer-yellow {
-  background: #facc15;
-  z-index: 1;
-  transition-delay: 110ms;
-}
-
 .boot-layer-cyan {
-  background: #28c4ff;
+  background: #1e2a78;
   z-index: 2;
   transition-delay: 55ms;
 }
 
 .boot-layer-primary {
-  background: linear-gradient(135deg, #181a6b 0%, #2b2da8 58%, #3437c6 100%);
+  background: #080c24;
   z-index: 3;
   transition-delay: 0ms;
 }
@@ -5228,10 +5222,6 @@ html[data-boot-intro='active'] .boot-layer {
 }
 
 .site-boot-intro.is-exiting .boot-layer-cyan {
-  transform: skewX(-10deg) translate3d(118%, 0, 0);
-}
-
-.site-boot-intro.is-exiting .boot-layer-yellow {
   transform: skewX(-10deg) translate3d(118%, 0, 0);
 }
 
@@ -5250,65 +5240,31 @@ html[data-boot-intro='active'] .boot-layer {
 
 .site-boot-intro.is-exiting .boot-center {
   opacity: 0;
-  transform: translate3d(-18px, 0, 0) scale(0.94);
+  transform: translate3d(-12px, 0, 0) scale(0.96);
 }
 
 .boot-walkman-rig {
   position: relative;
-  filter: drop-shadow(6px 6px 0 rgba(12, 16, 51, 0.45));
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-boot-intro.is-exiting .boot-walkman-rig {
-  transform: scale(1.07) rotate(-4deg);
+  transform: scale(1.05);
 }
 
 .boot-disc-rotor {
   transform-box: fill-box;
   transform-origin: center;
-  animation: walkman-spin 1.15s linear infinite;
-}
-
-.boot-disc-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: boot-ring-pulse 1.6s ease-out infinite;
-}
-
-.boot-laser-dot {
-  animation: boot-laser-blink 0.42s ease-in-out infinite alternate;
-}
-
-.boot-cord-pulse {
-  stroke-dasharray: 8 10;
-  animation: boot-cord-flow 0.9s linear infinite;
-}
-
-.boot-eq-bar {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-}
-
-.boot-eq-1 {
-  animation: walkman-eq 0.62s ease-in-out infinite alternate;
-}
-
-.boot-eq-2 {
-  animation: walkman-eq 0.48s ease-in-out 0.14s infinite alternate;
-}
-
-.boot-eq-3 {
-  animation: walkman-eq 0.72s ease-in-out 0.24s infinite alternate;
+  animation: walkman-spin 1.65s linear infinite;
 }
 
 .boot-progress-track {
   position: relative;
-  height: 5px;
-  flex: 1;
+  height: 2px;
   overflow: hidden;
   border-radius: 0;
-  border: 1.5px solid rgba(40, 196, 255, 0.55);
-  background: rgba(12, 16, 51, 0.55);
+  border: 0;
+  background: rgba(248, 250, 252, 0.16);
 }
 
 .boot-progress-fill {
@@ -5316,38 +5272,9 @@ html[data-boot-intro='active'] .boot-layer {
   height: 100%;
   width: 100%;
   border-radius: 0;
-  background: linear-gradient(90deg, #28c4ff 0%, #facc15 100%);
+  background: rgba(248, 250, 252, 0.88);
   transform-origin: left center;
   transform: scaleX(0);
-}
-
-@keyframes boot-ring-pulse {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.78;
-  }
-  100% {
-    transform: scale(1.22);
-    opacity: 0;
-  }
-}
-
-@keyframes boot-laser-blink {
-  0% {
-    opacity: 0.35;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes boot-cord-flow {
-  from {
-    stroke-dashoffset: 36;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 html[data-boot-intro='active'] .boot-progress-fill {
@@ -6859,4 +6786,138 @@ html[data-theme='dark'] .channel-rail-label {
   background: #070b22;
   color: #facc15;
   box-shadow: 3px 3px 0 #28c4ff;
+}
+
+/* =========================================================================
+   HEISEI MDX PROSE (CONTENT COLLECTIONS)
+   ========================================================================= */
+.heisei-mdx-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.heisei-mdx-prose > h2 {
+  margin-top: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-indigo);
+}
+
+.heisei-mdx-prose > h2:first-child {
+  margin-top: 0;
+}
+
+.heisei-mdx-prose > h3 {
+  margin-top: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.heisei-mdx-prose > p {
+  max-width: 64ch;
+}
+
+.heisei-mdx-prose > ul,
+.heisei-mdx-prose > ol {
+  max-width: 64ch;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.heisei-mdx-prose > ul {
+  list-style: square;
+}
+
+.heisei-mdx-prose > ol {
+  list-style: decimal;
+}
+
+.heisei-mdx-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  padding: 0.12em 0.38em;
+  border: 1px solid rgba(43, 45, 168, 0.22);
+  background: rgba(238, 242, 255, 0.85);
+  color: #181a6b;
+}
+
+.heisei-mdx-prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.15rem;
+  border: 2px solid #0c1033;
+  background: #0b102c;
+  color: #e8eeff;
+  box-shadow: 4px 4px 0 #2b2da8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.heisei-mdx-prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.heisei-mdx-prose blockquote {
+  border-left: 3px solid #2b2da8;
+  background: rgba(238, 242, 255, 0.65);
+  padding: 0.85rem 1.1rem;
+  color: var(--text-primary);
+}
+
+.heisei-mdx-prose a {
+  color: #2b2da8;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.heisei-mdx-prose img {
+  width: 100%;
+  height: auto;
+  border: 2px solid #0c1033;
+  box-shadow: 5px 5px 0 #2b2da8;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose > h2 {
+  color: #28c4ff;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose code {
+  border-color: rgba(96, 213, 255, 0.32);
+  background: rgba(20, 28, 74, 0.85);
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose pre {
+  border-color: #28c4ff;
+  background: #05081a;
+  box-shadow: 4px 4px 0 #28c4ff;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose blockquote {
+  border-left-color: #28c4ff;
+  background: rgba(20, 28, 74, 0.6);
+  color: #f4f7ff;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose a {
+  color: #28c4ff;
+}
+
+html[data-theme='dark'] .heisei-mdx-prose img {
+  border-color: #28c4ff;
+  box-shadow: 5px 5px 0 #28c4ff;
 }

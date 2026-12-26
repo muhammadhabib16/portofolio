@@ -1,0 +1,23 @@
+---
+order: 2
+circledIndex: '②'
+index: 'SYS://02_EVA_ASSISTANT'
+title: 'EVA'
+year: '2026'
+badge: 'In Active Development'
+featured: false
+summary: 'Asisten virtual desktop local-first berbasis suara dan teks dengan memori semantik lokal, hybrid model routing, dan latensi rendah.'
+tags:
+  - 'Rust'
+  - 'Tauri v2'
+  - 'sqlite-vec'
+repoUrl: 'https://github.com/muhammadhabib16'
+contextProblem: 'Asisten AI berbasis cloud sering bergantung penuh pada konektivitas, memiliki isu privasi data personal, dan kurang terintegrasi dengan alur kerja desktop lokal.'
+approachArchitecture: 'Dirancang dengan backend Rust & Tauri v2 untuk footprint ringan, Ollama untuk inferensi lokal, SQLite + sqlite-vec untuk penyimpanan memori vektor lokal, OpenRouter untuk fallback model kompleks, serta pipeline TTS bahasa Indonesia ekspresif.'
+roleLabel: 'Focus'
+roleAndFocus: 'Arsitektur modular berbasis file konteks .md, proteksi rate-limit, dan optimasi berjalan stabil pada perangkat keras laptop konsumen.'
+highlights:
+  - 'Hybrid model routing: inferensi cepat melalui Ollama lokal dengan fallback OpenRouter untuk penalaran kompleks.'
+  - 'Penyimpanan memori semantik jangka panjang sepenuhnya lokal menggunakan SQLite dan ekstensi sqlite-vec.'
+  - 'Integrasi pipeline suara (TTS) bahasa Indonesia yang ekspresif di atas footprint desktop Tauri v2 yang ringan.'
+---

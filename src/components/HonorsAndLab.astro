@@ -2,7 +2,9 @@
 import { Image } from 'astro:assets';
 import artHonorsEmblem from '../assets/art-lab-editorial.jpg';
 import cardArtMirror from '../assets/card-art-mirror.jpg';
-import { educationAndNow, honorHighlights } from '../data/profile';
+import { educationAndNow, getAllHonors } from '../lib/content';
+
+const honorHighlights = await getAllHonors();
 ---
 
 <section

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { gsap } from 'gsap';
 import { scrollState } from './scrollProxy';
 import { audioReactiveState } from './audioReactive';
@@ -528,6 +529,109 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   }
   scene.add(bubbleGroup);
 
+  const knightGroup = new THREE.Group();
+  knightGroup.visible = false;
+  const knightModelPivot = new THREE.Group();
+  knightGroup.add(knightModelPivot);
+  scene.add(knightGroup);
+
+  const knightChromeMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xf4f8ff,
+    metalness: 0.96,
+    roughness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.03,
+    iridescence: 0.85,
+    iridescenceIOR: 1.4,
+    iridescenceThicknessRange: [160, 520],
+    envMapIntensity: 2.3,
+    fog: false,
+  });
+
+  const knightAccentMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x2b2da8,
+    metalness: 0.9,
+    roughness: 0.14,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    iridescence: 0.65,
+    envMapIntensity: 2.2,
+    fog: false,
+  });
+
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.load(
+    '/models/chess-knight.glb',
+    (gltf) => {
+      if (disposed) {
+        gltf.scene.traverse((obj: THREE.Object3D) => {
+          if (isDisposableObject(obj)) {
+            obj.geometry.dispose();
+            if (Array.isArray(obj.material)) {
+              for (const mat of obj.material) {
+                mat.dispose();
+              }
+            } else {
+              obj.material.dispose();
+            }
+          }
+        });
+        return;
+      }
+
+      const loadedRoot = gltf.scene;
+      loadedRoot.traverse((obj: THREE.Object3D) => {
+        if (!(obj instanceof THREE.Mesh)) {
+          return;
+        }
+        const origMatName = Array.isArray(obj.material)
+          ? obj.material.map((m) => m.name).join(' ')
+          : obj.material?.name ?? '';
+        const nameHint = `${obj.name} ${origMatName}`.toLowerCase();
+        const isAccent =
+          nameHint.includes('accent') ||
+          nameHint.includes('cobalt') ||
+          nameHint.includes('mane');
+        if (Array.isArray(obj.material)) {
+          for (const mat of obj.material) {
+            mat.dispose();
+          }
+        } else {
+          obj.material?.dispose();
+        }
+        obj.material = isAccent ? knightAccentMaterial : knightChromeMaterial;
+      });
+
+      loadedRoot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(loadedRoot);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      const safeH = Math.max(size.y, 0.001);
+      const fitScale = 2.55 / safeH;
+      loadedRoot.scale.setScalar(fitScale);
+      loadedRoot.position.set(
+        -center.x * fitScale,
+        -center.y * fitScale,
+        -center.z * fitScale
+      );
+
+      knightModelPivot.add(loadedRoot);
+      if (reducedMotionQuery.matches) {
+        syncFromProxy(0);
+        renderFrame();
+      }
+    },
+    undefined,
+    (err: unknown) => {
+      if (import.meta.env.DEV) {
+        console.warn('[AeroScene] Failed to load /models/chess-knight.glb:', err);
+      }
+    }
+  );
+
   const hemiLight = new THREE.HemisphereLight(0xffffff, 0xc7d2fe, 1.3);
   scene.add(hemiLight);
 
@@ -562,17 +666,56 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
 
   function syncFromProxy(time: number): void {
     const floatBobY = Math.sin(time * 0.8) * 0.09;
-    heroEnsemble.position.set(scrollState.x, scrollState.y + floatBobY, scrollState.z);
-    heroEnsemble.scale.setScalar(scrollState.scale);
+    const dVis = clamp(scrollState.discOpacity, 0, 1);
+    heroEnsemble.visible = dVis > 0.005;
 
-    discGroup.rotation.x = REST_TILT_X + scrollState.rotXOffset + pointerCurrent.y * 0.22;
-    discGroup.rotation.y = REST_TILT_Y + scrollState.rotYOffset + pointerCurrent.x * 0.28;
-    discSpinGroup.rotation.z = discSpinAngle;
-    discSpinGroup.scale.setScalar(1 + reactiveBass * 0.035);
+    if (heroEnsemble.visible) {
+      const dist = Math.max(2.5, BASE_CAMERA_Z - scrollState.z);
+      const halfH = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const halfW = halfH * camera.aspect;
+      const maxSafeX = Math.max(1.2, halfW - 1.05 * scrollState.scale);
+      const safeX = clamp(scrollState.x, -maxSafeX, maxSafeX);
+      const discScale = scrollState.scale * (0.42 + 0.58 * dVis);
+      const discLiftY = (1 - dVis) * 0.9;
+      heroEnsemble.position.set(safeX, scrollState.y + floatBobY + discLiftY, scrollState.z);
+      heroEnsemble.scale.setScalar(discScale);
 
-    splineGroup.rotation.z = -time * 0.08;
-    splineGroup.rotation.y = Math.sin(time * 0.22) * 0.14;
-    splineGroup.rotation.x = Math.cos(time * 0.18) * 0.08;
+      discGroup.rotation.x = REST_TILT_X + scrollState.rotXOffset + pointerCurrent.y * 0.22;
+      discGroup.rotation.y = REST_TILT_Y + scrollState.rotYOffset + pointerCurrent.x * 0.28;
+      discSpinGroup.rotation.z = discSpinAngle;
+      discSpinGroup.scale.setScalar(1 + reactiveBass * 0.035);
+
+      splineGroup.rotation.z = -time * 0.08;
+      splineGroup.rotation.y = Math.sin(time * 0.22) * 0.14;
+      splineGroup.rotation.x = Math.cos(time * 0.18) * 0.08;
+    }
+
+    const kVis = clamp(scrollState.knightOpacity, 0, 1);
+    knightGroup.visible = kVis > 0.005 && knightModelPivot.children.length > 0;
+    if (knightGroup.visible) {
+      const kDist = Math.max(2.5, BASE_CAMERA_Z - scrollState.knightZ);
+      const kHalfH = kDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const kHalfW = kHalfH * camera.aspect;
+      const kMaxSafeX = Math.max(1.1, kHalfW - 0.92 * scrollState.knightScale);
+      const kSafeX = clamp(scrollState.knightX, -kMaxSafeX, kMaxSafeX);
+      const knightBobY = Math.sin(time * 1.05) * 0.08;
+      const knightHopY = scrollState.knightHop * 0.68;
+      const knightEntryY = (1 - kVis) * -0.95;
+
+      knightGroup.position.set(
+        kSafeX,
+        scrollState.knightY + knightBobY + knightHopY + knightEntryY,
+        scrollState.knightZ
+      );
+      knightGroup.scale.setScalar(
+        scrollState.knightScale * (0.35 + 0.65 * kVis) * (1 + reactiveBass * 0.03)
+      );
+
+      knightModelPivot.rotation.y =
+        scrollState.knightRotY + pointerCurrent.x * 0.36 + Math.sin(time * 0.55) * 0.09;
+      knightModelPivot.rotation.x = pointerCurrent.y * 0.16 + scrollState.knightHop * 0.14;
+      knightModelPivot.rotation.z = -scrollState.velocity * 0.12;
+    }
 
     camera.position.x = pointerCurrent.x * 0.34;
     camera.position.y = -pointerCurrent.y * 0.22;
@@ -773,6 +916,8 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
       for (const mat of materials) {
         mat.dispose();
       }
+      knightChromeMaterial.dispose();
+      knightAccentMaterial.dispose();
 
       discTexture.dispose();
       discSurfaceMap.dispose();

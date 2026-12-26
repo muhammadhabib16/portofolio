@@ -1,0 +1,32 @@
+{
+  "profileIdentity": {
+    "nodeId": "NODE://HABIBDEV",
+    "coordinatesTag": "0° 56' S · 100° 21' E // PADANG, ID",
+    "name": "Muhammad Habib",
+    "role": "Information Systems Student · Full-Stack & Systems Developer",
+    "heroBio": "Mahasiswa S1 Sistem Informasi Universitas Andalas yang merancang sistem web full-stack, aplikasi mobile offline-first, dan tooling AI local-first. Aktif sebagai Asisten Laboratorium di Laboratory of Systems Development (LSD) Unand dan mentor pengembangan perangkat lunak.",
+    "statusLabel": "AVAILABLE FOR COLLABORATION"
+  },
+  "contactLinks": {
+    "domain": "https://habibdev.site",
+    "domainLabel": "habibdev.site",
+    "github": "https://github.com/muhammadhabib16",
+    "githubHandle": "github.com/muhammadhabib16",
+    "email": "mhabibmhabib05@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/muhammadhabib16",
+    "linkedinLabel": "linkedin.com/in/muhammadhabib16"
+  },
+  "educationAndNow": {
+    "education": {
+      "degree": "S1 Sistem Informasi",
+      "institution": "Universitas Andalas",
+      "location": "Padang, Indonesia",
+      "focus": "Rekayasa Perangkat Lunak, Sistem Informasi Enterprise, dan Sistem Terapan."
+    },
+    "nowBuilding": [
+      "Merancang memori semantik lokal & hybrid LLM routing pada EVA (Rust + Tauri v2 + sqlite-vec).",
+      "Mengembangkan sistem & modul praktikum di Laboratory of Systems Development (LSD) Unand.",
+      "Terbuka untuk kolaborasi proyek perangkat lunak & kesempatan magang SWE 2026."
+    ]
+  }
+}

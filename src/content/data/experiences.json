@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "lsd-unand",
+      "order": 1,
+      "period": "2026 — PRESENT",
+      "role": "Laboratory Teaching Assistant",
+      "organization": "Laboratory of Systems Development (LSD), Universitas Andalas",
+      "impact": "Menyusun modul dan mengajar praktikum Dasar-Dasar Pemrograman serta Struktur Data dan Algoritma, sekaligus merawat sistem web dan backend internal laboratorium."
+    },
+    {
+      "id": "neo-telemetri",
+      "order": 2,
+      "period": "2025 — 2026",
+      "role": "Mobile Programming Mentor & Secretariat",
+      "organization": "UKM Neo Telemetri, Universitas Andalas",
+      "impact": "Membimbing bootcamp pengembangan aplikasi Android (Kotlin & Flutter) serta mengelola operasional kesekretariatan organisasi IT kampus."
+    },
+    {
+      "id": "metro-institute",
+      "order": 3,
+      "period": "2026",
+      "role": "Workshop Instructor & Capstone Mentor",
+      "organization": "Metro Institute",
+      "impact": "Mengajar workshop Java dan HTML/CSS serta menyusun panduan teknis dan rubrik penilaian proyek capstone e-commerce untuk peserta cohort."
+    }
+  ]
+}

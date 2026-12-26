@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "gemastik-xix",
+      "order": 1,
+      "index": "01",
+      "year": "2026",
+      "jpTag": "全国決勝",
+      "title": "Finalis Nasional GEMASTIK XIX",
+      "context": "Divisi Pengembangan Perangkat Lunak bersama tim AkuSukaProject (SiagaPadang).",
+      "accentClass": "bg-[#2b2da8] text-white"
+    },
+    {
+      "id": "lsd-assistant",
+      "order": 2,
+      "index": "02",
+      "year": "2026",
+      "jpTag": "研究室",
+      "title": "Asisten Lab LSD Unand",
+      "context": "Menyusun modul & mengajar praktikum Dasar Pemrograman serta Struktur Data & Algoritma.",
+      "accentClass": "bg-[#22c55e] text-[#062814]"
+    },
+    {
+      "id": "neo-mentor",
+      "order": 3,
+      "index": "03",
+      "year": "2025–2026",
+      "jpTag": "指導",
+      "title": "Mentor Mobile UKM Neo Telemetri",
+      "context": "Membimbing bootcamp Android (Kotlin & Flutter) dan kesekretariatan organisasi IT.",
+      "accentClass": "bg-[#28c4ff] text-[#0c1033]"
+    },
+    {
+      "id": "metro-instructor",
+      "order": 4,
+      "index": "04",
+      "year": "2026",
+      "jpTag": "講師",
+      "title": "Instruktur Metro Institute",
+      "context": "Mengajar workshop Java & HTML/CSS serta merancang rubrik capstone e-commerce.",
+      "accentClass": "bg-[#facc15] text-[#0c1033]"
+    }
+  ]
+}

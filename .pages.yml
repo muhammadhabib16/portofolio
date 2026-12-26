@@ -1,0 +1,260 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: work
+    label: Selected Work
+    type: collection
+    path: src/content/work
+    extension: mdx
+    view:
+      fields: [order, title, year, badge, featured]
+    fields:
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: circledIndex
+        label: Circled Index
+        type: string
+        required: true
+      - name: index
+        label: System Code
+        type: string
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: year
+        label: Year
+        type: string
+        required: true
+      - name: badge
+        label: Badge
+        type: string
+        required: true
+      - name: featured
+        label: Featured
+        type: boolean
+        default: false
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+        required: true
+      - name: previewImage
+        label: Preview Image
+        type: image
+      - name: repoUrl
+        label: Repository URL
+        type: string
+      - name: liveUrl
+        label: Live URL
+        type: string
+      - name: contextProblem
+        label: Context & Problem
+        type: text
+        required: true
+      - name: approachArchitecture
+        label: Approach & Architecture
+        type: text
+        required: true
+      - name: roleLabel
+        label: Role Section Label
+        type: string
+        required: true
+      - name: roleAndFocus
+        label: Role & Focus
+        type: text
+        required: true
+      - name: highlights
+        label: Technical Highlights
+        type: string
+        list: true
+        required: true
+      - name: body
+        label: Deep-Dive Body (MDX)
+        type: rich-text
+
+  - name: notes
+    label: Engineering Notes
+    type: collection
+    path: src/content/notes
+    extension: mdx
+    view:
+      fields: [order, title, date, category, readTime]
+    fields:
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: index
+        label: Index
+        type: string
+        required: true
+      - name: code
+        label: Code Label
+        type: string
+        required: true
+      - name: date
+        label: Date (YYYY-MM)
+        type: string
+        required: true
+      - name: readTime
+        label: Read Time
+        type: string
+        required: true
+      - name: jpTag
+        label: Japanese Tag
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: string
+        required: true
+      - name: tabClass
+        label: Folder Tab Theme
+        type: select
+        options:
+          values: [folder-tab-indigo, folder-tab-cyan, folder-tab-yellow]
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: excerpt
+        label: Excerpt
+        type: text
+        required: true
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+        required: true
+      - name: takeaways
+        label: Key Takeaways
+        type: string
+        list: true
+        required: true
+      - name: body
+        label: Article Body (MDX)
+        type: rich-text
+
+  - name: site
+    label: Profile & Contact
+    type: file
+    path: src/content/data/site.json
+    fields:
+      - name: profileIdentity
+        label: Profile Identity
+        type: object
+        fields:
+          - { name: nodeId, label: Node ID, type: string }
+          - { name: coordinatesTag, label: Coordinates, type: string }
+          - { name: name, label: Name, type: string }
+          - { name: role, label: Role, type: string }
+          - { name: heroBio, label: Hero Bio, type: text }
+          - { name: statusLabel, label: Availability Status, type: string }
+      - name: contactLinks
+        label: Contact Links
+        type: object
+        fields:
+          - { name: domain, label: Domain URL, type: string }
+          - { name: domainLabel, label: Domain Label, type: string }
+          - { name: github, label: GitHub URL, type: string }
+          - { name: githubHandle, label: GitHub Handle, type: string }
+          - { name: email, label: Email, type: string }
+          - { name: linkedin, label: LinkedIn URL, type: string }
+          - { name: linkedinLabel, label: LinkedIn Label, type: string }
+      - name: educationAndNow
+        label: Education & Now
+        type: object
+        fields:
+          - name: education
+            label: Education
+            type: object
+            fields:
+              - { name: degree, label: Degree, type: string }
+              - { name: institution, label: Institution, type: string }
+              - { name: location, label: Location, type: string }
+              - { name: focus, label: Focus, type: text }
+          - name: nowBuilding
+            label: Now Building
+            type: string
+            list: true
+
+  - name: experiences
+    label: Experience Log
+    type: file
+    path: src/content/data/experiences.json
+    fields:
+      - name: items
+        label: Entries
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: order, label: Order, type: number, required: true }
+          - { name: period, label: Period, type: string, required: true }
+          - { name: role, label: Role, type: string, required: true }
+          - { name: organization, label: Organization, type: string, required: true }
+          - { name: impact, label: Impact, type: text, required: true }
+
+  - name: honors
+    label: Honors & Lab
+    type: file
+    path: src/content/data/honors.json
+    fields:
+      - name: items
+        label: Highlights
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: order, label: Order, type: number, required: true }
+          - { name: index, label: Index, type: string, required: true }
+          - { name: year, label: Year, type: string, required: true }
+          - { name: jpTag, label: Japanese Tag, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: context, label: Context, type: text, required: true }
+          - { name: accentClass, label: Accent CSS Class, type: string, required: true }
+
+  - name: tech-stack
+    label: Technical Stack
+    type: file
+    path: src/content/data/tech-stack.json
+    fields:
+      - name: items
+        label: Categories
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: order, label: Order, type: number, required: true }
+          - { name: tabCode, label: Tab Code, type: string, required: true }
+          - { name: shortLabel, label: Short Label, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: jpLabel, label: Japanese Label, type: string, required: true }
+          - name: sheetTheme
+            label: Sheet Theme
+            type: select
+            options:
+              values:
+                - folder-theme-deep
+                - folder-theme-white
+                - folder-theme-cyan
+                - folder-theme-indigo
+          - { name: focus, label: Focus, type: text, required: true }
+          - name: items
+            label: Technologies
+            type: object
+            list: true
+            fields:
+              - { name: name, label: Name, type: string, required: true }
+              - { name: role, label: Role, type: string, required: true }

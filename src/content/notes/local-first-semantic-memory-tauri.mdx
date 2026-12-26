@@ -1,0 +1,36 @@
+---
+order: 2
+index: '02'
+code: 'NOTE://02_MEMORY'
+date: '2026-09'
+readTime: '6 min read'
+jpTag: '記憶基盤'
+category: 'Local AI · Desktop'
+tabClass: 'folder-tab-cyan'
+title: 'Memori Semantik Lokal dengan Rust, Tauri v2, dan sqlite-vec'
+excerpt: 'Menjaga latensi rendah dan privasi catatan personal pada asisten desktop EVA lewat penyimpanan vektor embedded tanpa database cloud.'
+tags:
+  - 'Rust'
+  - 'Tauri v2'
+  - 'sqlite-vec'
+takeaways:
+  - 'Satu file SQLite + sqlite-vec jauh lebih pragmatis untuk aplikasi desktop single-user dibanding server terpisah.'
+  - 'Hybrid routing antara Ollama lokal dan fallback cloud menyeimbangkan latensi, privasi, dan kualitas jawaban.'
+  - 'File konteks .md membuat perilaku asisten transparan dan mudah di-debug.'
+---
+
+## 01 // Alasan Menghindari Vector DB Terpisah
+
+Banyak prototipe asisten AI mewajibkan pengguna menjalankan daemon Docker atau layanan vector cloud terpisah. Untuk aplikasi desktop personal seperti EVA, pendekatan itu menaikkan friksi instalasi dan membuka isu privasi data harian.
+
+Dengan menggabungkan SQLite dan ekstensi sqlite-vec langsung di dalam proses Rust Tauri v2, seluruh riwayat konteks, preferensi, dan embedding hidup di satu file lokal yang mudah dicadangkan.
+
+## 02 // Hybrid Model Routing: Lokal Cepat, Cloud Saat Perlu
+
+Tidak semua perintah membutuhkan model frontier besar. Permintaan sederhana—seperti pencarian konteks atau balasan singkat—diarahkan ke Ollama lokal. Ketika prompt menuntut penalaran multi-langkah yang berat, router melakukan fallback terkontrol ke OpenRouter.
+
+Pola ini menjaga pengalaman suara tetap responsif di laptop konsumen sekaligus menghemat biaya token API.
+
+## 03 // Konteks Berbasis File Markdown (.md)
+
+Instruksi inti dan memori deklaratif disimpan dalam format `.md` yang mudah diaudit manusia. Pengguna selalu dapat membaca, menyunting, atau menghapus fakta yang diingat oleh asisten tanpa terjebak format biner tertutup.

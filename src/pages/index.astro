@@ -11,7 +11,9 @@ import ExperienceLog from '../components/ExperienceLog.astro';
 import EngineeringNotesPreview from '../components/EngineeringNotesPreview.astro';
 import AbstractVectorheart from '../components/AbstractVectorheart.astro';
 import ChannelRail from '../components/ChannelRail.astro';
-import { projects } from '../data/profile';
+import { getAllProjects } from '../lib/content';
+
+const projects = await getAllProjects();
 
 const ribbonBaseItems = [
   { text: 'FULL-STACK SYSTEMS', jp: '設計' },

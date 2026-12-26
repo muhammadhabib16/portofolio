@@ -1,0 +1,34 @@
+---
+order: 3
+index: '03'
+code: 'NOTE://03_WEB'
+date: '2026-07'
+readTime: '4 min read'
+jpTag: '設計判断'
+category: 'Web Architecture'
+tabClass: 'folder-tab-yellow'
+title: 'Memilih HTMX + SSR dibanding SPA Berat untuk Sistem Internal'
+excerpt: 'Studi kasus dari pengembangan Facultyware: kapan arsitektur server-rendered dengan fragmen parsial jauh lebih cepat dikirim dan mudah dirawat.'
+tags:
+  - 'Express.js'
+  - 'HTMX'
+  - 'EJS'
+takeaways:
+  - 'Pilih kompleksitas frontend sesuai kebutuhan interaksi nyata, bukan tren default.'
+  - 'Server-rendered HTML + HTMX menyatukan validasi dan rendering di satu sumber kebenaran.'
+  - 'Pisahkan alat berdasarkan domain: SSR+HTMX untuk CRUD internal, Next.js untuk portal CMS, Astro untuk web konten cepat.'
+---
+
+## 01 // Biaya Tersembunyi dari Over-Engineering Frontend
+
+Pada aplikasi internal seperti manajemen lembur staf, sebagian besar alur kerja berupa tabel, filter tanggal, form pengajuan, dan tombol persetujuan. Memasang SPA dengan state store kompleks sering kali menggandakan logika validasi di client dan server.
+
+Pada Facultyware yang dikerjakan tim 5 orang, target utama adalah waktu pengembangan yang singkat, kode yang mudah dibaca anggota baru, dan minim bug sinkronisasi state.
+
+## 02 // Interaksi Halus Tanpa Reload Penuh
+
+Dengan Express.js + EJS di server dan atribut HTMX di markup HTML, aksi filter maupun persetujuan hanya mengembalikan potongan HTML yang berubah (partial DOM swap). Pengguna merasakan respons cepat ala aplikasi modern tanpa beban bundle JavaScript besar.
+
+## 03 // Kapan Tetap Memilih Next.js atau Astro
+
+HTMX bukan solusi tunggal untuk semua kasus. Untuk portal publik akademik dengan kebutuhan headless CMS dan pencarian instan seperti Portal Proteksi Tanaman Unand, pendekatan Next.js yang dipadukan dengan Headless CMS dan indeks pencarian full-text tetap lebih cocok. Untuk portofolio statis bervisual kaya, Astro adalah pilihan ideal.

@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import bgArtShards from '../assets/bg-art-shards.jpg';
-import { experiences } from '../data/profile';
+import { getAllExperiences } from '../lib/content';
+
+const experiences = await getAllExperiences();
 
 const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]', 'bg-[#facc15] text-[#0c1033]'] as const;
 ---

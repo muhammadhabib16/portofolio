@@ -1,0 +1,75 @@
+{
+  "items": [
+    {
+      "id": "languages",
+      "order": 1,
+      "tabCode": "01",
+      "shortLabel": "Languages",
+      "title": "Core Languages",
+      "jpLabel": "言語",
+      "sheetTheme": "folder-theme-deep",
+      "focus": "Type-safe systems programming, web architecture, dan fondasi algoritma.",
+      "items": [
+        { "name": "TypeScript", "role": "Strict frontend & Node.js tooling" },
+        { "name": "Rust", "role": "Local-first desktop backend (EVA)" },
+        { "name": "Kotlin", "role": "Offline-first Android & mentoring" },
+        { "name": "Java", "role": "Teaching assistant & workshop OOP" },
+        { "name": "SQL", "role": "Relational & vector data modeling" }
+      ]
+    },
+    {
+      "id": "infra",
+      "order": 2,
+      "tabCode": "02",
+      "shortLabel": "Infra & Data",
+      "title": "Deployment & Data Layer",
+      "jpLabel": "基盤",
+      "sheetTheme": "folder-theme-white",
+      "focus": "Containerization, reverse proxy, dan penyimpanan reliabel untuk deployment nyata.",
+      "items": [
+        { "name": "Docker", "role": "Multi-service app containers" },
+        { "name": "Nginx", "role": "Reverse proxy & static routing" },
+        { "name": "Linux", "role": "Server ops & dev environments" },
+        { "name": "Git", "role": "Team collaboration & versioning" },
+        { "name": "MySQL", "role": "Production CMS relational store" },
+        { "name": "SQLite", "role": "Embedded offline & desktop DB" }
+      ]
+    },
+    {
+      "id": "mobile-ai",
+      "order": 3,
+      "tabCode": "03",
+      "shortLabel": "Mobile & AI",
+      "title": "Offline-First & Local AI",
+      "jpLabel": "応用",
+      "sheetTheme": "folder-theme-cyan",
+      "focus": "Sistem tangguh tanpa ketergantungan cloud penuh dan latensi rendah di perangkat.",
+      "items": [
+        { "name": "Android", "role": "Evacuation routing mobile app" },
+        { "name": "Flutter", "role": "Bootcamp mobile mentoring stack" },
+        { "name": "Tauri v2", "role": "Lightweight desktop AI shell" },
+        { "name": "Ollama", "role": "Local LLM inference runtime" },
+        { "name": "sqlite-vec", "role": "On-device semantic vector memory" },
+        { "name": "OSMnx / NetworkX", "role": "Precomputed road-graph pipeline" }
+      ]
+    },
+    {
+      "id": "fullstack",
+      "order": 4,
+      "tabCode": "04",
+      "shortLabel": "Full-Stack",
+      "title": "Web & Content Systems",
+      "jpLabel": "ウェブ",
+      "sheetTheme": "folder-theme-indigo",
+      "focus": "Dari portal akademik headless CMS hingga aplikasi web server-rendered cepat.",
+      "items": [
+        { "name": "Next.js", "role": "Production academic web portal" },
+        { "name": "Astro", "role": "Fast static & creative web sites" },
+        { "name": "Express.js", "role": "REST APIs & backend web services" },
+        { "name": "HTMX", "role": "Lightweight partial DOM updates" },
+        { "name": "Strapi", "role": "Headless CMS content workflows" },
+        { "name": "Meilisearch", "role": "Instant full-text search engine" }
+      ]
+    }
+  ]
+}

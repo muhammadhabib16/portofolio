@@ -3682,10 +3682,10 @@ export function initScrollChoreography(): () => void {
 
     if (routeMode === 'detail') {
       gsap.to(scrollState, {
-        x: 2.05,
-        y: 0.15,
-        z: -2.4,
-        scale: 0.72,
+        x: 3.1,
+        y: 0.95,
+        z: -0.6,
+        scale: 0.78,
         rotXOffset: 0,
         rotYOffset: 0.3,
         duration: 0.9,
@@ -3721,32 +3721,89 @@ export function initScrollChoreography(): () => void {
       });
 
       master
+        // 0.00 -> 0.24 (First ~1/4): Optical Disc glides in upper margins
         .to(
           scrollState,
           {
-            x: -1.68,
-            y: -0.12,
-            z: -1.15,
-            scale: 0.86,
-            rotYOffset: 0.85,
+            x: -3.0,
+            y: 1.05,
+            z: -0.5,
+            scale: 0.84,
+            rotYOffset: 0.65,
             ease: 'none',
-            duration: 0.45,
+            duration: 0.24,
           },
           0
+        )
+        // 0.24 -> 0.33 (Relay Hand-off): Disc exits, 3D Chess Knight hops in right
+        .to(
+          scrollState,
+          {
+            discOpacity: 0,
+            rotYOffset: 1.45,
+            ease: 'power2.in',
+            duration: 0.09,
+          },
+          0.24
         )
         .to(
           scrollState,
           {
-            x: 0.55,
-            y: -0.22,
-            z: -1.45,
-            scale: 0.8,
-            rotYOffset: 1.55,
-            ease: 'none',
-            duration: 0.55,
+            knightOpacity: 1,
+            knightX: 3.15,
+            knightY: 0.68,
+            knightZ: -0.45,
+            knightScale: 0.92,
+            knightRotY: -0.72,
+            ease: 'power2.out',
+            duration: 0.09,
           },
-          0.45
-        );
+          0.24
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.045 }, 0.24)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.045 }, 0.285)
+        // 0.33 -> 0.56: L-hop across to left margin (Stack -> Dice -> Lab)
+        .to(
+          scrollState,
+          {
+            knightX: -3.15,
+            knightY: 0.45,
+            knightRotY: 0.78,
+            ease: 'power1.inOut',
+            duration: 0.23,
+          },
+          0.33
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.115 }, 0.33)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.115 }, 0.445)
+        // 0.56 -> 0.80: L-hop across to right margin (Lab -> Log -> Notes)
+        .to(
+          scrollState,
+          {
+            knightX: 3.15,
+            knightY: -0.35,
+            knightRotY: -0.82,
+            ease: 'power1.inOut',
+            duration: 0.24,
+          },
+          0.56
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.12 }, 0.56)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.12 }, 0.68)
+        // 0.80 -> 1.00: Final graceful hop to upper-left sky above Connect
+        .to(
+          scrollState,
+          {
+            knightX: -2.85,
+            knightY: 0.72,
+            knightRotY: 0.58,
+            ease: 'power1.inOut',
+            duration: 0.2,
+          },
+          0.8
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.1 }, 0.8)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.1 }, 0.9);
     }
 
     const cleanupHeroTv = setupHeroTvZoom();
@@ -3983,18 +4040,12 @@ export function initScrollChoreography(): () => void {
       resetScrollState('home', false);
       updateSkySwatch(0);
 
-      gsap.to(scrollState, {
-        x: 0,
-        y: -0.35,
-        z: -1.45,
-        scale: 0.6,
-        rotYOffset: 1.1,
-        ease: 'none',
+      const mobileMaster = gsap.timeline({
         scrollTrigger: {
           trigger: 'main',
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 1.1,
+          scrub: 1.0,
           onUpdate: (self) => {
             scrollState.progress = self.progress;
             const normalized = gsap.utils.clamp(-1, 1, self.getVelocity() / 2400);
@@ -4004,6 +4055,64 @@ export function initScrollChoreography(): () => void {
           },
         },
       });
+
+      mobileMaster
+        .to(
+          scrollState,
+          {
+            x: -0.7,
+            y: 1.15,
+            z: -1.35,
+            scale: 0.52,
+            rotYOffset: 0.85,
+            ease: 'none',
+            duration: 0.24,
+          },
+          0
+        )
+        .to(scrollState, { discOpacity: 0, ease: 'power2.in', duration: 0.09 }, 0.24)
+        .to(
+          scrollState,
+          {
+            knightOpacity: 1,
+            knightX: 0.85,
+            knightY: 0.65,
+            knightZ: -1.0,
+            knightScale: 0.56,
+            knightRotY: -0.68,
+            ease: 'power2.out',
+            duration: 0.09,
+          },
+          0.24
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.045 }, 0.24)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.045 }, 0.285)
+        .to(
+          scrollState,
+          {
+            knightX: -0.82,
+            knightY: 0.52,
+            knightRotY: 0.72,
+            ease: 'power1.inOut',
+            duration: 0.34,
+          },
+          0.33
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.17 }, 0.33)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.17 }, 0.5)
+        .to(
+          scrollState,
+          {
+            knightX: 0.76,
+            knightY: 0.68,
+            knightRotY: -0.62,
+            ease: 'power1.inOut',
+            duration: 0.33,
+          },
+          0.67
+        )
+        .to(scrollState, { knightHop: 1, ease: 'power1.out', duration: 0.165 }, 0.67)
+        .to(scrollState, { knightHop: 0, ease: 'power1.in', duration: 0.165 }, 0.835);
     }
 
     const heroSection = document.getElementById('hero');

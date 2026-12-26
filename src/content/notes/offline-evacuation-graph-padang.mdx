@@ -1,0 +1,36 @@
+---
+order: 1
+index: '01'
+code: 'NOTE://01_GRAPH'
+date: '2026-08'
+readTime: '5 min read'
+jpTag: '経路探索'
+category: 'Offline-First · Routing'
+tabClass: 'folder-tab-indigo'
+title: 'Merancang Graf Jalan Evakuasi Offline-First untuk Kota Padang'
+excerpt: 'Bagaimana pipeline OSMnx/NetworkX memprakomputasi jaringan jalan pesisir menjadi bobot lokal ringan yang dapat dihitung tanpa internet di Android.'
+tags:
+  - 'Android'
+  - 'OSMnx'
+  - 'Dijkstra / A*'
+takeaways:
+  - 'Pindahkan tahap mahal (cleaning topologi & indexing simpul) ke pipeline offline saat build-time.'
+  - 'Pisahkan graf kalkulasi rute dari layer polyline visual agar alokasi RAM mobile tetap kecil.'
+  - 'Rancang fallback lokasi manual jika GPS cold-start terhambat bangunan tinggi.'
+---
+
+## 01 // Mengapa Routing Daring Gagal Saat Bencana
+
+Pada menit-menit awal pasca-gempa besar di kawasan pesisir, BTS seluler berisiko padat atau terputus akibat gangguan listrik. Aplikasi peta yang mengandalkan request API routing daring justru menjadi tidak responsif saat paling dibutuhkan.
+
+Karena itu, pada SiagaPadang seluruh kalkulasi rute dipindahkan ke perangkat pengguna (edge-local). Server hanya berperan saat tahap build dataset, bukan saat pengguna membutuhkan jalur penyelamatan.
+
+## 02 // Pipeline Prakomputasi Graf Jalan
+
+Jaringan jalan Kota Padang diekstrak dari data OpenStreetMap menggunakan OSMnx dan dibersihkan dengan NetworkX untuk memangkas simpul buntu yang tidak relevan bagi navigasi pejalan kaki maupun kendaraan darurat.
+
+Setiap segmen menyimpan jarak serta penalti risiko dasar (seperti jarak dari garis pantai atau kapasitas jalur) sehingga algoritma pencarian rute terpendek dapat memilih shelter aman terdekat dalam hitungan milidetik di perangkat mobile.
+
+## 03 // Pelajaran Kompresi & Keandalan
+
+Memisahkan geometri visual jalan dari struktur adjacency list pencarian membuat pemuatan memori awal jauh lebih ringan. Pengguna tetap mendapat respons instan bahkan pada ponsel Android kelas menengah.

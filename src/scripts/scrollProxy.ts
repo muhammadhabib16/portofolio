@@ -10,6 +10,14 @@ export interface ScrollProxyState {
   rotXOffset: number;
   rotYOffset: number;
   spinBoost: number;
+  discOpacity: number;
+  knightOpacity: number;
+  knightX: number;
+  knightY: number;
+  knightZ: number;
+  knightScale: number;
+  knightRotY: number;
+  knightHop: number;
   occluded: boolean;
 }
 
@@ -22,13 +30,21 @@ export function getDefaultScrollState(
       return {
         progress: 0,
         velocity: 0,
-        x: 2.05,
-        y: 0.15,
-        z: -2.4,
-        scale: 0.72,
+        x: 3.1,
+        y: 0.95,
+        z: -0.6,
+        scale: 0.78,
         rotXOffset: 0,
         rotYOffset: 0.3,
         spinBoost: 0,
+        discOpacity: 1,
+        knightOpacity: 0,
+        knightX: 3.05,
+        knightY: -0.8,
+        knightZ: -0.45,
+        knightScale: 0.92,
+        knightRotY: -0.65,
+        knightHop: 0,
         occluded: false,
       };
     }
@@ -43,6 +59,14 @@ export function getDefaultScrollState(
       rotXOffset: 0,
       rotYOffset: 0.2,
       spinBoost: 0,
+      discOpacity: 1,
+      knightOpacity: 0,
+      knightX: 0.7,
+      knightY: -0.4,
+      knightZ: -1.1,
+      knightScale: 0.56,
+      knightRotY: -0.65,
+      knightHop: 0,
       occluded: false,
     };
   }
@@ -51,13 +75,21 @@ export function getDefaultScrollState(
     return {
       progress: 0,
       velocity: 0,
-      x: 1.72,
-      y: 0.08,
-      z: 0.0,
-      scale: 1.0,
-      rotXOffset: 0,
-      rotYOffset: 0,
+      x: 2.95,
+      y: 1.15,
+      z: -0.35,
+      scale: 0.88,
+      rotXOffset: 0.04,
+      rotYOffset: -0.25,
       spinBoost: 0,
+      discOpacity: 1,
+      knightOpacity: 0,
+      knightX: 3.15,
+      knightY: 0.68,
+      knightZ: -0.45,
+      knightScale: 0.92,
+      knightRotY: -0.72,
+      knightHop: 0,
       occluded: false,
     };
   }
@@ -65,13 +97,21 @@ export function getDefaultScrollState(
   return {
     progress: 0,
     velocity: 0,
-    x: 0,
-    y: 0.72,
-    z: -1.45,
-    scale: 0.6,
+    x: 0.75,
+    y: 1.25,
+    z: -1.1,
+    scale: 0.56,
     rotXOffset: 0,
     rotYOffset: 0,
     spinBoost: 0,
+    discOpacity: 1,
+    knightOpacity: 0,
+    knightX: 0.85,
+    knightY: 0.6,
+    knightZ: -1.0,
+    knightScale: 0.56,
+    knightRotY: -0.68,
+    knightHop: 0,
     occluded: false,
   };
 }
@@ -89,5 +129,13 @@ export function resetScrollState(routeMode: RouteMode, isDesktop: boolean): void
   scrollState.rotXOffset = next.rotXOffset;
   scrollState.rotYOffset = next.rotYOffset;
   scrollState.spinBoost = next.spinBoost;
+  scrollState.discOpacity = next.discOpacity;
+  scrollState.knightOpacity = next.knightOpacity;
+  scrollState.knightX = next.knightX;
+  scrollState.knightY = next.knightY;
+  scrollState.knightZ = next.knightZ;
+  scrollState.knightScale = next.knightScale;
+  scrollState.knightRotY = next.knightRotY;
+  scrollState.knightHop = next.knightHop;
   scrollState.occluded = next.occluded;
 }

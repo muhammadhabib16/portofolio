@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import footerPanorama from '../assets/footer-indigo-panorama.jpg';
-import { contactLinks, profileIdentity, projects } from '../data/profile';
+import { contactLinks, getAllProjects, profileIdentity } from '../lib/content';
+
+const projects = await getAllProjects();
 
 const currentYear = new Date().getFullYear();
 ---

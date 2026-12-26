@@ -1,5 +1,10 @@
 ---
-import { contactLinks, engineeringNotes, projects } from '../data/profile';
+import { contactLinks, getAllNotes, getAllProjects } from '../lib/content';
+
+const [projects, engineeringNotes] = await Promise.all([
+  getAllProjects(),
+  getAllNotes(),
+]);
 ---
 
 <div
