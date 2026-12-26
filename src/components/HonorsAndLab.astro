@@ -1,7 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import artHonorsEmblem from '../assets/art-lab-editorial.jpg';
-import cardArtMirror from '../assets/card-art-mirror.jpg';
 import { educationAndNow, getAllHonors } from '../lib/content';
 
 const honorHighlights = await getAllHonors();
@@ -13,19 +10,6 @@ const honorHighlights = await getAllHonors();
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="section-art-bleed section-bleed-left" aria-hidden="true">
-    <Image
-      src={cardArtMirror}
-      widths={[360, 520]}
-      sizes="28vw"
-      format="webp"
-      quality={82}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-  </div>
-
   <div class="heisei-frame relative z-10 py-16 md:py-24">
 
     <svg
@@ -107,8 +91,8 @@ const honorHighlights = await getAllHonors();
       }
     </div>
 
-    <div class="mt-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-      <div class="folder-card-wrap lg:col-span-7" data-reveal style="--reveal-delay: 80ms">
+    <div class="mt-10">
+      <div class="folder-card-wrap" data-reveal style="--reveal-delay: 80ms">
         <span class="folder-tab folder-tab-yellow" aria-hidden="true">
           <span>NOW // 進行中</span>
         </span>
@@ -162,34 +146,6 @@ const honorHighlights = await getAllHonors();
                 }
               </ul>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="folder-card-wrap lg:col-span-5" data-reveal style="--reveal-delay: 140ms">
-        <span class="folder-tab folder-tab-green" aria-hidden="true">
-          <span>STUDIO // 視覚表現</span>
-        </span>
-
-        <div class="aero-panel group h-full bg-white">
-          <div class="relative h-full overflow-hidden bg-[#f6f8ff] p-2.5">
-            <Image
-              src={artHonorsEmblem}
-              widths={[520, 840]}
-              sizes="(max-width: 1024px) 100vw, 440px"
-              format="webp"
-              quality={90}
-              alt="Duotone cobalt-indigo 35mm film editorial photograph of a concrete university corridor opening toward utility wires and sky, framed with minimal crop hairlines"
-              loading="lazy"
-              decoding="async"
-              class="block h-full min-h-[210px] w-full rounded-none border-2 border-[#0c1033] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-            <span
-              aria-hidden="true"
-              class="absolute bottom-4 left-4 rounded-none border border-[#facc15] bg-[#0c1033]/92 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#facc15] shadow-[2px_2px_0_#28c4ff]"
-            >
-              進行中 // 2026
-            </span>
           </div>
         </div>
       </div>

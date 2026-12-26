@@ -8,7 +8,12 @@ export type SfxKind =
   | 'dice'
   | 'dice-crit'
   | 'channel-jump'
-  | 'ui-click';
+  | 'ui-click'
+  | 'p3-open'
+  | 'p3-hover'
+  | 'p3-confirm'
+  | 'chess-move'
+  | 'chess-checkmate';
 
 interface WindowWithWebkitAudio extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -230,6 +235,31 @@ export function playSfx(kind: SfxKind): void {
         break;
       case 'ui-click':
         playTone(ctx, 'triangle', 980, 620, 0, 0.022, 0.042);
+        break;
+      case 'p3-open':
+        playTone(ctx, 'sine', 523.25, 523.25, 0, 0.11, 0.042);
+        playTone(ctx, 'triangle', 659.25, 659.25, 0.032, 0.12, 0.038);
+        playTone(ctx, 'sine', 1046.5, 1174.66, 0.064, 0.14, 0.046);
+        playNoise(ctx, 'highpass', 3400, 1.3, 0, 0.09, 0.024);
+        break;
+      case 'p3-hover':
+        playTone(ctx, 'triangle', 1320, 1680, 0, 0.022, 0.032);
+        break;
+      case 'p3-confirm':
+        playTone(ctx, 'sine', 880, 880, 0, 0.055, 0.045);
+        playTone(ctx, 'sine', 1318.5, 1318.5, 0.042, 0.11, 0.05);
+        playNoise(ctx, 'highpass', 2800, 1.2, 0, 0.018, 0.026);
+        break;
+      case 'chess-move':
+        playTone(ctx, 'triangle', 240, 95, 0, 0.055, 0.075);
+        playNoise(ctx, 'bandpass', 2400, 1.8, 0, 0.024, 0.055);
+        break;
+      case 'chess-checkmate':
+        playTone(ctx, 'sine', 523.25, 523.25, 0, 0.14, 0.05);
+        playTone(ctx, 'triangle', 659.25, 659.25, 0.06, 0.16, 0.052);
+        playTone(ctx, 'sine', 783.99, 783.99, 0.12, 0.18, 0.055);
+        playTone(ctx, 'sine', 1046.5, 1046.5, 0.18, 0.24, 0.06);
+        playNoise(ctx, 'highpass', 3200, 1.2, 0.18, 0.04, 0.028);
         break;
     }
   } catch {

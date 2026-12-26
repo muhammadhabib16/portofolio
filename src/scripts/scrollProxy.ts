@@ -18,6 +18,17 @@ export interface ScrollProxyState {
   knightScale: number;
   knightRotY: number;
   knightHop: number;
+  knightBoardBlend: number;
+  knightBoardCol: number;
+  knightBoardRow: number;
+  knightBoardHop: number;
+  knightBoardFacing: number;
+  chessActiveCol: number;
+  chessActiveRow: number;
+  chessCheckmate: boolean;
+  chessTrailCols: number[];
+  chessTrailRows: number[];
+  chessVersion: number;
   occluded: boolean;
 }
 
@@ -45,6 +56,17 @@ export function getDefaultScrollState(
         knightScale: 0.92,
         knightRotY: -0.65,
         knightHop: 0,
+        knightBoardBlend: 0,
+        knightBoardCol: 1,
+        knightBoardRow: 3,
+        knightBoardHop: 0,
+        knightBoardFacing: 0.38,
+        chessActiveCol: 1,
+        chessActiveRow: 3,
+        chessCheckmate: false,
+        chessTrailCols: [1],
+        chessTrailRows: [3],
+        chessVersion: 0,
         occluded: false,
       };
     }
@@ -67,6 +89,17 @@ export function getDefaultScrollState(
       knightScale: 0.56,
       knightRotY: -0.65,
       knightHop: 0,
+      knightBoardBlend: 0,
+      knightBoardCol: 1,
+      knightBoardRow: 3,
+      knightBoardHop: 0,
+      knightBoardFacing: 0.38,
+      chessActiveCol: 1,
+      chessActiveRow: 3,
+      chessCheckmate: false,
+      chessTrailCols: [1],
+      chessTrailRows: [3],
+      chessVersion: 0,
       occluded: false,
     };
   }
@@ -84,12 +117,23 @@ export function getDefaultScrollState(
       spinBoost: 0,
       discOpacity: 1,
       knightOpacity: 0,
-      knightX: 3.15,
-      knightY: 0.68,
-      knightZ: -0.45,
-      knightScale: 0.92,
-      knightRotY: -0.72,
+      knightX: 4.15,
+      knightY: 0.12,
+      knightZ: -0.5,
+      knightScale: 0.8,
+      knightRotY: -0.65,
       knightHop: 0,
+      knightBoardBlend: 0,
+      knightBoardCol: 1,
+      knightBoardRow: 3,
+      knightBoardHop: 0,
+      knightBoardFacing: 0.38,
+      chessActiveCol: 1,
+      chessActiveRow: 3,
+      chessCheckmate: false,
+      chessTrailCols: [1],
+      chessTrailRows: [3],
+      chessVersion: 0,
       occluded: false,
     };
   }
@@ -106,12 +150,23 @@ export function getDefaultScrollState(
     spinBoost: 0,
     discOpacity: 1,
     knightOpacity: 0,
-    knightX: 0.85,
-    knightY: 0.6,
-    knightZ: -1.0,
-    knightScale: 0.56,
-    knightRotY: -0.68,
+    knightX: 1.05,
+    knightY: 0.72,
+    knightZ: -1.15,
+    knightScale: 0.48,
+    knightRotY: -0.65,
     knightHop: 0,
+    knightBoardBlend: 0,
+    knightBoardCol: 1,
+    knightBoardRow: 3,
+    knightBoardHop: 0,
+    knightBoardFacing: 0.38,
+    chessActiveCol: 1,
+    chessActiveRow: 3,
+    chessCheckmate: false,
+    chessTrailCols: [1],
+    chessTrailRows: [3],
+    chessVersion: 0,
     occluded: false,
   };
 }
@@ -137,5 +192,16 @@ export function resetScrollState(routeMode: RouteMode, isDesktop: boolean): void
   scrollState.knightScale = next.knightScale;
   scrollState.knightRotY = next.knightRotY;
   scrollState.knightHop = next.knightHop;
+  scrollState.knightBoardBlend = next.knightBoardBlend;
+  scrollState.knightBoardCol = next.knightBoardCol;
+  scrollState.knightBoardRow = next.knightBoardRow;
+  scrollState.knightBoardHop = next.knightBoardHop;
+  scrollState.knightBoardFacing = next.knightBoardFacing;
+  scrollState.chessActiveCol = next.chessActiveCol;
+  scrollState.chessActiveRow = next.chessActiveRow;
+  scrollState.chessCheckmate = next.chessCheckmate;
+  scrollState.chessTrailCols = [...next.chessTrailCols];
+  scrollState.chessTrailRows = [...next.chessTrailRows];
+  scrollState.chessVersion = next.chessVersion;
   scrollState.occluded = next.occluded;
 }

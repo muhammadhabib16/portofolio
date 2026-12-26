@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import bgArtShards from '../assets/bg-art-shards.jpg';
 import { getAllExperiences } from '../lib/content';
 
 const experiences = await getAllExperiences();
@@ -14,19 +12,6 @@ const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]',
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="section-art-bleed section-bleed-right" aria-hidden="true">
-    <Image
-      src={bgArtShards}
-      widths={[360, 520]}
-      sizes="28vw"
-      format="webp"
-      quality={82}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-  </div>
-
   <div class="heisei-frame relative z-10 py-16 md:py-24">
 
     <svg

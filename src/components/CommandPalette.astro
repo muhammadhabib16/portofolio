@@ -5,6 +5,120 @@ const [projects, engineeringNotes] = await Promise.all([
   getAllProjects(),
   getAllNotes(),
 ]);
+
+const p3MenuItems = [
+  {
+    kind: 'link' as const,
+    code: '01',
+    label: 'HOME',
+    href: '/',
+    desc: 'Return to Hero Broadcast & Overview',
+    jp: '序章 // トップ',
+    rx: 8,
+    rot: -10,
+    angle: -44,
+    isDefault: false,
+  },
+  {
+    kind: 'link' as const,
+    code: '02',
+    label: 'WORK',
+    href: '/#work',
+    desc: 'Explore Selected Work & Case Studies',
+    jp: '制作実績',
+    rx: 52,
+    rot: -5,
+    angle: -32,
+    isDefault: true,
+  },
+  {
+    kind: 'link' as const,
+    code: '03',
+    label: 'STACK',
+    href: '/#stack',
+    desc: 'Inspect Technical Stack & Architecture',
+    jp: '技術構成',
+    rx: 28,
+    rot: -7.5,
+    angle: -20,
+    isDefault: false,
+  },
+  {
+    kind: 'link' as const,
+    code: '04',
+    label: 'HONORS',
+    href: '/#highlights',
+    desc: 'View Honors, Awards & Active Lab',
+    jp: '実績・研究室',
+    rx: 78,
+    rot: -2,
+    angle: -8,
+    isDefault: false,
+  },
+  {
+    kind: 'link' as const,
+    code: '05',
+    label: 'EXPERIENCE',
+    href: '/#log',
+    desc: 'Read Experience Log & Teaching Record',
+    jp: '経歴記録',
+    rx: 64,
+    rot: 1.5,
+    angle: 4,
+    isDefault: false,
+  },
+  {
+    kind: 'link' as const,
+    code: '06',
+    label: 'NOTES',
+    href: '/notes',
+    desc: 'Browse Engineering Notes & Deep Dives',
+    jp: '技術記録',
+    rx: 96,
+    rot: -3.5,
+    angle: 16,
+    isDefault: false,
+  },
+  {
+    kind: 'link' as const,
+    code: '07',
+    label: 'CONNECT',
+    href: '#connect',
+    desc: 'Jump to Contact & Social Channels',
+    jp: '連絡先',
+    rx: 54,
+    rot: 4,
+    angle: 28,
+    isDefault: false,
+  },
+  {
+    kind: 'action' as const,
+    code: '08',
+    label: 'RESUME',
+    action: 'open-resume',
+    desc: 'Open Muhammad Habib Resume (PDF)',
+    jp: '履歴書',
+    rx: 72,
+    rot: 1,
+    angle: 40,
+    isDefault: false,
+  },
+  {
+    kind: 'action' as const,
+    code: '09',
+    label: 'COPY EMAIL',
+    action: 'copy-email',
+    value: contactLinks.email,
+    desc: `Copy ${contactLinks.email} to Clipboard`,
+    jp: 'メール複製',
+    rx: 18,
+    rot: 7.5,
+    angle: 52,
+    isDefault: false,
+  },
+] as const;
+
+const radialSpokeAngles = [-54, -42, -30, -18, -6, 6, 18, 30, 42, 54] as const;
 ---
 
 <div
@@ -14,569 +128,600 @@ const [projects, engineeringNotes] = await Promise.all([
   role="dialog"
   aria-modal="true"
   aria-labelledby="cmd-palette-title"
-  class="cmd-palette-backdrop"
+  class="cmd-palette-backdrop p3-palette"
 >
-  <div class="cmd-palette-scrim" data-cmd-close aria-hidden="true"></div>
+  <div class="p3-bg-layer" aria-hidden="true">
+    <div class="p3-bg-gradient"></div>
+    <svg
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      class="p3-bg-geometry"
+    >
+      <defs>
+        <linearGradient id="p3-beam-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8cf5ff" stop-opacity="0.34" />
+          <stop offset="55%" stop-color="#38e8ff" stop-opacity="0.08" />
+          <stop offset="100%" stop-color="#0055ff" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="p3-stair-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#020c4c" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#7ef2ff" stop-opacity="0.22" />
+        </linearGradient>
+      </defs>
 
-  <div class="cmd-palette-stage" role="document">
+      <polygon points="760,0 1160,0 640,900 320,900" fill="url(#p3-beam-grad)" />
+      <polygon points="1040,0 1440,0 1090,900 840,900" fill="url(#p3-beam-grad)" opacity="0.55" />
 
-    <div class="p5-search-bar">
-      <div class="flex min-w-0 flex-1 items-center gap-2.5">
-        <span
-          id="cmd-palette-title"
-          class="hidden shrink-0 rounded-sm bg-[#2b2da8] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] text-white sm:inline-block"
-        >
-          QUICK // 高速移動
-        </span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          class="shrink-0 text-[#0c1033]"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
+      <g opacity="0.3">
+        <polygon points="620,120 840,120 960,900 420,900" fill="url(#p3-stair-grad)" />
+        <line x1="620" y1="120" x2="420" y2="900" stroke="#7ef2ff" stroke-width="1.8" stroke-opacity="0.5" />
+        <line x1="840" y1="120" x2="960" y2="900" stroke="#7ef2ff" stroke-width="1.8" stroke-opacity="0.5" />
+        <line x1="595" y1="210" x2="852" y2="210" stroke="#a5f3fc" stroke-width="1" stroke-opacity="0.42" />
+        <line x1="565" y1="315" x2="868" y2="315" stroke="#a5f3fc" stroke-width="1.2" stroke-opacity="0.38" />
+        <line x1="530" y1="435" x2="886" y2="435" stroke="#a5f3fc" stroke-width="1.4" stroke-opacity="0.34" />
+        <line x1="490" y1="575" x2="908" y2="575" stroke="#a5f3fc" stroke-width="1.6" stroke-opacity="0.28" />
+        <line x1="448" y1="735" x2="934" y2="735" stroke="#a5f3fc" stroke-width="1.8" stroke-opacity="0.24" />
+      </g>
+
+      <g fill="none" stroke="#8cf5ff">
+        <ellipse cx="1090" cy="690" rx="340" ry="135" stroke-opacity="0.2" stroke-width="2" />
+        <ellipse cx="1090" cy="690" rx="235" ry="92" stroke-opacity="0.26" stroke-width="1.5" stroke-dasharray="14 8" />
+        <ellipse cx="1090" cy="690" rx="115" ry="45" stroke-opacity="0.32" stroke-width="1.5" />
+        <circle cx="965" cy="185" r="190" stroke-opacity="0.16" stroke-width="1.2" />
+        <circle cx="965" cy="185" r="128" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="8 6" />
+      </g>
+
+      <line x1="0" y1="740" x2="1440" y2="110" stroke="#7ef2ff" stroke-opacity="0.16" stroke-width="1.2" />
+      <line x1="180" y1="900" x2="1440" y2="340" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1" />
+    </svg>
+
+    <div class="p3-shards">
+      <span class="p3-shard p3-shard-1"></span>
+      <span class="p3-shard p3-shard-2"></span>
+      <span class="p3-shard p3-shard-3"></span>
+      <span class="p3-shard p3-shard-4"></span>
+      <span class="p3-shard p3-shard-5"></span>
+      <span class="p3-shard p3-shard-6"></span>
+      <span class="p3-shard p3-shard-7"></span>
+    </div>
+  </div>
+
+  <div class="cmd-palette-scrim p3-scrim" data-cmd-close aria-hidden="true"></div>
+
+  <div class="p3-shell" role="document">
+    <aside class="p3-left-pillar">
+      <div class="p3-giant-type" aria-hidden="true">
+        <span>HABIB</span>
+        <span class="p3-giant-num">016</span>
+      </div>
+
+      <div class="p3-disc-stage">
+        <svg viewBox="0 0 800 800" class="p3-radial-grid" aria-hidden="true">
+          <g fill="none" transform="translate(400 400)">
+            <circle r="214" stroke="#8cf5ff" stroke-opacity="0.45" stroke-width="1.4" />
+            <circle r="256" stroke="#38e8ff" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="8 10" />
+            <circle r="304" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="3 9" />
+            <circle r="356" stroke="#8cf5ff" stroke-opacity="0.26" stroke-width="1.2" stroke-dasharray="24 14 4 14" />
+            <circle r="392" stroke="#38e8ff" stroke-opacity="0.16" stroke-width="1" />
+
+            {
+              radialSpokeAngles.map((deg) => (
+                <g transform={`rotate(${deg})`}>
+                  <line x1="196" y1="0" x2="394" y2="0" stroke="#8cf5ff" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="6 8" />
+                  <line x1="250" y1="0" x2="262" y2="0" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" />
+                  <line x1="350" y1="0" x2="362" y2="0" stroke="#38e8ff" stroke-opacity="0.55" stroke-width="1.6" />
+                </g>
+              ))
+            }
+
+            <polygon points="312,-142 320,-134 312,-126 304,-134" fill="#ff2e88" opacity="0.8" />
+            <polygon points="366,-36 373,-29 366,-22 359,-29" fill="#8cf5ff" opacity="0.72" />
+            <polygon points="338,118 346,126 338,134 330,126" fill="#ffffff" opacity="0.65" />
+            <polygon points="282,212 289,219 282,226 275,219" fill="#ff2e88" opacity="0.7" />
+          </g>
         </svg>
-        <input
-          id="cmd-palette-input"
-          type="text"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Ketik proyek, catatan, atau aksi..."
-          aria-label="Search commands and pages"
-          class="w-full min-w-0 bg-transparent font-sans text-sm font-semibold text-[#0c1033] placeholder:font-normal placeholder:text-[#4b5582] focus:outline-none"
-        />
+
+        <div class="p3-orbital-pointer" data-p3-orbital-pointer aria-hidden="true">
+          <span class="p3-pointer-line"></span>
+          <span class="p3-pointer-tip"></span>
+        </div>
+
+        <button
+          type="button"
+          data-p3-disc-toggle
+          data-playing="false"
+          class="p3-disc-btn"
+          aria-label="Spin disc and toggle Walkman music"
+          title="Click disc to spin & toggle Walkman BGM"
+        >
+          <span class="p3-disc-shockwave" aria-hidden="true"></span>
+          <svg viewBox="0 0 420 420" class="p3-disc-silhouette" aria-hidden="true">
+            <defs>
+              <mask id="p3-disc-cut-mask">
+                <rect width="420" height="420" fill="#ffffff" />
+                <circle cx="210" cy="210" r="42" fill="#000000" />
+                <polygon points="210,210 112,24 182,8" fill="#000000" opacity="0.72" />
+                <polygon points="210,210 318,388 242,412" fill="#000000" opacity="0.72" />
+                <polygon points="210,210 382,118 402,164" fill="#000000" opacity="0.28" />
+                <polygon points="210,210 32,296 14,252" fill="#000000" opacity="0.28" />
+              </mask>
+            </defs>
+
+            <g mask="url(#p3-disc-cut-mask)">
+              <circle cx="210" cy="210" r="200" fill="#061254" stroke="#8cf5ff" stroke-width="4" />
+              <circle cx="210" cy="210" r="192" fill="#f4faff" opacity="0.96" />
+              <circle cx="210" cy="210" r="168" fill="none" stroke="#061254" stroke-opacity="0.2" stroke-width="1.5" />
+              <circle cx="210" cy="210" r="144" fill="none" stroke="#0078ff" stroke-opacity="0.26" stroke-width="2" stroke-dasharray="48 16 14 16" />
+              <circle cx="210" cy="210" r="118" fill="none" stroke="#061254" stroke-opacity="0.16" stroke-width="1.5" />
+              <circle cx="210" cy="210" r="96" fill="none" stroke="#061254" stroke-opacity="0.28" stroke-width="2.5" />
+              <circle cx="210" cy="210" r="78" fill="#081a72" fill-opacity="0.9" stroke="#38e8ff" stroke-width="2" />
+              <circle cx="210" cy="210" r="64" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 10" />
+              <text
+                x="210"
+                y="148"
+                text-anchor="middle"
+                fill="#061254"
+                font-family="IBM Plex Mono, monospace"
+                font-size="13"
+                font-weight="800"
+                letter-spacing="4"
+              >
+                016 // DISC
+              </text>
+              <text
+                x="210"
+                y="282"
+                text-anchor="middle"
+                fill="#061254"
+                font-family="IBM Plex Mono, monospace"
+                font-size="11"
+                font-weight="800"
+                letter-spacing="3"
+              >
+                HABIBDEV
+              </text>
+            </g>
+
+            <circle cx="210" cy="210" r="42" fill="none" stroke="#38e8ff" stroke-width="3" />
+            <circle cx="210" cy="210" r="56" fill="none" stroke="#8cf5ff" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="3 7" />
+            <circle cx="210" cy="210" r="201" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2.5" />
+          </svg>
+        </button>
+
+        <span class="p3-disc-badge" data-p3-disc-badge>DISC // IDLE</span>
+      </div>
+
+      <div class="p3-top-left-stack">
+        <div class="p3-wallet-card">
+          <span id="cmd-palette-title" data-p3-clock class="p3-wallet-value">00:00:00 WIB</span>
+          <span class="p3-wallet-sub">PADANG · ID // ARCHIVE 016</span>
+        </div>
+
+        <div class="p3-search-box">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="square"
+            aria-hidden="true"
+            class="shrink-0 text-[#0c1033]"
+          >
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="cmd-palette-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Type to search or press / ..."
+            aria-label="Search commands and pages"
+            class="p3-search-input"
+          />
+          <button
+            type="button"
+            data-p3-search-clear
+            hidden
+            aria-label="Clear search query"
+            class="p3-search-clear"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="p3-center-stage">
+      <div id="cmd-persona-stage" class="p3-menu-column">
+        <div
+          class="p3-menu-list"
+          role="listbox"
+          aria-label="Quick jump commands"
+        >
+          <div class="p3-active-wedge" data-p3-wedge aria-hidden="true">
+            <span class="p3-wedge-accent"></span>
+            <span class="p3-wedge-fill"></span>
+          </div>
+
+          {
+            p3MenuItems.map((item) =>
+              item.kind === 'link' ? (
+                <a
+                  href={item.href}
+                  data-cmd-item
+                  data-cmd-persona-item
+                  data-p3-desc={item.desc}
+                  data-p3-jp={item.jp}
+                  data-p3-rot={String(item.rot)}
+                  data-p3-angle={String(item.angle)}
+                  data-p3-default={item.isDefault ? 'true' : undefined}
+                  role="option"
+                  aria-selected="false"
+                  style={`--p3-rx: ${item.rx}px; --p3-rot: ${item.rot}deg;`}
+                  class="p3-menu-item"
+                >
+                  <span class="p3-item-idx" aria-hidden="true">{item.code}</span>
+                  <span class="p3-menu-label">{item.label}</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  data-cmd-item
+                  data-cmd-persona-item
+                  data-cmd-action={item.action}
+                  data-cmd-value={'value' in item ? item.value : undefined}
+                  data-p3-desc={item.desc}
+                  data-p3-jp={item.jp}
+                  data-p3-rot={String(item.rot)}
+                  data-p3-angle={String(item.angle)}
+                  role="option"
+                  aria-selected="false"
+                  style={`--p3-rx: ${item.rx}px; --p3-rot: ${item.rot}deg;`}
+                  class="p3-menu-item"
+                >
+                  <span class="p3-item-idx" aria-hidden="true">{item.code}</span>
+                  <span class="p3-menu-label">{item.label}</span>
+                </button>
+              )
+            )
+          }
+        </div>
+      </div>
+
+      <div
+        id="cmd-search-stage"
+        hidden
+        class="p3-search-panel"
+        role="listbox"
+        aria-label="Filtered search results"
+      >
+        <div class="max-h-[58vh] overflow-y-auto p-3">
+          <div data-cmd-group class="mb-2">
+            <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-[#38e8ff]">
+              NAVIGATION // 移動
+            </p>
+            <a href="/" data-cmd-item data-cmd-search-item data-cmd-keywords="home top beranda hero" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#0055ff] text-white">00</span>
+              <span class="cmd-item-title">Home / Overview</span>
+              <span class="cmd-item-meta">/</span>
+            </a>
+            <a href="/#work" data-cmd-item data-cmd-search-item data-cmd-keywords="work projects portfolio karya" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#0055ff] text-white">01</span>
+              <span class="cmd-item-title">Selected Work</span>
+              <span class="cmd-item-meta">#work</span>
+            </a>
+            <a href="/#stack" data-cmd-item data-cmd-search-item data-cmd-keywords="tech stack languages tools folder" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#38e8ff] text-[#051042]">02</span>
+              <span class="cmd-item-title">Tech Stack Matrix</span>
+              <span class="cmd-item-meta">#stack</span>
+            </a>
+            <a href="/#highlights" data-cmd-item data-cmd-search-item data-cmd-keywords="honors achievements gemastik education now" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#facc15] text-[#051042]">03</span>
+              <span class="cmd-item-title">Honors &amp; Active Lab</span>
+              <span class="cmd-item-meta">#highlights</span>
+            </a>
+            <a href="/#log" data-cmd-item data-cmd-search-item data-cmd-keywords="experience log teaching mentor lsd" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#22c55e] text-[#052915]">04</span>
+              <span class="cmd-item-title">Experience Log</span>
+              <span class="cmd-item-meta">#log</span>
+            </a>
+            <a href="/notes" data-cmd-item data-cmd-search-item data-cmd-keywords="notes engineering articles blog tulisan catatan" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#ff2e88] text-white">05</span>
+              <span class="cmd-item-title">Engineering Notes</span>
+              <span class="cmd-item-meta">/notes</span>
+            </a>
+            <a href="#connect" data-cmd-item data-cmd-search-item data-cmd-keywords="connect contact email github linkedin" role="option" aria-selected="false" class="cmd-item">
+              <span class="cmd-item-tag bg-[#0055ff] text-white">06</span>
+              <span class="cmd-item-title">Connect &amp; Contact</span>
+              <span class="cmd-item-meta">#connect</span>
+            </a>
+          </div>
+
+          <div data-cmd-group class="mb-2 border-t border-[#38e8ff]/25 pt-2">
+            <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-[#facc15]">
+              CASE STUDIES // 実績
+            </p>
+            {
+              projects.map((project) => (
+                <a
+                  href={`/work/${project.slug}`}
+                  data-cmd-item
+                  data-cmd-search-item
+                  data-cmd-keywords={`${project.title} ${project.slug} ${project.tags.join(' ')} ${project.badge}`}
+                  role="option"
+                  aria-selected="false"
+                  class="cmd-item"
+                >
+                  <span class="cmd-item-tag bg-[#e0f2fe] text-[#061872]">
+                    {project.circledIndex}
+                  </span>
+                  <span class="cmd-item-title">{project.title}</span>
+                  <span class="cmd-item-meta">{project.year}</span>
+                </a>
+              ))
+            }
+          </div>
+
+          <div data-cmd-group class="mb-2 border-t border-[#38e8ff]/25 pt-2">
+            <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-[#22c55e]">
+              ENGINEERING NOTES // 技術記録
+            </p>
+            {
+              engineeringNotes.map((note) => (
+                <a
+                  href={`/notes/${note.slug}`}
+                  data-cmd-item
+                  data-cmd-search-item
+                  data-cmd-keywords={`${note.title} ${note.slug} ${note.tags.join(' ')} ${note.category}`}
+                  role="option"
+                  aria-selected="false"
+                  class="cmd-item"
+                >
+                  <span class="cmd-item-tag bg-[#38e8ff] text-[#051042]">
+                    {note.index}
+                  </span>
+                  <span class="cmd-item-title truncate">{note.title}</span>
+                  <span class="cmd-item-meta">{note.readTime}</span>
+                </a>
+              ))
+            }
+          </div>
+
+          <div data-cmd-group class="border-t border-[#38e8ff]/25 pt-2">
+            <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.12em] text-[#38e8ff]">
+              ACTIONS // 操作
+            </p>
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="toggle-walkman"
+              data-cmd-keywords="play pause music audio walkman color your night persona"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#38e8ff] text-[#051042]">♪</span>
+              <span class="cmd-item-title" data-cmd-walkman-label>Play Color Your Night (Walkman)</span>
+              <span class="cmd-item-meta">AUDIO</span>
+            </button>
+
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="toggle-perf"
+              data-cmd-keywords="mode aero lite performance 3d toggle"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#facc15] text-[#051042]">FX</span>
+              <span class="cmd-item-title" data-cmd-perf-label>Switch to MODE: LITE (0 KB 3D)</span>
+              <span class="cmd-item-meta">MODE</span>
+            </button>
+
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="toggle-theme"
+              data-cmd-keywords="theme dark light mode night midnight persona color"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#051042] text-[#38e8ff] border border-[#38e8ff]/50">☾</span>
+              <span class="cmd-item-title" data-cmd-theme-label>Switch to Dark Theme</span>
+              <span class="cmd-item-meta" data-cmd-theme-jp>暗黒</span>
+            </button>
+
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="toggle-sfx"
+              data-cmd-keywords="sfx sound effects mute audio ui click"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#ff2e88] text-white">♫</span>
+              <span class="cmd-item-title" data-cmd-sfx-label>Mute Tactile SFX</span>
+              <span class="cmd-item-meta">SFX</span>
+            </button>
+
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="copy-email"
+              data-cmd-value={contactLinks.email}
+              data-cmd-keywords="copy email mail contact"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#22c55e] text-[#052915]">@</span>
+              <span class="cmd-item-title">Copy Email ({contactLinks.email})</span>
+              <span class="cmd-item-meta">COPY</span>
+            </button>
+
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-search-item
+              data-cmd-action="open-resume"
+              data-cmd-keywords="resume cv pdf download"
+              role="option"
+              aria-selected="false"
+              class="cmd-item w-full text-left"
+            >
+              <span class="cmd-item-tag bg-[#0055ff] text-white">CV</span>
+              <span class="cmd-item-title">Open Resume PDF</span>
+              <span class="cmd-item-meta">PDF &#8599;</span>
+            </button>
+          </div>
+
+          <p id="cmd-palette-empty" hidden class="px-3 py-8 text-center font-mono text-xs text-[#bae6fd]">
+            Tidak ada hasil yang cocok. Coba kata kunci lain.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="p3-status-rail" aria-label="Quick system status controls">
+      <div class="p3-hud-card p3-hud-walkman">
+        <button
+          type="button"
+          data-p3-hud="walkman"
+          class="p3-hud-main"
+          aria-label="Toggle Walkman music playback"
+        >
+          <span class="p3-hud-avatar" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+              <path d="M12 3.5v3M12 17.5v3"></path>
+            </svg>
+          </span>
+          <span class="p3-hud-meta">
+            <span class="p3-hud-top">
+              <span class="p3-hud-kicker">BGM</span>
+              <span class="p3-hud-state" data-p3-bgm-state>STOP</span>
+            </span>
+            <span class="p3-hud-value" data-p3-bgm-title>COLOR YOUR NIGHT</span>
+            <span class="p3-hud-bars" aria-hidden="true">
+              <span class="p3-hud-bar-track">
+                <span class="p3-hud-bar-fill p3-bar-cyan" data-p3-bgm-bar></span>
+              </span>
+              <span class="p3-hud-bar-track p3-bar-thin">
+                <span class="p3-hud-bar-fill p3-bar-magenta"></span>
+              </span>
+            </span>
+          </span>
+        </button>
+        <button
+          type="button"
+          data-p3-hud-next
+          class="p3-hud-next"
+          aria-label="Next Walkman track"
+          title="Next track"
+        >
+          &#9654;&#9654;
+        </button>
       </div>
 
       <button
         type="button"
-        data-cmd-close
-        aria-label="Close quick jump menu"
-        class="shrink-0 border-2 border-[#0c1033] bg-[#0c1033] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.08em] text-[#facc15] transition-colors hover:bg-[#2b2da8] hover:text-white"
+        data-p3-hud="perf"
+        class="p3-hud-card p3-hud-main"
+        aria-label="Toggle rendering mode between Aero and Lite"
       >
-        ESC
-      </button>
-    </div>
-
-    <div
-      id="cmd-persona-stage"
-      data-active-wing="right"
-      class="p5-stage"
-      role="listbox"
-      aria-label="Quick jump commands"
-    >
-
-      <svg
-        viewBox="0 0 960 440"
-        fill="none"
-        preserveAspectRatio="xMidYMid meet"
-        aria-hidden="true"
-        class="p5-splash"
-      >
-
-        <polygon
-          points="70,58 310,148 258,42 406,164 468,36 534,158 668,78 866,102 686,184 912,248 674,264 812,374 566,304 484,418 430,308 320,398 286,312 68,378 216,274 44,218 242,196"
-          fill="#2b2da8"
-        />
-        <polygon
-          points="124,96 346,168 480,192 688,118 824,134 646,204 848,256 616,268 742,346 520,282 478,242 308,354 114,348 264,262 108,214"
-          fill="#28c4ff"
-          opacity="0.92"
-        />
-
-        <polygon points="36,14 358,158 336,172 22,30" fill="#facc15" />
-        <polygon points="916,356 592,262 612,246 928,332" fill="#facc15" />
-        <polygon points="480,192 786,58 770,82 496,206" fill="#ffffff" opacity="0.9" />
-        <polygon points="424,242 126,408 158,412 438,256" fill="#2b2da8" />
-      </svg>
-
-      <div class="p5-wing p5-wing-left">
-        <button
-          type="button"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="left"
-          data-cmd-action="toggle-walkman"
-          data-cmd-readout="WALKMAN PLAYER · 音楽"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: -11deg; --blade-delay: 20ms;"
-          class="p5-blade p5-blade-left p5-blade-order"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>AUD</span><span class="p5-cut">I</span><span>O</span>
-              </span>
-              <span class="p5-jp" data-cmd-walkman-jp>音楽を再生する</span>
-            </span>
-            <span class="p5-keycap p5-keycap-pill" aria-hidden="true">M</span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="left"
-          data-cmd-action="toggle-perf"
-          data-cmd-readout="AERO / LITE · 表示切替"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: 9deg; --blade-delay: 65ms;"
-          class="p5-blade p5-blade-left p5-blade-gun"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>MO</span><span class="p5-cut">D</span><span>E</span>
-              </span>
-              <span class="p5-jp" data-cmd-perf-jp>軽量モードへ</span>
-            </span>
-            <span class="p5-keycap p5-keycap-round" aria-hidden="true">
-              <span class="text-[11px] font-black text-[#facc15]">FX</span>
-            </span>
-          </span>
-        </button>
-      </div>
-
-      <div class="p5-center-disc">
-        <button
-          type="button"
-          id="p5-disc-btn"
-          data-playing="false"
-          aria-label="Spin disc and toggle Walkman music"
-          title="Click disc to spin & play/pause Color Your Night"
-          class="p5-disc-btn"
-        >
-          <span class="p5-disc-shockwave" aria-hidden="true"></span>
-          <svg viewBox="0 0 220 220" class="p5-disc-svg" aria-hidden="true">
-          <defs>
-            <mask id="p5-disc-hole-mask">
-              <rect width="220" height="220" fill="#ffffff" />
-              <circle cx="110" cy="110" r="19" fill="#000000" />
-            </mask>
-            <linearGradient id="p5-disc-base" x1="12%" y1="8%" x2="88%" y2="92%">
-              <stop offset="0%" stop-color="#f8fbff" />
-              <stop offset="28%" stop-color="#bae6fd" />
-              <stop offset="56%" stop-color="#2b2da8" />
-              <stop offset="82%" stop-color="#7dd3fc" />
-              <stop offset="100%" stop-color="#eef2ff" />
-            </linearGradient>
-            <linearGradient id="p5-disc-specular" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.16" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.82" />
-            </linearGradient>
-            <linearGradient id="p5-disc-badge" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.88" />
-              <stop offset="100%" stop-color="#34d399" stop-opacity="0.78" />
-            </linearGradient>
-            <clipPath id="p5-disc-clip">
-              <circle cx="110" cy="110" r="103" />
-            </clipPath>
-            <pattern id="p5-disc-dots" width="7" height="7" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#0c1033" fill-opacity="0.22" />
-            </pattern>
-          </defs>
-
-          <g mask="url(#p5-disc-hole-mask)">
-
-            <circle cx="110" cy="110" r="105" fill="url(#p5-disc-base)" stroke="#0c1033" stroke-width="3" />
-
-            <g clip-path="url(#p5-disc-clip)">
-              <polygon points="108,-6 226,-6 226,184 128,118" fill="#181a6b" fill-opacity="0.86" />
-              <polygon points="122,110 226,56 226,226 146,226" fill="#28c4ff" fill-opacity="0.52" />
-              <polygon points="-6,120 112,92 140,226 -6,226" fill="#e0f2fe" fill-opacity="0.65" />
-              <rect x="6" y="14" width="110" height="84" fill="url(#p5-disc-dots)" opacity="0.6" />
-              <path d="M126,18 L206,96 M140,8 L216,84" stroke="#ffffff" stroke-opacity="0.38" stroke-width="2" />
-
-              <polygon points="110,110 26,-6 74,-6" fill="url(#p5-disc-specular)" opacity="0.72" />
-              <polygon points="110,110 144,226 196,226" fill="url(#p5-disc-specular)" opacity="0.55" />
-
-              <circle cx="164" cy="80" r="30" fill="none" stroke="#bae6fd" stroke-opacity="0.65" stroke-width="5" />
-              <circle cx="164" cy="80" r="16" fill="#2b2da8" fill-opacity="0.65" stroke="#ffffff" stroke-width="1.5" />
-
-              <circle cx="110" cy="110" r="94" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1" />
-              <circle cx="110" cy="110" r="82" fill="none" stroke="#0c1033" stroke-opacity="0.18" stroke-width="0.9" />
-              <circle cx="110" cy="110" r="68" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.8" />
-            </g>
-
-            <circle cx="72" cy="108" r="38" fill="url(#p5-disc-badge)" stroke="#0c1033" stroke-opacity="0.35" stroke-width="1.2" />
-            <text x="72" y="101" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="800" letter-spacing="-1">
-              016
-            </text>
-            <text x="72" y="114" text-anchor="middle" fill="#0c1033" font-family="IBM Plex Mono, monospace" font-size="7.2" font-weight="800" letter-spacing="0.9">
-              HABIBDEV
-            </text>
-            <text x="72" y="125" text-anchor="middle" fill="#0c1033" font-family="Shippori Mincho, serif" font-size="7.2" font-weight="800" letter-spacing="0.8">
-              制作記録
-            </text>
-
-            <circle cx="110" cy="110" r="39" fill="#e2e8f0" fill-opacity="0.92" stroke="#0c1033" stroke-width="1.6" />
-            <circle cx="110" cy="110" r="34" fill="#f8fafc" fill-opacity="0.72" stroke="#2b2da8" stroke-opacity="0.45" stroke-width="1.2" />
-            <circle cx="110" cy="110" r="24" fill="none" stroke="#0c1033" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3" />
-          </g>
-
-          <circle cx="110" cy="110" r="19" fill="none" stroke="#0c1033" stroke-width="2" />
-          <circle cx="110" cy="110" r="105" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="1.5" />
-        </svg>
-        </button>
-
-        <span id="p5-target-readout" class="p5-target-readout" aria-live="polite">
-          SELECTED WORK · 制作実績
+        <span class="p3-hud-avatar" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="12,3 21,8 21,16 12,21 3,16 3,8"></polygon>
+            <polyline points="3,8 12,13 21,8"></polyline>
+            <line x1="12" y1="13" x2="12" y2="21"></line>
+          </svg>
         </span>
+        <span class="p3-hud-meta">
+          <span class="p3-hud-top">
+            <span class="p3-hud-kicker">MODE</span>
+            <span class="p3-hud-state" data-p3-perf-state>RENDER</span>
+          </span>
+          <span class="p3-hud-value" data-p3-perf-value>AERO · 3D</span>
+          <span class="p3-hud-bars" aria-hidden="true">
+            <span class="p3-hud-bar-track">
+              <span class="p3-hud-bar-fill p3-bar-cyan" data-p3-perf-bar></span>
+            </span>
+            <span class="p3-hud-bar-track p3-bar-thin">
+              <span class="p3-hud-bar-fill p3-bar-lime"></span>
+            </span>
+          </span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-p3-hud="theme"
+        class="p3-hud-card p3-hud-main"
+        aria-label="Toggle light and dark theme"
+      >
+        <span class="p3-hud-avatar" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"></path>
+          </svg>
+        </span>
+        <span class="p3-hud-meta">
+          <span class="p3-hud-top">
+            <span class="p3-hud-kicker">THEME</span>
+            <span class="p3-hud-state" data-p3-theme-state>SKY</span>
+          </span>
+          <span class="p3-hud-value" data-p3-theme-value>DAY · ICE</span>
+          <span class="p3-hud-bars" aria-hidden="true">
+            <span class="p3-hud-bar-track">
+              <span class="p3-hud-bar-fill p3-bar-gold" data-p3-theme-bar></span>
+            </span>
+            <span class="p3-hud-bar-track p3-bar-thin">
+              <span class="p3-hud-bar-fill p3-bar-cyan"></span>
+            </span>
+          </span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-p3-hud="sfx"
+        class="p3-sfx-pill"
+        aria-label="Toggle tactile sound effects"
+      >
+        <span class="p3-sfx-dot" aria-hidden="true"></span>
+        <span data-p3-sfx-label>SFX // ON</span>
+      </button>
+    </aside>
+
+    <footer class="p3-command-footer">
+      <div class="p3-desc-block" aria-live="polite">
+        <p id="p3-command-desc" class="p3-command-desc">Explore Selected Work &amp; Case Studies</p>
+        <span id="p3-command-jp" class="p3-command-jp">制作実績</span>
       </div>
-
-      <div class="p5-wing p5-wing-right">
-        <a
-          href="/#work"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="right"
-          data-cmd-readout="SELECTED WORK · 制作実績"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: -14deg; --blade-delay: 0ms;"
-          class="p5-blade p5-blade-right p5-blade-persona"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-keycap p5-keycap-round" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#28c4ff" stroke-width="3">
-                <polygon points="12,4 21,19 3,19" />
-              </svg>
-            </span>
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>W</span><span class="p5-cut">O</span><span>RK</span>
-              </span>
-              <span class="p5-jp">制作実績を見る</span>
-            </span>
-          </span>
-        </a>
-
-        <a
-          href="/#stack"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="right"
-          data-cmd-readout="TECH STACK · 技術構成"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: -4deg; --blade-delay: 45ms;"
-          class="p5-blade p5-blade-right p5-blade-item"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-keycap p5-keycap-round" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="3">
-                <rect x="4.5" y="4.5" width="15" height="15" />
-              </svg>
-            </span>
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>ST</span><span class="p5-cut">A</span><span>CK</span>
-              </span>
-              <span class="p5-jp">技術構成を開く</span>
-            </span>
-          </span>
-        </a>
-
-        <a
-          href="/notes"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="right"
-          data-cmd-readout="ENGINEERING NOTES · 技術記録"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: 5deg; --blade-delay: 90ms;"
-          class="p5-blade p5-blade-right p5-blade-sword"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-keycap p5-keycap-round" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="3">
-                <circle cx="12" cy="12" r="7.5" />
-              </svg>
-            </span>
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>NO</span><span class="p5-cut">T</span><span>ES</span>
-              </span>
-              <span class="p5-jp">技術記録を読む</span>
-            </span>
-          </span>
-        </a>
-
-        <a
-          href="#connect"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-wing="right"
-          data-cmd-readout="CONTACT CHANNEL · 連絡"
-          role="option"
-          aria-selected="false"
-          style="--blade-rot: 15deg; --blade-delay: 130ms;"
-          class="p5-blade p5-blade-right p5-blade-guard"
-        >
-          <span class="p5-blade-inner">
-            <span class="p5-keycap p5-keycap-round" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round">
-                <line x1="6" y1="6" x2="18" y2="18" />
-                <line x1="18" y1="6" x2="6" y2="18" />
-              </svg>
-            </span>
-            <span class="p5-word-wrap">
-              <span class="p5-word">
-                <span>CONN</span><span class="p5-cut">E</span><span>CT</span>
-              </span>
-              <span class="p5-jp">連絡先へ移動</span>
-            </span>
-          </span>
-        </a>
+      <div class="p3-command-rule">
+        <span>Command</span>
+        <span class="p3-rule-line" aria-hidden="true"></span>
       </div>
-
-      <div class="p5-utility-row">
-        <a
-          href="/"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-readout="OVERVIEW · 序章"
-          role="option"
-          aria-selected="false"
-          class="p5-chip"
-        >
-          <span>HOME</span>
-          <span class="font-display text-[10px] opacity-80">序章</span>
-        </a>
-
-        <button
-          type="button"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-action="copy-email"
-          data-cmd-value={contactLinks.email}
-          data-cmd-readout="CLIPBOARD · メール"
-          role="option"
-          aria-selected="false"
-          class="p5-chip"
-        >
-          <span>COPY EMAIL</span>
-          <span class="font-mono text-[10px] text-[#facc15]">@</span>
-        </button>
-
-        <button
-          type="button"
-          data-cmd-item
-          data-cmd-persona-item
-          data-cmd-action="open-resume"
-          data-cmd-readout="DOCUMENT · 履歴書"
-          role="option"
-          aria-selected="false"
-          class="p5-chip"
-        >
-          <span>RESUME PDF</span>
-          <span aria-hidden="true">&#8599;</span>
+      <div class="p3-keycaps">
+        <span class="p3-keycap-item"><kbd>&#8593;&#8595;</kbd> Select</span>
+        <span class="p3-keycap-item"><kbd>&#8629;</kbd> Confirm</span>
+        <span class="p3-keycap-item"><kbd>/</kbd> Search</span>
+        <button type="button" data-cmd-close class="p3-keycap-item p3-keycap-btn">
+          <kbd>Esc</kbd> Close
         </button>
       </div>
-    </div>
-
-    <div
-      id="cmd-search-stage"
-      hidden
-      class="p5-search-panel"
-      role="listbox"
-      aria-label="Filtered search results"
-    >
-      <div class="max-h-[54vh] overflow-y-auto p-3">
-
-        <div data-cmd-group class="mb-2">
-          <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-[#28c4ff]">
-            NAVIGATION // 移動
-          </p>
-          <a href="/" data-cmd-item data-cmd-search-item data-cmd-keywords="home top beranda hero" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#2b2da8] text-white">00</span>
-            <span class="cmd-item-title">Home / Overview</span>
-            <span class="cmd-item-meta">/</span>
-          </a>
-          <a href="/#work" data-cmd-item data-cmd-search-item data-cmd-keywords="work projects portfolio karya" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#2b2da8] text-white">01</span>
-            <span class="cmd-item-title">Selected Work</span>
-            <span class="cmd-item-meta">#work</span>
-          </a>
-          <a href="/#stack" data-cmd-item data-cmd-search-item data-cmd-keywords="tech stack languages tools folder" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#0ea5e9] text-white">02</span>
-            <span class="cmd-item-title">Tech Stack Matrix</span>
-            <span class="cmd-item-meta">#stack</span>
-          </a>
-          <a href="/#highlights" data-cmd-item data-cmd-search-item data-cmd-keywords="honors achievements gemastik education now" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#facc15] text-[#0c1033]">03</span>
-            <span class="cmd-item-title">Honors &amp; Active Lab</span>
-            <span class="cmd-item-meta">#highlights</span>
-          </a>
-          <a href="/#log" data-cmd-item data-cmd-search-item data-cmd-keywords="experience log teaching mentor lsd" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#22c55e] text-[#062814]">04</span>
-            <span class="cmd-item-title">Experience Log</span>
-            <span class="cmd-item-meta">#log</span>
-          </a>
-          <a href="/notes" data-cmd-item data-cmd-search-item data-cmd-keywords="notes engineering articles blog tulisan catatan" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#181a6b] text-white">05</span>
-            <span class="cmd-item-title">Engineering Notes</span>
-            <span class="cmd-item-meta">/notes</span>
-          </a>
-          <a href="#connect" data-cmd-item data-cmd-search-item data-cmd-keywords="connect contact email github linkedin" role="option" aria-selected="false" class="cmd-item">
-            <span class="cmd-item-tag bg-[#2b2da8] text-white">06</span>
-            <span class="cmd-item-title">Connect &amp; Contact</span>
-            <span class="cmd-item-meta">#connect</span>
-          </a>
-        </div>
-
-        <div data-cmd-group class="mb-2 border-t border-white/15 pt-2">
-          <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-[#facc15]">
-            CASE STUDIES // 実績
-          </p>
-          {
-            projects.map((project) => (
-              <a
-                href={`/work/${project.slug}`}
-                data-cmd-item
-                data-cmd-search-item
-                data-cmd-keywords={`${project.title} ${project.slug} ${project.tags.join(' ')} ${project.badge}`}
-                role="option"
-                aria-selected="false"
-                class="cmd-item"
-              >
-                <span class="cmd-item-tag bg-[#eef2ff] text-[#2b2da8]">
-                  {project.circledIndex}
-                </span>
-                <span class="cmd-item-title">{project.title}</span>
-                <span class="cmd-item-meta">{project.year}</span>
-              </a>
-            ))
-          }
-        </div>
-
-        <div data-cmd-group class="mb-2 border-t border-white/15 pt-2">
-          <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-[#22c55e]">
-            ENGINEERING NOTES // 技術記録
-          </p>
-          {
-            engineeringNotes.map((note) => (
-              <a
-                href={`/notes/${note.slug}`}
-                data-cmd-item
-                data-cmd-search-item
-                data-cmd-keywords={`${note.title} ${note.slug} ${note.tags.join(' ')} ${note.category}`}
-                role="option"
-                aria-selected="false"
-                class="cmd-item"
-              >
-                <span class="cmd-item-tag bg-[#28c4ff] text-[#0c1033]">
-                  {note.index}
-                </span>
-                <span class="cmd-item-title truncate">{note.title}</span>
-                <span class="cmd-item-meta">{note.readTime}</span>
-              </a>
-            ))
-          }
-        </div>
-
-        <div data-cmd-group class="border-t border-white/15 pt-2">
-          <p class="px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.1em] text-[#28c4ff]">
-            ACTIONS // 操作
-          </p>
-          <button
-            type="button"
-            data-cmd-item
-            data-cmd-search-item
-            data-cmd-action="toggle-walkman"
-            data-cmd-keywords="play pause music audio walkman color your night persona"
-            role="option"
-            aria-selected="false"
-            class="cmd-item w-full text-left"
-          >
-            <span class="cmd-item-tag bg-[#28c4ff] text-[#0c1033]">♪</span>
-            <span class="cmd-item-title" data-cmd-walkman-label>Play Color Your Night (Walkman)</span>
-            <span class="cmd-item-meta">AUDIO</span>
-          </button>
-
-          <button
-            type="button"
-            data-cmd-item
-            data-cmd-search-item
-            data-cmd-action="toggle-perf"
-            data-cmd-keywords="mode aero lite performance 3d toggle"
-            role="option"
-            aria-selected="false"
-            class="cmd-item w-full text-left"
-          >
-            <span class="cmd-item-tag bg-[#facc15] text-[#0c1033]">FX</span>
-            <span class="cmd-item-title" data-cmd-perf-label>Switch to MODE: LITE (0 KB 3D)</span>
-            <span class="cmd-item-meta">MODE</span>
-          </button>
-
-          <button
-            type="button"
-            data-cmd-item
-            data-cmd-search-item
-            data-cmd-action="toggle-theme"
-            data-cmd-keywords="theme dark light mode night midnight persona color"
-            role="option"
-            aria-selected="false"
-            class="cmd-item w-full text-left"
-          >
-            <span class="cmd-item-tag bg-[#0c1033] text-[#28c4ff] border border-[#28c4ff]/40">☾</span>
-            <span class="cmd-item-title" data-cmd-theme-label>Switch to Dark Theme</span>
-            <span class="cmd-item-meta" data-cmd-theme-jp>暗黒</span>
-          </button>
-
-          <button
-            type="button"
-            data-cmd-item
-            data-cmd-search-item
-            data-cmd-action="copy-email"
-            data-cmd-value={contactLinks.email}
-            data-cmd-keywords="copy email mail contact"
-            role="option"
-            aria-selected="false"
-            class="cmd-item w-full text-left"
-          >
-            <span class="cmd-item-tag bg-[#22c55e] text-[#062814]">@</span>
-            <span class="cmd-item-title">Copy Email ({contactLinks.email})</span>
-            <span class="cmd-item-meta">COPY</span>
-          </button>
-
-          <button
-            type="button"
-            data-cmd-item
-            data-cmd-search-item
-            data-cmd-action="open-resume"
-            data-cmd-keywords="resume cv pdf download"
-            role="option"
-            aria-selected="false"
-            class="cmd-item w-full text-left"
-          >
-            <span class="cmd-item-tag bg-[#2b2da8] text-white">CV</span>
-            <span class="cmd-item-title">Open Resume PDF</span>
-            <span class="cmd-item-meta">PDF &#8599;</span>
-          </button>
-        </div>
-
-        <p id="cmd-palette-empty" hidden class="px-3 py-8 text-center font-mono text-xs text-[#dbeafe]">
-          Tidak ada hasil yang cocok. Coba kata kunci lain.
-        </p>
-      </div>
-    </div>
-
-    <div class="p5-hint-bar">
-      <span>&#8593;&#8595;&#8592;&#8594; Select &middot; &#8629; Execute &middot; Type to Search</span>
-      <span>Ctrl+K / &#8984;K</span>
-    </div>
+    </footer>
   </div>
 </div>
 

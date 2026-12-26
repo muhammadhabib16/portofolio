@@ -9,7 +9,7 @@ import TechStackMatrix from '../components/TechStackMatrix.astro';
 import HonorsAndLab from '../components/HonorsAndLab.astro';
 import ExperienceLog from '../components/ExperienceLog.astro';
 import EngineeringNotesPreview from '../components/EngineeringNotesPreview.astro';
-import AbstractVectorheart from '../components/AbstractVectorheart.astro';
+import ChessArena from '../components/ChessArena.astro';
 import ChannelRail from '../components/ChannelRail.astro';
 import { getAllProjects } from '../lib/content';
 
@@ -93,7 +93,7 @@ const stackRibbonItems = [...stackRibbonBaseItems, ...stackRibbonBaseItems] as c
                   <span>01 -&gt; 02</span>
                 </span>
                 <span class="rounded-none border border-[#28c4ff] bg-[#0c1033]/88 px-2.5 py-1 font-mono text-[10.5px] font-semibold tracking-[0.12em] text-[#28c4ff]">
-                  SIDEWAYS TRANSITION
+                  EXPANDING RIGHT
                 </span>
               </div>
               <p class="shot-corridor-jp">制作実績</p>
@@ -246,19 +246,7 @@ const stackRibbonItems = [...stackRibbonBaseItems, ...stackRibbonBaseItems] as c
   <HonorsAndLab />
   <ExperienceLog />
   <EngineeringNotesPreview />
+  <ChessArena />
 
-  <section aria-label="Archive visual interlude" data-scroll-section class="relative z-10 overflow-x-clip bg-transparent">
-    <div class="heisei-frame pb-6 pt-2 md:pb-10">
-      <div class="folder-card-wrap" data-reveal>
-        <span class="folder-tab folder-tab-indigo" aria-hidden="true">
-          <span>ARCHIVE // 残響 · 026</span>
-        </span>
-        <div class="archive-interlude-frame overflow-hidden rounded-none border-2 border-[#0c1033] bg-[#0c1033] shadow-[6px_6px_0_#2b2da8,11px_11px_0_#28c4ff]">
-          <div class="aspect-[1120/260] min-h-[150px] w-full">
-            <AbstractVectorheart variant="metalheart-interlude" />
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div aria-hidden="true" class="relative z-10 h-10 bg-transparent md:h-16"></div>
 </BaseLayout>

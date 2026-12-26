@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import bgArtRays from '../assets/bg-art-rays.jpg';
 import { getAllNotes } from '../lib/content';
 
 const engineeringNotes = await getAllNotes();
@@ -12,19 +10,6 @@ const engineeringNotes = await getAllNotes();
   data-scroll-section
   class="relative z-10 overflow-x-clip bg-transparent"
 >
-  <div class="section-art-bleed section-bleed-left" aria-hidden="true">
-    <Image
-      src={bgArtRays}
-      widths={[360, 520]}
-      sizes="28vw"
-      format="webp"
-      quality={82}
-      alt=""
-      loading="lazy"
-      decoding="async"
-    />
-  </div>
-
   <div class="heisei-frame relative z-10 py-14 md:py-20">
 
     <svg

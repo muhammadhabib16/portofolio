@@ -1,0 +1,187 @@
+---
+const FILES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+const RANKS = [4, 3, 2, 1] as const;
+const START_ID = 'B1';
+const TARGET_ID = 'F3';
+const START_COL = 1;
+const START_ROW = 3;
+
+const STATIC_PIECES_MAP: Record<string, { glyph: string; side: 'ally' | 'enemy'; label: string }> = {
+  A3: { glyph: '♖', side: 'ally', label: 'allied rook' },
+  B2: { glyph: '♙', side: 'ally', label: 'allied pawn' },
+  C4: { glyph: '♟', side: 'enemy', label: 'opponent pawn' },
+  D4: { glyph: '♚', side: 'enemy', label: 'opponent king' },
+  E4: { glyph: '♜', side: 'enemy', label: 'opponent rook' },
+};
+
+function isLegalInitialMove(col: number, row: number): boolean {
+  const id = `${FILES[col] ?? 'A'}${RANKS[row] ?? 1}`;
+  if (id in STATIC_PIECES_MAP) {
+    return false;
+  }
+  const dc = Math.abs(col - START_COL);
+  const dr = Math.abs(row - START_ROW);
+  return (dc === 2 && dr === 1) || (dc === 1 && dr === 2);
+}
+---
+
+<section
+  id="chess-arena"
+  aria-labelledby="chess-heading"
+  data-scroll-section
+  data-current-square={START_ID}
+  class="relative z-10 overflow-x-clip bg-transparent"
+>
+  <div class="heisei-frame relative z-10 py-16 md:py-20">
+    <svg
+      viewBox="0 0 1120 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+    >
+      <line
+        data-heisei-hairline
+        x1="0"
+        y1="1"
+        x2="1120"
+        y2="1"
+        stroke="rgba(43, 45, 168, 0.32)"
+        stroke-width="1"
+      ></line>
+    </svg>
+
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-3 flex flex-wrap items-center gap-2.5">
+          <span class="graphic-stamp">
+            <span>ENDGAME</span>
+            <span class="opacity-45">//</span>
+            <span>終盤</span>
+          </span>
+          <span class="jp-kicker">TACTICAL BOARD</span>
+        </div>
+        <h2
+          id="chess-heading"
+          data-persona-heading
+          class="font-eva-display text-3xl sm:text-[2.65rem]"
+        >
+          <span class="font-eva-condensed">Your Move</span>
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold tracking-[0.08em]">
+        <span
+          data-chess-coords
+          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-2.5 py-1 text-[#2b2da8] shadow-[2px_2px_0_#28c4ff]"
+        >
+          KNIGHT // {START_ID} -&gt; ★ {TARGET_ID}
+        </span>
+        <span
+          data-chess-moves
+          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-[#0c1033] px-2.5 py-1 text-[#facc15] shadow-[2px_2px_0_#2b2da8]"
+        >
+          MOVES: 00
+        </span>
+        <button
+          type="button"
+          data-chess-reset
+          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-2.5 py-1 text-[#0c1033] shadow-[2px_2px_0_#facc15] transition-colors hover:bg-[#facc15]"
+        >
+          RESET
+        </button>
+      </div>
+    </div>
+
+    <div class="mx-auto w-full max-w-[820px]" data-reveal>
+      <div class="chess-3d-viewport" data-chess-3d-slot>
+          <div class="chess-dom-fallback">
+            <div class="chess-board-stage">
+              <div class="chess-board-frame" data-chess-board role="grid" aria-label="Interactive 6 by 4 tactical chessboard">
+                <svg
+                  viewBox="0 0 600 400"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  class="chess-path-svg"
+                >
+                  <polyline
+                    data-chess-trail
+                    points="150,350"
+                    fill="none"
+                    stroke="#facc15"
+                    stroke-width="4"
+                    stroke-dasharray="10 7"
+                    stroke-linecap="square"
+                    stroke-linejoin="round"
+                  ></polyline>
+                </svg>
+
+                {
+                  RANKS.map((rank, rowIdx) =>
+                    FILES.map((file, colIdx) => {
+                      const id = `${file}${rank}`;
+                      const isDark = (rowIdx + colIdx) % 2 === 1;
+                      const isCurrent = id === START_ID;
+                      const isTarget = id === TARGET_ID;
+                      const isLegal = isLegalInitialMove(colIdx, rowIdx);
+                      const staticPiece = STATIC_PIECES_MAP[id];
+                      const state = isCurrent ? 'current' : isLegal ? 'legal' : 'idle';
+
+                      return (
+                        <button
+                          type="button"
+                          data-chess-square={id}
+                          data-col={String(colIdx)}
+                          data-row={String(rowIdx)}
+                          data-state={state}
+                          data-target={isTarget ? 'true' : 'false'}
+                          aria-label={
+                            isTarget
+                              ? `Square ${id}, checkmate target`
+                              : isCurrent
+                                ? `Square ${id}, current knight position`
+                                : staticPiece
+                                  ? `Square ${id}, ${staticPiece.label}`
+                                  : `Square ${id}`
+                          }
+                          aria-disabled={isLegal ? 'false' : 'true'}
+                          class={`chess-square ${isDark ? 'chess-square-dark' : 'chess-square-light'}`}
+                        >
+                          <span class="chess-coord" aria-hidden="true">{id}</span>
+
+                          {staticPiece && (
+                            <span
+                              class="chess-static-piece"
+                              data-side={staticPiece.side}
+                              aria-hidden="true"
+                            >
+                              {staticPiece.glyph}
+                            </span>
+                          )}
+
+                          {isTarget && (
+                            <span class="chess-target-marker" aria-hidden="true">
+                              <span class="text-sm leading-none sm:text-base">&#9733;</span>
+                              <span class="text-[8px] font-extrabold tracking-[0.12em]">MATE</span>
+                            </span>
+                          )}
+
+                          <span class="chess-legal-dot" aria-hidden="true"></span>
+                          <span class="chess-landing-ring" aria-hidden="true"></span>
+
+                          <span class="chess-lite-knight" aria-hidden="true">
+                            <svg viewBox="0 0 40 40" fill="currentColor" class="h-8 w-8 sm:h-10 sm:w-10">
+                              <path d="M12 33h16v3H12v-3Zm2-4 2-6-4-1c0-5 3-10 7-13l-1-4 4 2c3-1 6 1 8 4l3 3-3 3-3-1c-2 2-2 4 0 6l2 5H14Zm5-15a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 19 14Z" />
+                            </svg>
+                          </span>
+                        </button>
+                      );
+                    })
+                  )
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>

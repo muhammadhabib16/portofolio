@@ -311,6 +311,76 @@ function createOpticalDiscSurfaceMap(maxAnisotropy: number): THREE.CanvasTexture
   return texture;
 }
 
+function createChessContactShadowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const half = size / 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(half, half, half * 0.08, half, half, half * 0.92);
+    grad.addColorStop(0.0, 'rgba(6, 10, 42, 0.78)');
+    grad.addColorStop(0.45, 'rgba(6, 10, 42, 0.42)');
+    grad.addColorStop(0.8, 'rgba(6, 10, 42, 0.12)');
+    grad.addColorStop(1.0, 'rgba(6, 10, 42, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createChessBoardLabelsTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const w = 768;
+  const h = 512;
+  const tileW = w / 6;
+  const tileH = h / 4;
+  const files = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const ranks = [4, 3, 2, 1];
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 6; c++) {
+        const isDark = (r + c) % 2 === 1;
+        const x = c * tileW;
+        const y = r * tileH;
+        const label = `${files[c]}${ranks[r]}`;
+        ctx.font = '700 18px "IBM Plex Mono", monospace';
+        ctx.fillStyle = isDark ? 'rgba(186, 230, 253, 0.68)' : 'rgba(43, 45, 168, 0.62)';
+        ctx.fillText(label, x + 10, y + 9);
+
+        if (c === 5 && r === 1) {
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#facc15';
+          ctx.font = '800 44px sans-serif';
+          ctx.shadowColor = 'rgba(12, 16, 51, 0.65)';
+          ctx.shadowBlur = 4;
+          ctx.fillText('★', x + tileW * 0.5, y + tileH * 0.44);
+          ctx.font = '800 15px "IBM Plex Mono", monospace';
+          ctx.fillText('MATE', x + tileW * 0.5, y + tileH * 0.72);
+          ctx.restore();
+        }
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(maxAnisotropy, 4);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function isDisposableObject(
   obj: THREE.Object3D
 ): obj is THREE.Mesh | THREE.Line | THREE.Points {
@@ -632,6 +702,487 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     }
   );
 
+  // =========================================================================
+  // 3D TACTICAL CHESSBOARD (SAME SCENE, CAMERA & LIGHTING AS 3D KNIGHT)
+  // =========================================================================
+  const chessBoardGroup = new THREE.Group();
+  chessBoardGroup.visible = false;
+  chessBoardGroup.rotation.set(0.56, -0.14, 0.03);
+  scene.add(chessBoardGroup);
+
+  const BOARD_TILE_HEIGHT = 0.14;
+  const PIECE_RATIO = 0.38;
+  const BOARD_Z = 0.15;
+
+  const chessFrameMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0c1033,
+    metalness: 0.72,
+    roughness: 0.28,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.14,
+    fog: false,
+  });
+  const chessRimMat = new THREE.MeshPhysicalMaterial({
+    color: 0x28c4ff,
+    metalness: 0.82,
+    roughness: 0.18,
+    emissive: 0x0ea5e9,
+    emissiveIntensity: 0.32,
+    fog: false,
+  });
+  const chessLightTileMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf4f8ff,
+    metalness: 0.08,
+    roughness: 0.22,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.12,
+    fog: false,
+  });
+  const chessDarkTileMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1d2280,
+    metalness: 0.28,
+    roughness: 0.2,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.1,
+    fog: false,
+  });
+
+  const slabGeo = new THREE.BoxGeometry(6.46, 0.24, 4.46);
+  const slabMesh = new THREE.Mesh(slabGeo, chessFrameMat);
+  slabMesh.position.y = -0.15;
+  chessBoardGroup.add(slabMesh);
+
+  const rimGeo = new THREE.BoxGeometry(6.14, 0.17, 4.14);
+  const rimMesh = new THREE.Mesh(rimGeo, chessRimMat);
+  rimMesh.position.y = -0.095;
+  chessBoardGroup.add(rimMesh);
+
+  const tileGeo = new THREE.BoxGeometry(0.965, BOARD_TILE_HEIGHT, 0.965);
+  const chessTileMeshes: THREE.Mesh[] = [];
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 6; col++) {
+      const isDark = (row + col) % 2 === 1;
+      const tile = new THREE.Mesh(tileGeo, isDark ? chessDarkTileMat : chessLightTileMat);
+      tile.position.set(col - 2.5, -BOARD_TILE_HEIGHT * 0.5, row - 1.5);
+      tile.userData = { col, row };
+      chessBoardGroup.add(tile);
+      chessTileMeshes.push(tile);
+    }
+  }
+
+  const chessLabelsTex = createChessBoardLabelsTexture(maxAnisotropy);
+  const labelsGeo = new THREE.PlaneGeometry(6, 4);
+  labelsGeo.rotateX(-Math.PI / 2);
+  const labelsMat = new THREE.MeshBasicMaterial({
+    map: chessLabelsTex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    fog: false,
+  });
+  const labelsMesh = new THREE.Mesh(labelsGeo, labelsMat);
+  labelsMesh.position.y = 0.002;
+  chessBoardGroup.add(labelsMesh);
+
+  function createSquareFrameMesh(colorHex: number, inner = 0.41, outer = 0.475): THREE.Mesh {
+    const shape = new THREE.Shape();
+    shape.moveTo(-outer, -outer);
+    shape.lineTo(outer, -outer);
+    shape.lineTo(outer, outer);
+    shape.lineTo(-outer, outer);
+    shape.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(-inner, -inner);
+    hole.lineTo(inner, -inner);
+    hole.lineTo(inner, inner);
+    hole.lineTo(-inner, inner);
+    hole.closePath();
+    shape.holes.push(hole);
+    const geo = new THREE.ShapeGeometry(shape);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      color: colorHex,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      fog: false,
+    });
+    return new THREE.Mesh(geo, mat);
+  }
+
+  const currentSquareFrame = createSquareFrameMesh(0x28c4ff, 0.405, 0.475);
+  currentSquareFrame.position.set(1 - 2.5, 0.006, 3 - 1.5);
+  chessBoardGroup.add(currentSquareFrame);
+
+  const hoverSquareFrame = createSquareFrameMesh(0xfacc15, 0.39, 0.48);
+  hoverSquareFrame.position.y = 0.008;
+  hoverSquareFrame.visible = false;
+  chessBoardGroup.add(hoverSquareFrame);
+
+  const chessContactShadowTex = createChessContactShadowTexture();
+  const contactShadowGeo = new THREE.PlaneGeometry(0.96, 0.96);
+  contactShadowGeo.rotateX(-Math.PI / 2);
+  const contactShadowMat = new THREE.MeshBasicMaterial({
+    map: chessContactShadowTex,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false,
+  });
+  const contactShadowMesh = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+  contactShadowMesh.position.set(1 - 2.5, 0.009, 3 - 1.5);
+  contactShadowMesh.visible = false;
+  chessBoardGroup.add(contactShadowMesh);
+
+  // Sculpted 3D Staunton-Aero pieces forming an authentic Nf3# back-rank checkmate setup
+  type StaticPieceKind = 'pawn' | 'rook' | 'king';
+  type StaticPieceSide = 'ally' | 'enemy';
+  interface StaticPieceDef {
+    col: number;
+    row: number;
+    kind: StaticPieceKind;
+    side: StaticPieceSide;
+  }
+
+  const CHESS_STATIC_PIECES: readonly StaticPieceDef[] = [
+    { col: 0, row: 1, kind: 'rook', side: 'ally' }, // A3: controls 3rd rank (C3-E3)
+    { col: 1, row: 2, kind: 'pawn', side: 'ally' }, // B2: protects left flank & A3 Rook
+    { col: 2, row: 0, kind: 'pawn', side: 'enemy' }, // C4: blocks left escape
+    { col: 3, row: 0, kind: 'king', side: 'enemy' }, // D4: trapped enemy King
+    { col: 4, row: 0, kind: 'rook', side: 'enemy' }, // E4: blocks right escape
+  ];
+
+  function isStaticPieceSquare(col: number, row: number): boolean {
+    return CHESS_STATIC_PIECES.some((p) => p.col === col && p.row === row);
+  }
+
+  const enemyObsidianMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0f1433,
+    metalness: 0.92,
+    roughness: 0.14,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+    iridescence: 0.55,
+    envMapIntensity: 2.2,
+    fog: false,
+  });
+
+  const enemyCrimsonMat = new THREE.MeshPhysicalMaterial({
+    color: 0xef1a2d,
+    emissive: 0x9f1239,
+    emissiveIntensity: 0.42,
+    metalness: 0.78,
+    roughness: 0.18,
+    clearcoat: 1.0,
+    fog: false,
+  });
+
+  const pawnLatheGeo = new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.3, 0.0),
+      new THREE.Vector2(0.3, 0.045),
+      new THREE.Vector2(0.28, 0.075),
+      new THREE.Vector2(0.22, 0.11),
+      new THREE.Vector2(0.18, 0.14),
+      new THREE.Vector2(0.13, 0.21),
+      new THREE.Vector2(0.105, 0.34),
+      new THREE.Vector2(0.095, 0.44),
+      new THREE.Vector2(0.155, 0.47),
+      new THREE.Vector2(0.155, 0.5),
+      new THREE.Vector2(0.1, 0.52),
+      new THREE.Vector2(0.0, 0.52),
+    ],
+    32
+  );
+  const pawnHeadGeo = new THREE.SphereGeometry(0.145, 24, 18);
+  const pawnRingGeo = new THREE.TorusGeometry(0.155, 0.018, 12, 32);
+  pawnRingGeo.rotateX(Math.PI / 2);
+
+  const rookLatheGeo = new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.33, 0.0),
+      new THREE.Vector2(0.33, 0.05),
+      new THREE.Vector2(0.3, 0.09),
+      new THREE.Vector2(0.24, 0.13),
+      new THREE.Vector2(0.18, 0.2),
+      new THREE.Vector2(0.16, 0.36),
+      new THREE.Vector2(0.155, 0.56),
+      new THREE.Vector2(0.225, 0.62),
+      new THREE.Vector2(0.23, 0.78),
+      new THREE.Vector2(0.14, 0.78),
+      new THREE.Vector2(0.14, 0.68),
+      new THREE.Vector2(0.0, 0.68),
+    ],
+    32
+  );
+  const rookRingGeo = new THREE.TorusGeometry(0.19, 0.018, 12, 32);
+  rookRingGeo.rotateX(Math.PI / 2);
+  const rookMerlonGeo = new THREE.BoxGeometry(0.085, 0.075, 0.065);
+
+  const kingLatheGeo = new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.36, 0.0),
+      new THREE.Vector2(0.36, 0.055),
+      new THREE.Vector2(0.33, 0.1),
+      new THREE.Vector2(0.27, 0.15),
+      new THREE.Vector2(0.2, 0.22),
+      new THREE.Vector2(0.165, 0.38),
+      new THREE.Vector2(0.135, 0.54),
+      new THREE.Vector2(0.21, 0.59),
+      new THREE.Vector2(0.2, 0.63),
+      new THREE.Vector2(0.145, 0.66),
+      new THREE.Vector2(0.235, 0.82),
+      new THREE.Vector2(0.17, 0.88),
+      new THREE.Vector2(0.12, 0.9),
+      new THREE.Vector2(0.0, 0.9),
+    ],
+    32
+  );
+  const kingRingGeo = new THREE.TorusGeometry(0.205, 0.02, 12, 32);
+  kingRingGeo.rotateX(Math.PI / 2);
+  const kingCrownRingGeo = new THREE.TorusGeometry(0.175, 0.016, 12, 32);
+  kingCrownRingGeo.rotateX(Math.PI / 2);
+  const kingCrossVertGeo = new THREE.BoxGeometry(0.055, 0.19, 0.055);
+  const kingCrossHorizGeo = new THREE.BoxGeometry(0.15, 0.052, 0.055);
+
+  const staticPieceShadowGeo = new THREE.PlaneGeometry(0.88, 0.88);
+  staticPieceShadowGeo.rotateX(-Math.PI / 2);
+  const staticPieceShadowMat = new THREE.MeshBasicMaterial({
+    map: chessContactShadowTex,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    fog: false,
+  });
+
+  function buildStaticPieceMesh(kind: StaticPieceKind, side: StaticPieceSide): THREE.Group {
+    const pieceGroup = new THREE.Group();
+    const bodyMat = side === 'ally' ? knightChromeMaterial : enemyObsidianMat;
+    const accentMat = side === 'ally' ? knightAccentMaterial : enemyCrimsonMat;
+
+    if (kind === 'pawn') {
+      const body = new THREE.Mesh(pawnLatheGeo, bodyMat);
+      pieceGroup.add(body);
+      const head = new THREE.Mesh(pawnHeadGeo, bodyMat);
+      head.position.y = 0.605;
+      pieceGroup.add(head);
+      const collar = new THREE.Mesh(pawnRingGeo, accentMat);
+      collar.position.y = 0.485;
+      pieceGroup.add(collar);
+    } else if (kind === 'rook') {
+      const body = new THREE.Mesh(rookLatheGeo, bodyMat);
+      pieceGroup.add(body);
+      const collar = new THREE.Mesh(rookRingGeo, accentMat);
+      collar.position.y = 0.585;
+      pieceGroup.add(collar);
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2;
+        const merlon = new THREE.Mesh(rookMerlonGeo, bodyMat);
+        merlon.position.set(Math.cos(angle) * 0.185, 0.815, Math.sin(angle) * 0.185);
+        merlon.rotation.y = -angle + Math.PI / 2;
+        pieceGroup.add(merlon);
+      }
+    } else {
+      const body = new THREE.Mesh(kingLatheGeo, bodyMat);
+      pieceGroup.add(body);
+      const collar = new THREE.Mesh(kingRingGeo, accentMat);
+      collar.position.y = 0.61;
+      pieceGroup.add(collar);
+      const crownRing = new THREE.Mesh(kingCrownRingGeo, accentMat);
+      crownRing.position.y = 0.865;
+      pieceGroup.add(crownRing);
+      const crossV = new THREE.Mesh(kingCrossVertGeo, enemyCrimsonMat);
+      crossV.position.y = 0.985;
+      pieceGroup.add(crossV);
+      const crossH = new THREE.Mesh(kingCrossHorizGeo, enemyCrimsonMat);
+      crossH.position.y = 1.005;
+      pieceGroup.add(crossH);
+    }
+
+    return pieceGroup;
+  }
+
+  let enemyKingPivot: THREE.Group | null = null;
+  for (const piece of CHESS_STATIC_PIECES) {
+    const px = piece.col - 2.5;
+    const pz = piece.row - 1.5;
+
+    const shadow = new THREE.Mesh(staticPieceShadowGeo, staticPieceShadowMat);
+    shadow.position.set(px, 0.008, pz);
+    chessBoardGroup.add(shadow);
+
+    const meshGroup = buildStaticPieceMesh(piece.kind, piece.side);
+    meshGroup.position.set(px, 0, pz);
+    chessBoardGroup.add(meshGroup);
+
+    if (piece.kind === 'king' && piece.side === 'enemy') {
+      enemyKingPivot = meshGroup;
+    }
+  }
+
+  // Checkmate visuals (D4 crimson check frame + F3 -> D4 threat line)
+  const kingCheckFrame = createSquareFrameMesh(0xef1a2d, 0.395, 0.48);
+  kingCheckFrame.position.set(3 - 2.5, 0.008, 0 - 1.5);
+  kingCheckFrame.visible = false;
+  chessBoardGroup.add(kingCheckFrame);
+
+  const checkThreatGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(5 - 2.5, 0.022, 1 - 1.5),
+    new THREE.Vector3(3 - 2.5, 0.022, 0 - 1.5),
+  ]);
+  const checkThreatMat = new THREE.LineBasicMaterial({
+    color: 0xff2e63,
+    transparent: true,
+    opacity: 0.95,
+    fog: false,
+  });
+  const checkThreatLine = new THREE.Line(checkThreatGeo, checkThreatMat);
+  checkThreatLine.visible = false;
+  chessBoardGroup.add(checkThreatLine);
+
+  const legalMarkerGeo = new THREE.OctahedronGeometry(0.135, 0);
+  legalMarkerGeo.scale(1, 0.72, 1);
+  const legalMarkerMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfacc15,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0.52,
+    metalness: 0.35,
+    roughness: 0.2,
+    clearcoat: 1.0,
+    fog: false,
+  });
+  const legalMarkers: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i++) {
+    const marker = new THREE.Mesh(legalMarkerGeo, legalMarkerMat);
+    marker.visible = false;
+    marker.position.y = 0.095;
+    chessBoardGroup.add(marker);
+    legalMarkers.push(marker);
+  }
+
+  const MAX_TRAIL_POINTS = 16;
+  const trailPositions = new Float32Array(MAX_TRAIL_POINTS * 3);
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+  trailGeo.setDrawRange(0, 0);
+  const trailMat = new THREE.LineBasicMaterial({
+    color: 0xfacc15,
+    transparent: true,
+    opacity: 0.92,
+    fog: false,
+  });
+  const trailLine = new THREE.Line(trailGeo, trailMat);
+  trailLine.frustumCulled = false;
+  chessBoardGroup.add(trailLine);
+
+  const KNIGHT_MOVES: readonly [number, number][] = [
+    [2, 1],
+    [2, -1],
+    [-2, 1],
+    [-2, -1],
+    [1, 2],
+    [1, -2],
+    [-1, 2],
+    [-1, -2],
+  ];
+
+  let lastSyncedChessVersion = -1;
+  let lastChessThemeDark: boolean | null = null;
+  let hoveredLegalTile: { col: number; row: number } | null = null;
+  let cachedChessSlot: HTMLElement | null = null;
+  let currentBoardScale = 0.52;
+
+  function syncChessTheme(): void {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    if (lastChessThemeDark === isDark) {
+      return;
+    }
+    lastChessThemeDark = isDark;
+    chessLightTileMat.color.setHex(isDark ? 0x17225a : 0xf4f8ff);
+    chessDarkTileMat.color.setHex(isDark ? 0x0a0f30 : 0x1d2280);
+    chessFrameMat.color.setHex(isDark ? 0x060a22 : 0x0c1033);
+    chessRimMat.emissiveIntensity = isDark ? 0.55 : 0.32;
+  }
+
+  function syncChessBoardState(): void {
+    if (scrollState.chessVersion === lastSyncedChessVersion) {
+      return;
+    }
+    lastSyncedChessVersion = scrollState.chessVersion;
+    const ac = scrollState.chessActiveCol;
+    const ar = scrollState.chessActiveRow;
+    currentSquareFrame.position.set(ac - 2.5, 0.006, ar - 1.5);
+
+    let markerIdx = 0;
+    for (const marker of legalMarkers) {
+      marker.visible = false;
+    }
+    if (!scrollState.chessCheckmate) {
+      for (const [dc, dr] of KNIGHT_MOVES) {
+        const nc = ac + dc;
+        const nr = ar + dr;
+        if (
+          nc >= 0 &&
+          nc < 6 &&
+          nr >= 0 &&
+          nr < 4 &&
+          !isStaticPieceSquare(nc, nr) &&
+          markerIdx < legalMarkers.length
+        ) {
+          const marker = legalMarkers[markerIdx++];
+          if (marker) {
+            marker.position.set(nc - 2.5, 0.095, nr - 1.5);
+            marker.visible = true;
+          }
+        }
+      }
+    }
+
+    kingCheckFrame.visible = scrollState.chessCheckmate;
+    checkThreatLine.visible = scrollState.chessCheckmate;
+
+    const count = Math.min(
+      scrollState.chessTrailCols.length,
+      scrollState.chessTrailRows.length,
+      MAX_TRAIL_POINTS
+    );
+    const posAttr = trailGeo.getAttribute('position');
+    if (posAttr instanceof THREE.BufferAttribute) {
+      for (let i = 0; i < count; i++) {
+        posAttr.setXYZ(
+          i,
+          (scrollState.chessTrailCols[i] ?? ac) - 2.5,
+          0.015,
+          (scrollState.chessTrailRows[i] ?? ar) - 1.5
+        );
+      }
+      posAttr.needsUpdate = true;
+    }
+    trailGeo.setDrawRange(0, count > 1 ? count : 0);
+  }
+
+  function getChessSlot(): HTMLElement | null {
+    if (cachedChessSlot && cachedChessSlot.isConnected) {
+      return cachedChessSlot;
+    }
+    cachedChessSlot = document.querySelector<HTMLElement>('[data-chess-3d-slot]');
+    return cachedChessSlot;
+  }
+
+  function isLegalMoveFromActive(col: number, row: number): boolean {
+    if (scrollState.chessCheckmate || isStaticPieceSquare(col, row)) {
+      return false;
+    }
+    const dc = Math.abs(col - scrollState.chessActiveCol);
+    const dr = Math.abs(row - scrollState.chessActiveRow);
+    return (dc === 2 && dr === 1) || (dc === 1 && dr === 2);
+  }
+
   const hemiLight = new THREE.HemisphereLight(0xffffff, 0xc7d2fe, 1.3);
   scene.add(hemiLight);
 
@@ -664,6 +1215,37 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
   const pointerTarget = { x: 0, y: 0 };
   const pointerCurrent = { x: 0, y: 0 };
 
+  const boardRayPos = new THREE.Vector3();
+  const boardRayDir = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  const rayPointerNdc = new THREE.Vector2();
+  const posMargin = new THREE.Vector3();
+  const posBoard = new THREE.Vector3();
+  const quatMargin = new THREE.Quaternion();
+  const quatBoard = new THREE.Quaternion();
+  const boardLocalQuat = new THREE.Quaternion();
+  const marginEuler = new THREE.Euler();
+  const boardLocalEuler = new THREE.Euler();
+  let boardLayerActive = false;
+
+  function syncBoardCanvasLayer(active: boolean): void {
+    if (boardLayerActive === active) {
+      return;
+    }
+    boardLayerActive = active;
+    container.style.zIndex = active ? '15' : '';
+  }
+
+  let knightCurX = scrollState.knightX;
+  let knightCurY = scrollState.knightY;
+  let knightCurZ = scrollState.knightZ;
+  let knightCurScale = scrollState.knightScale;
+  let knightCurRotY = scrollState.knightRotY;
+  let knightCurHop = scrollState.knightHop;
+  let knightCurOpacity = scrollState.knightOpacity;
+  let knightIdleSpin = 0;
+  let knightStateSeeded = false;
+
   function syncFromProxy(time: number): void {
     const floatBobY = Math.sin(time * 0.8) * 0.09;
     const dVis = clamp(scrollState.discOpacity, 0, 1);
@@ -690,36 +1272,132 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
       splineGroup.rotation.x = Math.cos(time * 0.18) * 0.08;
     }
 
-    const kVis = clamp(scrollState.knightOpacity, 0, 1);
-    knightGroup.visible = kVis > 0.005 && knightModelPivot.children.length > 0;
-    if (knightGroup.visible) {
-      const kDist = Math.max(2.5, BASE_CAMERA_Z - scrollState.knightZ);
-      const kHalfH = kDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
-      const kHalfW = kHalfH * camera.aspect;
-      const kMaxSafeX = Math.max(1.1, kHalfW - 0.92 * scrollState.knightScale);
-      const kSafeX = clamp(scrollState.knightX, -kMaxSafeX, kMaxSafeX);
-      const knightBobY = Math.sin(time * 1.05) * 0.08;
-      const knightHopY = scrollState.knightHop * 0.68;
-      const knightEntryY = (1 - kVis) * -0.95;
+    const b = clamp(scrollState.knightBoardBlend, 0, 1);
 
-      knightGroup.position.set(
-        kSafeX,
-        scrollState.knightY + knightBobY + knightHopY + knightEntryY,
-        scrollState.knightZ
-      );
-      knightGroup.scale.setScalar(
-        scrollState.knightScale * (0.35 + 0.65 * kVis) * (1 + reactiveBass * 0.03)
-      );
+    camera.position.x = pointerCurrent.x * 0.34 * (1 - b * 0.85);
+    camera.position.y = -pointerCurrent.y * 0.22 * (1 - b * 0.85);
+    camera.lookAt(0, 0, -0.35);
+    camera.updateMatrixWorld();
 
-      knightModelPivot.rotation.y =
-        scrollState.knightRotY + pointerCurrent.x * 0.36 + Math.sin(time * 0.55) * 0.09;
-      knightModelPivot.rotation.x = pointerCurrent.y * 0.16 + scrollState.knightHop * 0.14;
-      knightModelPivot.rotation.z = -scrollState.velocity * 0.12;
+    // Update 3D chessboard placement synced directly to [data-chess-3d-slot]
+    syncChessTheme();
+    syncChessBoardState();
+    const slotEl = getChessSlot();
+    let boardInView = false;
+    if (slotEl) {
+      const rect = slotEl.getBoundingClientRect();
+      if (
+        rect.width > 20 &&
+        rect.height > 20 &&
+        rect.bottom > -160 &&
+        rect.top < viewportHeight + 160
+      ) {
+        boardInView = true;
+        const sx = rect.left + rect.width * 0.5;
+        const sy = rect.top + rect.height * 0.5;
+        const ndcX = (sx / Math.max(viewportWidth, 1)) * 2 - 1;
+        const ndcY = -((sy / Math.max(viewportHeight, 1)) * 2 - 1);
+        boardRayPos.set(ndcX, ndcY, 0.5).unproject(camera);
+        boardRayDir.copy(boardRayPos).sub(camera.position).normalize();
+        const t = (BOARD_Z - camera.position.z) / (boardRayDir.z || -1);
+        const slotWorldX = camera.position.x + boardRayDir.x * t;
+        const slotWorldY = camera.position.y + boardRayDir.y * t;
+
+        const distAtBoard = Math.max(2.0, camera.position.z - BOARD_Z);
+        const frustumH = 2 * distAtBoard * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const frustumW = frustumH * camera.aspect;
+        const slotWorldW = (rect.width / Math.max(viewportWidth, 1)) * frustumW;
+        currentBoardScale = clamp((slotWorldW * 0.92) / 6.55, 0.22, 1.05);
+
+        chessBoardGroup.scale.setScalar(currentBoardScale);
+        chessBoardGroup.position.set(slotWorldX, slotWorldY - 0.04 * currentBoardScale, BOARD_Z);
+        chessBoardGroup.updateMatrixWorld(true);
+      }
+    }
+    chessBoardGroup.visible = boardInView;
+
+    if (enemyKingPivot && reducedMotionQuery.matches) {
+      enemyKingPivot.rotation.z = scrollState.chessCheckmate ? -0.22 : 0;
+      enemyKingPivot.rotation.x = scrollState.chessCheckmate ? -0.1 : 0;
     }
 
-    camera.position.x = pointerCurrent.x * 0.34;
-    camera.position.y = -pointerCurrent.y * 0.22;
-    camera.lookAt(0, 0, -0.35);
+    if (chessBoardGroup.visible) {
+      for (let i = 0; i < legalMarkers.length; i++) {
+        const marker = legalMarkers[i];
+        if (marker && marker.visible) {
+          marker.rotation.y = time * 1.8 + i * 0.6;
+          marker.position.y = 0.095 + Math.sin(time * 3.1 + i * 0.8) * 0.025;
+        }
+      }
+      if (hoveredLegalTile && isLegalMoveFromActive(hoveredLegalTile.col, hoveredLegalTile.row)) {
+        hoverSquareFrame.position.set(
+          hoveredLegalTile.col - 2.5,
+          0.008,
+          hoveredLegalTile.row - 1.5
+        );
+        hoverSquareFrame.visible = true;
+      } else {
+        hoverSquareFrame.visible = false;
+      }
+    }
+
+    const kVis = clamp(knightCurOpacity, 0, 1);
+    syncBoardCanvasLayer((boardInView || b > 0.02) && !scrollState.occluded);
+    knightGroup.visible = kVis > 0.005 && knightModelPivot.children.length > 0;
+    if (knightGroup.visible) {
+      // Margin pose (side margins, gentle float & turntable spin)
+      const kDist = Math.max(2.5, BASE_CAMERA_Z - knightCurZ);
+      const kHalfH = kDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+      const kHalfW = kHalfH * camera.aspect;
+      const kMaxSafeX = Math.max(1.1, kHalfW - 0.68 * knightCurScale);
+      const kSafeX = clamp(knightCurX, -kMaxSafeX, kMaxSafeX);
+      const knightBobY = Math.sin(time * 1.05) * 0.08;
+      const hopZBoost = knightCurHop * 0.45;
+      const hopScaleBoost = 1 + knightCurHop * 0.1;
+      const knightEntryY = (1 - kVis) * -0.95;
+
+      posMargin.set(
+        kSafeX,
+        knightCurY + knightBobY + knightCurHop * 0.55 + knightEntryY,
+        knightCurZ + hopZBoost
+      );
+      const scaleMargin =
+        knightCurScale * hopScaleBoost * (0.35 + 0.65 * kVis) * (1 + reactiveBass * 0.03);
+      marginEuler.set(
+        0.06 + pointerCurrent.y * 0.16 + knightCurHop * 0.18,
+        knightCurRotY + knightIdleSpin + pointerCurrent.x * 0.42,
+        -scrollState.velocity * 0.14 + Math.sin(knightIdleSpin * 0.5) * 0.04
+      );
+      quatMargin.setFromEuler(marginEuler);
+
+      // 3D Board pose (flush pedestal at localY = 0, ZERO idle spin, ZERO bobbing)
+      knightModelPivot.rotation.set(0, 0, 0);
+      const lx = scrollState.knightBoardCol - 2.5;
+      const lz = scrollState.knightBoardRow - 1.5;
+      const ly = 1.275 * PIECE_RATIO + scrollState.knightBoardHop * 0.95;
+      posBoard.set(lx, ly, lz).applyMatrix4(chessBoardGroup.matrixWorld);
+      boardLocalEuler.set(
+        scrollState.knightBoardHop * -0.15,
+        scrollState.knightBoardFacing,
+        0
+      );
+      boardLocalQuat.setFromEuler(boardLocalEuler);
+      quatBoard.copy(chessBoardGroup.quaternion).multiply(boardLocalQuat);
+      const scaleBoard = PIECE_RATIO * currentBoardScale * (0.35 + 0.65 * kVis);
+
+      // Contact shadow flush on tile surface beneath the Knight
+      contactShadowMesh.position.set(lx, 0.009, lz);
+      contactShadowMesh.scale.setScalar(1 - scrollState.knightBoardHop * 0.34);
+      contactShadowMat.opacity = b * 0.62 * (1 - scrollState.knightBoardHop * 0.55);
+      contactShadowMesh.visible = chessBoardGroup.visible && b > 0.05;
+
+      // Seamless single-Knight transition between margin and 3D board
+      knightGroup.position.lerpVectors(posMargin, posBoard, b);
+      knightGroup.quaternion.slerpQuaternions(quatMargin, quatBoard, b);
+      knightGroup.scale.setScalar(lerp(scaleMargin, scaleBoard, b));
+    } else {
+      contactShadowMesh.visible = false;
+    }
 
     cobaltLight.intensity = 16 + reactiveBass * 12;
     aquaLight.intensity = 11 + reactiveEnergy * 9;
@@ -788,6 +1466,35 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     discSpinAngle +=
       (BASE_SPIN_SPEED + Math.abs(scrollState.spinBoost) * 2.4 + reactiveEnergy * 1.35) * delta;
 
+    const bBlend = clamp(scrollState.knightBoardBlend, 0, 1);
+    knightIdleSpin += (1 - bBlend) * (0.52 + Math.abs(scrollState.spinBoost) * 1.1) * delta;
+    if (enemyKingPivot) {
+      const kingTipZ = scrollState.chessCheckmate ? -0.22 : 0;
+      const kingTipX = scrollState.chessCheckmate ? -0.1 : 0;
+      const kingAlpha = 1 - Math.exp(-8.0 * delta);
+      enemyKingPivot.rotation.z = lerp(enemyKingPivot.rotation.z, kingTipZ, kingAlpha);
+      enemyKingPivot.rotation.x = lerp(enemyKingPivot.rotation.x, kingTipX, kingAlpha);
+    }
+    if (!knightStateSeeded && scrollState.knightOpacity > 0.01) {
+      knightStateSeeded = true;
+      knightCurX = scrollState.knightX;
+      knightCurY = scrollState.knightY;
+      knightCurZ = scrollState.knightZ;
+      knightCurScale = scrollState.knightScale;
+      knightCurRotY = scrollState.knightRotY;
+      knightCurHop = scrollState.knightHop;
+      knightCurOpacity = scrollState.knightOpacity;
+    } else {
+      const kAlpha = 1 - Math.exp(-9.0 * delta);
+      knightCurX = lerp(knightCurX, scrollState.knightX, kAlpha);
+      knightCurY = lerp(knightCurY, scrollState.knightY, kAlpha);
+      knightCurZ = lerp(knightCurZ, scrollState.knightZ, kAlpha);
+      knightCurScale = lerp(knightCurScale, scrollState.knightScale, kAlpha);
+      knightCurRotY = lerp(knightCurRotY, scrollState.knightRotY, kAlpha);
+      knightCurHop = lerp(knightCurHop, scrollState.knightHop, kAlpha);
+      knightCurOpacity = lerp(knightCurOpacity, scrollState.knightOpacity, kAlpha);
+    }
+
     updateBubbles(delta, elapsed);
     syncFromProxy(elapsed);
     renderFrame();
@@ -826,16 +1533,64 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     }
   }
 
+  function pickChessTile(clientX: number, clientY: number): { col: number; row: number } | null {
+    if (!chessBoardGroup.visible || scrollState.knightBoardBlend < 0.45) {
+      return null;
+    }
+    const nx = (clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+    const ny = -((clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+    rayPointerNdc.set(nx, ny);
+    raycaster.setFromCamera(rayPointerNdc, camera);
+    const hits = raycaster.intersectObjects(chessTileMeshes, false);
+    const firstHit = hits[0];
+    if (!firstHit) {
+      return null;
+    }
+    const data = firstHit.object.userData as { col?: number; row?: number };
+    if (typeof data.col === 'number' && typeof data.row === 'number') {
+      return { col: data.col, row: data.row };
+    }
+    return null;
+  }
+
   function handlePointerMove(event: PointerEvent): void {
     if (!finePointerQuery.matches) {
       pointerTarget.x = 0;
       pointerTarget.y = 0;
+    } else {
+      const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      pointerTarget.x = clamp(nx, -1, 1);
+      pointerTarget.y = clamp(ny, -1, 1);
+    }
+
+    const slotEl = getChessSlot();
+    const isOverSlot =
+      event.target instanceof Element && Boolean(event.target.closest('[data-chess-3d-slot]'));
+    if (isOverSlot && slotEl) {
+      const hit = pickChessTile(event.clientX, event.clientY);
+      if (hit && isLegalMoveFromActive(hit.col, hit.row)) {
+        hoveredLegalTile = hit;
+        slotEl.style.cursor = 'pointer';
+        return;
+      }
+    }
+    hoveredLegalTile = null;
+    if (slotEl) {
+      slotEl.style.cursor = 'default';
+    }
+  }
+
+  function handleBoardClick(event: MouseEvent): void {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-chess-3d-slot]')) {
       return;
     }
-    const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-    const ny = (event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
-    pointerTarget.x = clamp(nx, -1, 1);
-    pointerTarget.y = clamp(ny, -1, 1);
+    const hit = pickChessTile(event.clientX, event.clientY);
+    if (hit && isLegalMoveFromActive(hit.col, hit.row)) {
+      window.dispatchEvent(
+        new CustomEvent('habib:chess-tile-click', { detail: { col: hit.col, row: hit.row } })
+      );
+    }
   }
 
   function handleVisibilityChange(): void {
@@ -858,6 +1613,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
 
   window.addEventListener('resize', handleResize, { passive: true });
   window.addEventListener('pointermove', handlePointerMove, { passive: true });
+  document.addEventListener('click', handleBoardClick);
   document.addEventListener('visibilitychange', handleVisibilityChange);
   reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
 
@@ -890,6 +1646,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
 
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('click', handleBoardClick);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleReducedMotionChange);
 
@@ -918,6 +1675,10 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
       }
       knightChromeMaterial.dispose();
       knightAccentMaterial.dispose();
+      enemyObsidianMat.dispose();
+      enemyCrimsonMat.dispose();
+      chessLabelsTex.dispose();
+      chessContactShadowTex.dispose();
 
       discTexture.dispose();
       discSurfaceMap.dispose();
@@ -925,6 +1686,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
+      container.style.zIndex = '';
     },
   };
 }
