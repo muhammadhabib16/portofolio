@@ -32,6 +32,14 @@ import {
   scrollPageTo,
 } from "./smoothScroll";
 import { playSfx, syncSfxToggleButtons, toggleSfx } from "./uiSfx";
+import {
+  HERO_TV_PERSPECTIVE_RATIO,
+  heroTvState,
+  resetHeroTvState,
+  type TvDialKey,
+} from "./heroTvState";
+import type { HeroTvSceneController } from "./heroTvScene";
+import type { HeroLiquidController } from "./heroLiquidField";
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.config({ force3D: true });
@@ -109,6 +117,11 @@ function scrollToHorizontalWork(behavior: ScrollBehavior = "smooth"): boolean {
   if (!runway) {
     return false;
   }
+  const stage = runway.querySelector<HTMLElement>("[data-shot-work-stage]");
+  if (stage) {
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
+  }
   const rawProgress = runway.dataset.workAnchorProgress;
   if (!rawProgress) {
     return false;
@@ -122,6 +135,9 @@ function scrollToHorizontalWork(behavior: ScrollBehavior = "smooth"): boolean {
   scrollPageTo(runwayTop + scrollable * gsap.utils.clamp(0, 1, progress), {
     immediate: behavior === "auto",
   });
+  if (behavior === "auto") {
+    ScrollTrigger.update();
+  }
   return true;
 }
 
@@ -138,6 +154,19 @@ function bindInteractiveWidgets(): void {
   );
   const shoulders = Array.from(
     document.querySelectorAll<HTMLElement>("[data-folder-shoulder]"),
+  );
+  const folderIndexBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-folder-index-btn]"),
+  );
+  const sideTechEl = document.querySelector<HTMLElement>(
+    "[data-stack-side-tech]",
+  );
+  const sideProjectEl = document.querySelector<HTMLElement>(
+    "[data-stack-side-project]",
+  );
+  const sideCtaEl = document.querySelector<HTMLElement>("[data-stack-side-cta]");
+  const sideLinkEl = document.querySelector<HTMLAnchorElement>(
+    "[data-stack-side-link]",
   );
   let activeDecodeRaf: number | null = null;
   const DECODE_GLYPHS = "0123456789ABCDEF/#<>▓▒";
@@ -228,6 +257,19 @@ function bindInteractiveWidgets(): void {
     }
     if (linkEl && href) {
       linkEl.setAttribute("href", href);
+    }
+
+    if (sideTechEl && techName) {
+      sideTechEl.textContent = techName.toUpperCase();
+    }
+    if (sideProjectEl && projectName) {
+      sideProjectEl.textContent = projectName;
+    }
+    if (sideCtaEl && ctaText) {
+      sideCtaEl.textContent = ctaText;
+    }
+    if (sideLinkEl && href) {
+      sideLinkEl.setAttribute("href", href);
     }
 
     const reduceMotion = window.matchMedia(
@@ -366,7 +408,33 @@ function bindInteractiveWidgets(): void {
         trigger.focus();
       }
     }
+
+    for (const btn of folderIndexBtns) {
+      btn.dataset.active =
+        btn.dataset.folderIndexBtn === targetId ? "true" : "false";
+    }
+
+    const activeTile =
+      targetSheet?.querySelector<HTMLElement>(
+        '[data-tech-tile][data-active="true"]',
+      ) ?? targetSheet?.querySelector<HTMLElement>("[data-tech-tile]");
+    if (targetSheet && activeTile) {
+      updateTelemetry(targetSheet, activeTile, false);
+    }
   };
+
+  for (const btn of folderIndexBtns) {
+    btn.addEventListener(
+      "click",
+      () => {
+        const id = btn.dataset.folderIndexBtn;
+        if (id) {
+          openFolder(id, false);
+        }
+      },
+      { signal },
+    );
+  }
 
   triggers.forEach((trigger, index) => {
     trigger.addEventListener(
@@ -2149,6 +2217,10 @@ function bindInteractiveWidgets(): void {
       playSfx("static");
       channelIdx = (channelIdx + 1) % channels.length;
       chAngle += 60;
+      heroTvState.chAngleDeg = chAngle;
+      heroTvState.chActive = channelIdx !== 0;
+      heroTvState.pressChannel = 1;
+      heroTvState.antennaImpulse += 1;
       rotateDial(chDial, chAngle);
       switchChannelWithEffect(channelIdx);
     };
@@ -2158,6 +2230,7 @@ function bindInteractiveWidgets(): void {
       const trackIdx = getCurrentWalkmanTrackIndex();
       const track = getCurrentWalkmanTrack();
       const trackNum = String(trackIdx + 1).padStart(2, "0");
+      heroTvState.audioActive = playing;
 
       if (audioDial) {
         audioDial.dataset.active = playing ? "true" : "false";
@@ -2199,6 +2272,9 @@ function bindInteractiveWidgets(): void {
     const handleAudioDial = (): void => {
       playSfx("dial");
       audioAngle += 90;
+      heroTvState.audioAngleDeg = audioAngle;
+      heroTvState.pressAudio = 1;
+      heroTvState.antennaImpulse += 0.7;
       rotateDial(audioDial, audioAngle);
       triggerCrtFlicker();
       if (!isWalkmanPlaying()) {
@@ -2212,6 +2288,7 @@ function bindInteractiveWidgets(): void {
 
     const syncTvThemeUi = (): void => {
       const isDark = getThemeMode() === "dark";
+      heroTvState.themeDark = isDark;
       if (themeTag) {
         themeTag.textContent = isDark ? "MODE // NIGHT" : "MODE // DAY";
         themeTag.dataset.active = isDark ? "true" : "false";
@@ -2224,6 +2301,9 @@ function bindInteractiveWidgets(): void {
     const handleThemeDial = (): void => {
       playSfx("dial");
       themeAngle += 180;
+      heroTvState.themeAngleDeg = themeAngle;
+      heroTvState.pressTheme = 1;
+      heroTvState.antennaImpulse += 0.5;
       rotateDial(themeDial, themeAngle);
       const nextTheme = toggleThemeMode();
       triggerCrtFlicker();
@@ -2249,6 +2329,10 @@ function bindInteractiveWidgets(): void {
         playSfx("static");
         channelIdx = 0;
         chAngle += 60;
+        heroTvState.chAngleDeg = chAngle;
+        heroTvState.chActive = false;
+        heroTvState.pressChannel = 1;
+        heroTvState.antennaImpulse += 1;
         rotateDial(chDial, chAngle);
         switchChannelWithEffect(0);
       },
@@ -2269,9 +2353,543 @@ function bindInteractiveWidgets(): void {
     themeTrigger?.addEventListener("click", handleThemeDial, { signal });
     window.addEventListener(THEME_CHANGE_EVENT, syncTvThemeUi, { signal });
 
+    const bindHover = (
+      els: readonly (HTMLElement | null)[],
+      key: TvDialKey,
+    ): void => {
+      for (const el of els) {
+        el?.addEventListener(
+          "pointerenter",
+          () => {
+            heroTvState.hoveredDial = key;
+          },
+          { signal },
+        );
+        el?.addEventListener(
+          "pointerleave",
+          () => {
+            if (heroTvState.hoveredDial === key) {
+              heroTvState.hoveredDial = null;
+            }
+          },
+          { signal },
+        );
+      }
+    };
+    bindHover([chDial, chTrigger], "channel");
+    bindHover([audioDial, audioTrigger], "audio");
+    bindHover([themeDial, themeTrigger], "theme");
+
     renderChannel(0);
     syncTvAudioUi(false);
     syncTvThemeUi();
+  }
+
+  // Interactive Experience Vinyl Turntable + Timeline Spine bindings
+  const vinylDeck = document.querySelector<HTMLElement>("[data-exp-vinyl-deck]");
+  const vinylDiscEl = document.querySelector<HTMLElement>(
+    "[data-exp-vinyl-disc]",
+  );
+  const vinylRows = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-exp-row]"),
+  );
+  const vinylBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-exp-vinyl-btn]"),
+  );
+  const spinToggleBtn = document.querySelector<HTMLButtonElement>(
+    "[data-exp-spin-toggle]",
+  );
+  const spinLabelEl = document.querySelector<HTMLElement>(
+    "[data-exp-spin-label]",
+  );
+  const rpmToggleBtn = document.querySelector<HTMLButtonElement>(
+    "[data-exp-rpm-toggle]",
+  );
+  const rpmLabelEl = document.querySelector<HTMLElement>("[data-exp-rpm-label]");
+  const rpmTabEl = document.querySelector<HTMLElement>("[data-exp-rpm-tab]");
+  const stageRpmEl = document.querySelector<HTMLElement>("[data-exp-stage-rpm]");
+  const pressingNameEl = document.querySelector<HTMLElement>(
+    "[data-exp-pressing-name]",
+  );
+  const tonearmSvg = document.querySelector<SVGSVGElement>(
+    "[data-exp-tonearm-svg]",
+  );
+  const tonearmEl = document.querySelector<SVGGElement>("[data-exp-tonearm]");
+  const armHandleEl = document.querySelector<SVGGElement>(
+    "[data-exp-arm-handle]",
+  );
+  const vinylDialEl = document.querySelector<HTMLElement>("[data-exp-dial]");
+  const vinylTelemetryEl = document.querySelector<HTMLElement>(
+    "[data-exp-telemetry]",
+  );
+  const labelNumEl = document.querySelector<HTMLElement>(
+    "[data-exp-label-num]",
+  );
+  const labelOrgEl = document.querySelector<HTMLElement>(
+    "[data-exp-label-org]",
+  );
+  const labelYearEl = document.querySelector<HTMLElement>(
+    "[data-exp-label-year]",
+  );
+  const statusPillEl = document.querySelector<HTMLElement>(
+    "[data-exp-status-pill]",
+  );
+
+  if (vinylRows.length > 0) {
+    const totalTracks = String(vinylRows.length).padStart(2, "0");
+    const firstArmDeg =
+      Number.parseFloat(vinylRows[0]?.dataset.expArmDeg ?? "12") || 12;
+    const armState = { deg: firstArmDeg };
+
+    let currentTrackIdx = 0;
+    let rpmMode: 33 | 45 = 33;
+    let discAngle = 0;
+    let angularVel = 36;
+    let isScratching = false;
+    let isDraggingArm = false;
+    let dragMoved = 0;
+    let lastPointerAngle = 0;
+    let lastScratchSfxAt = 0;
+    let vinylInView = true;
+    let vinylRafId: number | null = null;
+    let lastVinylTick = 0;
+
+    const getTargetSpeed = (): number => {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (reduced || vinylDeck?.dataset.spinning === "false") {
+        return 0;
+      }
+      return rpmMode === 45 ? 54 : 36;
+    };
+
+    const tickVinylPlatter = (now: number): void => {
+      vinylRafId = null;
+      if (
+        document.hidden ||
+        !vinylInView ||
+        !vinylDiscEl ||
+        getPerfMode() === "lite"
+      ) {
+        return;
+      }
+      const rawDt = lastVinylTick > 0 ? (now - lastVinylTick) / 1000 : 1 / 60;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
+      lastVinylTick = now;
+
+      if (!isScratching) {
+        const target = getTargetSpeed();
+        angularVel += (target - angularVel) * Math.min(1, dt * 4.5);
+        discAngle = (discAngle + angularVel * dt) % 36000;
+        vinylDiscEl.style.transform = `rotate(${discAngle.toFixed(2)}deg)`;
+      }
+
+      if (
+        isScratching ||
+        getTargetSpeed() > 0 ||
+        Math.abs(angularVel) > 0.25
+      ) {
+        vinylRafId = window.requestAnimationFrame(tickVinylPlatter);
+      }
+    };
+
+    const ensureVinylLoop = (): void => {
+      if (
+        vinylRafId === null &&
+        vinylDiscEl &&
+        !document.hidden &&
+        vinylInView &&
+        getPerfMode() !== "lite"
+      ) {
+        lastVinylTick = 0;
+        vinylRafId = window.requestAnimationFrame(tickVinylPlatter);
+      }
+    };
+
+    let vinylIo: IntersectionObserver | null = null;
+    if (vinylDeck && typeof IntersectionObserver !== "undefined") {
+      vinylIo = new IntersectionObserver(
+        (entries) => {
+          vinylInView = entries.some((entry) => entry.isIntersecting);
+          if (vinylInView) {
+            ensureVinylLoop();
+          }
+        },
+        { rootMargin: "120px 0px" },
+      );
+      vinylIo.observe(vinylDeck);
+    }
+
+    const syncVinylTrack = (idx: number, animate = true): void => {
+      const clamped = Math.max(0, Math.min(vinylRows.length - 1, idx));
+      const didChange = clamped !== currentTrackIdx;
+      currentTrackIdx = clamped;
+      const row = vinylRows[clamped];
+      if (!row) {
+        return;
+      }
+      const armDeg = Number.parseFloat(row.dataset.expArmDeg ?? "12") || 12;
+      const dialDeg = Number.parseFloat(row.dataset.expDialDeg ?? "0") || 0;
+      const period = row.dataset.expPeriod ?? "";
+      const shortOrg = row.dataset.expShortOrg ?? "";
+      const pressing = row.dataset.expPressing ?? "";
+      const year = row.dataset.expYear ?? "";
+      const status = row.dataset.expStatus ?? "";
+      const accent = row.dataset.expAccent ?? "#2b2da8";
+
+      if (vinylDeck) {
+        vinylDeck.dataset.activeTrack = String(clamped);
+        vinylDeck.style.setProperty("--vinyl-accent", accent);
+      }
+
+      vinylBtns.forEach((btn, i) => {
+        const isMatch = i === clamped;
+        btn.dataset.active = isMatch ? "true" : "false";
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const canFx = animate && getPerfMode() === "aero" && !reduceMotion;
+
+      if (didChange && canFx && !isScratching) {
+        angularVel += 120;
+        ensureVinylLoop();
+      }
+
+      if (tonearmEl && !isDraggingArm) {
+        if (canFx) {
+          gsap.to(armState, {
+            deg: armDeg,
+            duration: 0.55,
+            ease: "expo.out",
+            overwrite: "auto",
+            onUpdate: () => {
+              tonearmEl.setAttribute(
+                "transform",
+                `rotate(${armState.deg.toFixed(2)} 344 76)`,
+              );
+            },
+          });
+        } else {
+          armState.deg = armDeg;
+          tonearmEl.setAttribute(
+            "transform",
+            `rotate(${armDeg.toFixed(2)} 344 76)`,
+          );
+        }
+      }
+
+      if (vinylDialEl) {
+        const speedOffset = rpmMode === 45 ? 14 : 0;
+        vinylDialEl.style.transform = `rotate(${dialDeg + speedOffset}deg)`;
+      }
+      if (vinylTelemetryEl) {
+        vinylTelemetryEl.textContent = `TRK ${String(clamped + 1).padStart(2, "0")} / ${totalTracks}${period ? ` · ${period}` : ""}`;
+      }
+      if (pressingNameEl && pressing) {
+        pressingNameEl.textContent = pressing;
+      }
+      if (labelNumEl) {
+        labelNumEl.textContent = `TRK ${String(clamped + 1).padStart(2, "0")}`;
+      }
+      if (labelOrgEl && shortOrg) {
+        labelOrgEl.textContent = shortOrg;
+      }
+      if (labelYearEl && year) {
+        labelYearEl.textContent = year;
+      }
+      if (statusPillEl && status) {
+        statusPillEl.textContent = status;
+      }
+    };
+
+    const selectTrackFromDeck = (idx: number): void => {
+      const clamped = Math.max(0, Math.min(vinylRows.length - 1, idx));
+      playSfx("ui-click");
+      syncVinylTrack(clamped, true);
+      const targetRow = vinylRows[clamped];
+      if (targetRow && targetRow.dataset.expanded !== "true") {
+        targetRow.dataset.expanded = "true";
+        const toggle =
+          targetRow.querySelector<HTMLButtonElement>("[data-exp-toggle]");
+        toggle?.setAttribute("aria-expanded", "true");
+      }
+      window.dispatchEvent(
+        new CustomEvent("habib:exp-select", { detail: { index: clamped } }),
+      );
+    };
+
+    // Direct platter drag-to-scratch & click-groove-to-jump
+    if (vinylDiscEl) {
+      const getPointerAngleDeg = (e: PointerEvent): number => {
+        const rect = vinylDiscEl.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
+      };
+
+      vinylDiscEl.addEventListener(
+        "pointerdown",
+        (e: PointerEvent) => {
+          if (e.button !== 0 && e.pointerType === "mouse") {
+            return;
+          }
+          isScratching = true;
+          dragMoved = 0;
+          lastPointerAngle = getPointerAngleDeg(e);
+          if (vinylDeck) {
+            vinylDeck.dataset.scratching = "true";
+          }
+          try {
+            vinylDiscEl.setPointerCapture(e.pointerId);
+          } catch {
+            // ignore synthetic events
+          }
+          ensureVinylLoop();
+        },
+        { signal },
+      );
+
+      vinylDiscEl.addEventListener(
+        "pointermove",
+        (e: PointerEvent) => {
+          if (!isScratching) {
+            return;
+          }
+          const angle = getPointerAngleDeg(e);
+          let delta = angle - lastPointerAngle;
+          if (delta > 180) {
+            delta -= 360;
+          } else if (delta < -180) {
+            delta += 360;
+          }
+          lastPointerAngle = angle;
+          discAngle = (discAngle + delta) % 36000;
+          angularVel = delta * 36;
+          dragMoved += Math.abs(delta);
+          vinylDiscEl.style.transform = `rotate(${discAngle.toFixed(2)}deg)`;
+
+          const now = performance.now();
+          if (Math.abs(delta) > 4.2 && now - lastScratchSfxAt > 180) {
+            lastScratchSfxAt = now;
+            playSfx("p3-hover");
+          }
+        },
+        { signal },
+      );
+
+      const finishScratch = (e: PointerEvent): void => {
+        if (!isScratching) {
+          return;
+        }
+        isScratching = false;
+        if (vinylDeck) {
+          vinylDeck.dataset.scratching = "false";
+        }
+        try {
+          if (vinylDiscEl.hasPointerCapture(e.pointerId)) {
+            vinylDiscEl.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // ignore
+        }
+
+        // Clean click/tap on grooves selects track directly
+        if (dragMoved < 4) {
+          const rect = vinylDiscEl.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+          const ratio = dist / Math.max(rect.width * 0.5, 1);
+          if (ratio < 0.34) {
+            selectTrackFromDeck((currentTrackIdx + 1) % vinylRows.length);
+          } else if (ratio > 0.72) {
+            selectTrackFromDeck(0);
+          } else if (ratio > 0.52) {
+            selectTrackFromDeck(Math.min(1, vinylRows.length - 1));
+          } else {
+            selectTrackFromDeck(Math.min(2, vinylRows.length - 1));
+          }
+        }
+        ensureVinylLoop();
+      };
+
+      vinylDiscEl.addEventListener("pointerup", finishScratch, { signal });
+      vinylDiscEl.addEventListener("pointercancel", finishScratch, { signal });
+    }
+
+    // Direct interactive tonearm drag across grooves
+    if (armHandleEl && tonearmSvg && tonearmEl) {
+      const computeArmDegFromPointer = (e: PointerEvent): number => {
+        const rect = tonearmSvg.getBoundingClientRect();
+        const pivotX = rect.left + (344 / 420) * rect.width;
+        const pivotY = rect.top + (76 / 420) * rect.height;
+        const dx = pivotX - e.clientX;
+        const dy = Math.max(24, e.clientY - pivotY);
+        const deg = (Math.atan2(dx, dy) * 180) / Math.PI;
+        return Math.max(10, Math.min(32, deg));
+      };
+
+      armHandleEl.addEventListener(
+        "pointerdown",
+        (e: PointerEvent) => {
+          e.stopPropagation();
+          isDraggingArm = true;
+          gsap.killTweensOf(armState);
+          try {
+            armHandleEl.setPointerCapture(e.pointerId);
+          } catch {
+            // ignore
+          }
+        },
+        { signal },
+      );
+
+      armHandleEl.addEventListener(
+        "pointermove",
+        (e: PointerEvent) => {
+          if (!isDraggingArm) {
+            return;
+          }
+          const deg = computeArmDegFromPointer(e);
+          armState.deg = deg;
+          tonearmEl.setAttribute("transform", `rotate(${deg.toFixed(2)} 344 76)`);
+        },
+        { signal },
+      );
+
+      const finishArmDrag = (e: PointerEvent): void => {
+        if (!isDraggingArm) {
+          return;
+        }
+        isDraggingArm = false;
+        try {
+          if (armHandleEl.hasPointerCapture(e.pointerId)) {
+            armHandleEl.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // ignore
+        }
+        let closestIdx = 0;
+        let closestDist = Number.POSITIVE_INFINITY;
+        vinylRows.forEach((row, i) => {
+          const targetDeg = Number.parseFloat(row.dataset.expArmDeg ?? "12") || 12;
+          const d = Math.abs(armState.deg - targetDeg);
+          if (d < closestDist) {
+            closestDist = d;
+            closestIdx = i;
+          }
+        });
+        selectTrackFromDeck(closestIdx);
+      };
+
+      armHandleEl.addEventListener("pointerup", finishArmDrag, { signal });
+      armHandleEl.addEventListener("pointercancel", finishArmDrag, { signal });
+    }
+
+    const onSyncEvent = (ev: Event): void => {
+      const detail = (ev as CustomEvent<{ index?: number; animate?: boolean }>)
+        .detail;
+      if (typeof detail?.index === "number") {
+        syncVinylTrack(detail.index, detail.animate ?? true);
+      }
+    };
+    window.addEventListener("habib:exp-vinyl-sync", onSyncEvent, { signal });
+
+    vinylBtns.forEach((btn, idx) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          selectTrackFromDeck(idx);
+        },
+        { signal },
+      );
+    });
+
+    vinylRows.forEach((row, idx) => {
+      const toggleBtn =
+        row.querySelector<HTMLButtonElement>("[data-exp-toggle]");
+      toggleBtn?.addEventListener(
+        "click",
+        () => {
+          const isOpen = row.dataset.expanded === "true";
+          const nextState = isOpen ? "false" : "true";
+          row.dataset.expanded = nextState;
+          toggleBtn.setAttribute("aria-expanded", nextState);
+          playSfx("ui-click");
+          syncVinylTrack(idx, true);
+          window.dispatchEvent(
+            new CustomEvent("habib:exp-select", { detail: { index: idx } }),
+          );
+        },
+        { signal },
+      );
+    });
+
+    rpmToggleBtn?.addEventListener(
+      "click",
+      () => {
+        rpmMode = rpmMode === 33 ? 45 : 33;
+        const label = rpmMode === 45 ? "45" : "33";
+        const fullLabel = rpmMode === 45 ? "45 RPM" : "33⅓ RPM";
+        if (rpmLabelEl) {
+          rpmLabelEl.textContent = label;
+        }
+        if (rpmTabEl) {
+          rpmTabEl.textContent = `DECK // ${fullLabel}`;
+        }
+        if (stageRpmEl) {
+          stageRpmEl.textContent = fullLabel;
+        }
+        syncVinylTrack(currentTrackIdx, true);
+        playSfx("ui-click");
+        ensureVinylLoop();
+      },
+      { signal },
+    );
+
+    spinToggleBtn?.addEventListener(
+      "click",
+      () => {
+        if (!vinylDeck) {
+          return;
+        }
+        const isSpinning = vinylDeck.dataset.spinning !== "false";
+        const nextSpin = isSpinning ? "false" : "true";
+        vinylDeck.dataset.spinning = nextSpin;
+        spinToggleBtn.setAttribute("aria-pressed", nextSpin);
+        if (spinLabelEl) {
+          spinLabelEl.textContent = nextSpin === "true" ? "SPIN" : "PAUSED";
+        }
+        playSfx("ui-click");
+        ensureVinylLoop();
+      },
+      { signal },
+    );
+
+    const onVinylVisibility = (): void => {
+      if (document.hidden && vinylRafId !== null) {
+        window.cancelAnimationFrame(vinylRafId);
+        vinylRafId = null;
+      } else {
+        ensureVinylLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVinylVisibility, { signal });
+
+    ensureVinylLoop();
+
+    signal.addEventListener("abort", () => {
+      vinylIo?.disconnect();
+      if (vinylRafId !== null) {
+        window.cancelAnimationFrame(vinylRafId);
+        vinylRafId = null;
+      }
+      gsap.killTweensOf(armState);
+    });
   }
 }
 
@@ -2945,6 +3563,12 @@ function setupHeroTvZoom(): () => void {
   const screenBg = runway?.querySelector<HTMLElement>("[data-tv-screen-bg]");
   const backdrop = runway?.querySelector<HTMLElement>("[data-tv-backdrop]");
   const scrollCue = runway?.querySelector<HTMLElement>("[data-tv-scroll-cue]");
+  const portalRig =
+    runway?.querySelector<HTMLElement>("[data-tv-portal-rig]") ?? null;
+  const controls =
+    shell?.querySelector<HTMLElement>("[data-tv-controls]") ?? null;
+  const tvCanvasHost =
+    shell?.querySelector<HTMLElement>("[data-tv-3d-canvas]") ?? null;
 
   if (!runway || !stage || !portal || !heroContent || !shell || !aperture) {
     return () => {};
@@ -2962,6 +3586,12 @@ function setupHeroTvZoom(): () => void {
   let apH = 1;
   let apCx = 0;
   let apCy = 0;
+  let shellCx = 0;
+  let shellCy = 0;
+  let shellH = 1;
+  let tvPerspectivePx = 1000;
+  let tvController: HeroTvSceneController | null = null;
+  let tvDisposed = false;
   let targetScale = 1;
   let heroMinScale = 0.58;
   let lastAppliedP = -1;
@@ -2971,93 +3601,40 @@ function setupHeroTvZoom(): () => void {
   let lastTiltNx = Number.NaN;
   let lastTiltNy = Number.NaN;
   let lastTiltP = -1;
-  let lastGradNx = Number.NaN;
-  let lastGradNy = Number.NaN;
 
   const canTilt = window.matchMedia("(pointer: fine)").matches;
-  const liquidSvg =
-    backdrop?.querySelector<SVGSVGElement>("[data-tv-liquid-svg]") ?? null;
-  const gradA =
-    liquidSvg?.querySelector<SVGLinearGradientElement>(
-      '[data-liquid-grad="a"]',
-    ) ?? null;
-  const gradB =
-    liquidSvg?.querySelector<SVGLinearGradientElement>(
-      '[data-liquid-grad="b"]',
-    ) ?? null;
-  const gradDrop =
-    liquidSvg?.querySelector<SVGRadialGradientElement>(
-      '[data-liquid-grad="drop"]',
-    ) ?? null;
-  const cursorOrb =
-    liquidSvg?.querySelector<SVGGElement>("[data-liquid-cursor-orb]") ?? null;
-
-  const ribbonStates = liquidSvg
-    ? Array.from(
-        liquidSvg.querySelectorAll<SVGGElement>("[data-liquid-ribbon]"),
-      ).map((el, i) => ({
-        el,
-        baseX: Number.parseFloat(el.dataset.cx ?? "0") || 0,
-        baseY: Number.parseFloat(el.dataset.cy ?? "0") || 0,
-        phase: i * 1.9,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        rot: 0,
-        vRot: 0,
-        skew: 0,
-        vSkew: 0,
-      }))
-    : [];
-
-  const dropStates = liquidSvg
-    ? Array.from(
-        liquidSvg.querySelectorAll<SVGGElement>("[data-liquid-drop]"),
-      ).map((el) => ({
-        el,
-        baseX: Number.parseFloat(el.dataset.cx ?? "0") || 0,
-        baseY: Number.parseFloat(el.dataset.cy ?? "0") || 0,
-        r: Number.parseFloat(el.dataset.r ?? "34") || 34,
-        phase: Number.parseFloat(el.dataset.phase ?? "0") || 0,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-      }))
-    : [];
+  const liquidCanvas =
+    backdrop?.querySelector<HTMLCanvasElement>("[data-tv-liquid-canvas]") ??
+    null;
+  let liquidController: HeroLiquidController | null = null;
+  let liquidDisposed = false;
 
   let targetNx = 0;
   let targetNy = 0;
   let curNx = 0;
   let curNy = 0;
   let pointerActive = false;
-  let pointerSvgX = 720;
-  let pointerSvgY = 450;
-  let pointerVx = 0;
-  let pointerVy = 0;
-  let orbX = 720;
-  let orbY = 450;
-  let orbOpacity = 0;
-  let orbTargetOpacity = 0;
   let liquidRafId: number | null = null;
   let lastTickMs = 0;
   let liquidClock = 0;
 
-  const mapClientToSvg = (
-    clientX: number,
-    clientY: number,
-    rect: { left: number; top: number; width: number; height: number },
-  ): { x: number; y: number } => {
-    const scale = Math.max(rect.width / 1440, rect.height / 900);
-    const drawnW = 1440 * scale;
-    const drawnH = 900 * scale;
-    const offsetX = (rect.width - drawnW) / 2;
-    const offsetY = (rect.height - drawnH) / 2;
-    return {
-      x: (clientX - rect.left - offsetX) / scale,
-      y: (clientY - rect.top - offsetY) / scale,
-    };
+  const syncLiquidKeepOut = (): void => {
+    if (!liquidController) {
+      return;
+    }
+    const sw = Math.max(cachedStageRect.width, 1);
+    const sh = Math.max(cachedStageRect.height, 1);
+    const cx =
+      ((cachedShellBounds.left + cachedShellBounds.right) * 0.5 -
+        cachedStageRect.left) /
+      sw;
+    const cy =
+      ((cachedShellBounds.top + cachedShellBounds.bottom) * 0.5 -
+        cachedStageRect.top) /
+      sh;
+    const halfW = (cachedShellBounds.right - cachedShellBounds.left) / (2 * sw);
+    const halfH = (cachedShellBounds.bottom - cachedShellBounds.top) / (2 * sh);
+    liquidController.setKeepOutRect(cx, cy, halfW * 1.04, halfH * 1.02);
   };
 
   const syncTilt = (): void => {
@@ -3075,12 +3652,18 @@ function setupHeroTvZoom(): () => void {
     const tiltFactor = gsap.utils.clamp(
       0,
       1,
-      1 - Math.max(0, lastAppliedP) / 0.14,
+      1 - Math.max(0, lastAppliedP) / 0.22,
     );
     if (tiltFactor <= 0.005) {
-      if (unit) {
-        unit.style.transform = "";
+      if (portalRig) {
+        portalRig.style.transform = "";
       }
+      if (controls) {
+        controls.style.transform = "";
+      }
+      shell.style.removeProperty("--tv-shadow-x");
+      heroTvState.tiltXDeg = 0;
+      heroTvState.tiltYDeg = 0;
       if (backdrop) {
         backdrop.style.removeProperty("--tv-px");
         backdrop.style.removeProperty("--tv-py");
@@ -3092,10 +3675,22 @@ function setupHeroTvZoom(): () => void {
       return;
     }
 
-    if (unit) {
-      const rx = -curNy * 3.0 * tiltFactor;
-      const ry = curNx * 3.4 * tiltFactor;
-      unit.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+    {
+      const BASE_RX_DEG = 3.0;
+      const BASE_RY_DEG = -7.5;
+      const rxDeg = (BASE_RX_DEG - curNy * 9.0) * tiltFactor;
+      const ryDeg = (BASE_RY_DEG + curNx * 15.5) * tiltFactor;
+      heroTvState.tiltXDeg = rxDeg;
+      heroTvState.tiltYDeg = ryDeg;
+      const tiltCss = `perspective(${tvPerspectivePx.toFixed(1)}px) rotateY(${ryDeg.toFixed(3)}deg) rotateX(${rxDeg.toFixed(3)}deg)`;
+      if (portalRig) {
+        portalRig.style.transformOrigin = `${shellCx.toFixed(1)}px ${shellCy.toFixed(1)}px`;
+        portalRig.style.transform = tiltCss;
+      }
+      if (controls) {
+        controls.style.transform = `${tiltCss} translateZ(${(0.64 * (shellH / 12.53)).toFixed(1)}px)`;
+      }
+      shell.style.setProperty("--tv-shadow-x", `${(-ryDeg * 0.85).toFixed(1)}px`);
     }
     if (backdrop) {
       backdrop.style.setProperty(
@@ -3120,7 +3715,7 @@ function setupHeroTvZoom(): () => void {
   };
 
   const shouldRunLiquidLoop = (): boolean =>
-    !document.hidden && lastAppliedP < 0.02 && (liquidSvg !== null || canTilt);
+    !document.hidden && lastAppliedP < 0.56 && (liquidCanvas !== null || canTilt);
 
   const tickLiquid = (now: number): void => {
     liquidRafId = null;
@@ -3134,148 +3729,16 @@ function setupHeroTvZoom(): () => void {
     liquidClock += dt * 0.0165;
 
     const tiltLerp = 1 - Math.pow(1 - 0.12, dt);
-    curNx += (targetNx - curNx) * tiltLerp;
-    curNy += (targetNy - curNy) * tiltLerp;
+    const idleX = pointerActive ? 0 : Math.sin(liquidClock * 0.58) * 0.22;
+    const idleY = pointerActive ? 0 : Math.cos(liquidClock * 0.42) * 0.14;
+    curNx += (targetNx + idleX - curNx) * tiltLerp;
+    curNy += (targetNy + idleY - curNy) * tiltLerp;
     syncTilt();
 
-    const interactActive = canTilt && pointerActive && lastAppliedP < 0.18;
-    const dampDrop = Math.pow(0.85, dt);
-    const dampRibbon = Math.pow(0.86, dt);
-
-    for (const d of dropStates) {
-      const ambX =
-        Math.sin(liquidClock * 0.95 + d.phase) * 14 +
-        Math.cos(liquidClock * 0.48 + d.phase * 1.4) * 6;
-      const ambY =
-        Math.cos(liquidClock * 0.8 + d.phase * 1.2) * 16 +
-        Math.sin(liquidClock * 0.42 + d.phase) * 5;
-
-      let fx = (ambX - d.x) * 0.048;
-      let fy = (ambY - d.y) * 0.048;
-
-      if (interactActive) {
-        const dx = d.baseX + d.x - pointerSvgX;
-        const dy = d.baseY + d.y - pointerSvgY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.01 && dist < 245) {
-          const nx = dx / dist;
-          const ny = dy / dist;
-          if (dist < 155) {
-            const push = (1 - dist / 155) * 4.2;
-            fx += nx * push + pointerVx * 0.12;
-            fy += ny * push + pointerVy * 0.12;
-          } else {
-            const pull = (1 - (dist - 155) / 90) * 0.95;
-            fx -= nx * pull - pointerVx * 0.05;
-            fy -= ny * pull - pointerVy * 0.05;
-          }
-        }
-      }
-
-      d.vx = (d.vx + fx * dt) * dampDrop;
-      d.vy = (d.vy + fy * dt) * dampDrop;
-      d.x += d.vx * dt;
-      d.y += d.vy * dt;
-
-      const speed = Math.hypot(d.vx, d.vy);
-      const stretch = Math.min(0.36, speed * 0.036);
-      const baseScale = d.r / 40;
-      const sx = baseScale * (1 + stretch);
-      const sy = baseScale * (1 / (1 + stretch * 0.72));
-      const angleDeg =
-        speed > 0.08 ? (Math.atan2(d.vy, d.vx) * 180) / Math.PI : 0;
-
-      d.el.setAttribute(
-        "transform",
-        `translate(${(d.baseX + d.x).toFixed(2)} ${(d.baseY + d.y).toFixed(2)}) rotate(${angleDeg.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) rotate(${(-angleDeg).toFixed(1)})`,
-      );
+    if (liquidController) {
+      liquidController.setParallax(curNx, curNy);
+      liquidController.step(dt, liquidClock);
     }
-
-    for (const r of ribbonStates) {
-      const ambX = Math.sin(liquidClock * 0.55 + r.phase) * 11;
-      const ambY = Math.cos(liquidClock * 0.48 + r.phase) * 14;
-      const ambRot = Math.sin(liquidClock * 0.4 + r.phase) * 2.1;
-      const ambSkew = Math.cos(liquidClock * 0.5 + r.phase) * 1.4;
-
-      let fx = (ambX - r.x) * 0.04;
-      let fy = (ambY - r.y) * 0.04;
-      let fRot = (ambRot - r.rot) * 0.04;
-      let fSkew = (ambSkew - r.skew) * 0.045;
-
-      if (interactActive) {
-        const dx = r.baseX + r.x - pointerSvgX;
-        const dy = r.baseY + r.y - pointerSvgY;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.01 && dist < 390) {
-          const factor = 1 - dist / 390;
-          fx += (dx / dist) * factor * 2.6 + pointerVx * factor * 0.08;
-          fy += (dy / dist) * factor * 2.4 + pointerVy * factor * 0.08;
-          fRot += (dy / 220) * factor * 0.65 + pointerVx * factor * 0.012;
-          fSkew += pointerVx * factor * 0.025;
-        }
-      }
-
-      r.vx = (r.vx + fx * dt) * dampRibbon;
-      r.vy = (r.vy + fy * dt) * dampRibbon;
-      r.vRot = (r.vRot + fRot * dt) * dampRibbon;
-      r.vSkew = (r.vSkew + fSkew * dt) * dampRibbon;
-
-      r.x += r.vx * dt;
-      r.y += r.vy * dt;
-      r.rot += r.vRot * dt;
-      r.skew += r.vSkew * dt;
-
-      r.el.setAttribute(
-        "transform",
-        `translate(${r.x.toFixed(2)} ${r.y.toFixed(2)}) rotate(${r.rot.toFixed(2)} ${r.baseX} ${r.baseY}) skewX(${r.skew.toFixed(2)})`,
-      );
-    }
-
-    if (
-      Math.abs(curNx - lastGradNx) > 0.002 ||
-      Math.abs(curNy - lastGradNy) > 0.002
-    ) {
-      lastGradNx = curNx;
-      lastGradNy = curNy;
-      if (gradDrop) {
-        gradDrop.setAttribute("cx", `${(34 + curNx * 20).toFixed(1)}%`);
-        gradDrop.setAttribute("cy", `${(28 + curNy * 18).toFixed(1)}%`);
-      }
-      if (gradA) {
-        gradA.setAttribute("x1", `${(curNx * 22).toFixed(1)}%`);
-        gradA.setAttribute("y1", `${(curNy * 18).toFixed(1)}%`);
-        gradA.setAttribute("x2", `${(100 - curNx * 16).toFixed(1)}%`);
-        gradA.setAttribute("y2", `${(100 - curNy * 14).toFixed(1)}%`);
-      }
-      if (gradB) {
-        gradB.setAttribute("x1", `${(100 - curNx * 20).toFixed(1)}%`);
-        gradB.setAttribute("y1", `${(curNy * 16).toFixed(1)}%`);
-        gradB.setAttribute("x2", `${(curNx * 18).toFixed(1)}%`);
-        gradB.setAttribute("y2", `${(100 - curNy * 14).toFixed(1)}%`);
-      }
-    }
-
-    if (cursorOrb) {
-      const orbLerp = 1 - Math.pow(1 - 0.16, dt);
-      orbX += (pointerSvgX - orbX) * orbLerp;
-      orbY += (pointerSvgY - orbY) * orbLerp;
-      orbOpacity += (orbTargetOpacity - orbOpacity) * orbLerp;
-      const orbSpeed = Math.hypot(pointerSvgX - orbX, pointerSvgY - orbY);
-      const orbScale = 0.34 + Math.min(0.14, orbSpeed * 0.0025);
-      cursorOrb.setAttribute(
-        "opacity",
-        (orbOpacity * gsap.utils.clamp(0, 1, 1 - lastAppliedP / 0.14)).toFixed(
-          3,
-        ),
-      );
-      cursorOrb.setAttribute(
-        "transform",
-        `translate(${orbX.toFixed(1)} ${orbY.toFixed(1)}) scale(${orbScale.toFixed(3)})`,
-      );
-    }
-
-    pointerVx *= Math.pow(0.76, dt);
-    pointerVy *= Math.pow(0.76, dt);
 
     liquidRafId = window.requestAnimationFrame(tickLiquid);
   };
@@ -3288,8 +3751,8 @@ function setupHeroTvZoom(): () => void {
   };
 
   const onStagePointerMove = (e: PointerEvent): void => {
-    if (lastAppliedP >= 0.18) {
-      orbTargetOpacity = 0;
+    if (lastAppliedP >= 0.42) {
+      liquidController?.setPointer(0.5, 0.5, false, true);
       return;
     }
     const rect =
@@ -3299,21 +3762,12 @@ function setupHeroTvZoom(): () => void {
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    const u = gsap.utils.clamp(0, 1, (e.clientX - rect.left) / rect.width);
+    const v = gsap.utils.clamp(0, 1, (e.clientY - rect.top) / rect.height);
+    const nx = u * 2 - 1;
+    const ny = v * 2 - 1;
     targetNx = gsap.utils.clamp(-1, 1, nx);
     targetNy = gsap.utils.clamp(-1, 1, ny);
-
-    const mapped = mapClientToSvg(e.clientX, e.clientY, rect);
-    if (pointerActive) {
-      pointerVx = gsap.utils.clamp(-24, 24, mapped.x - pointerSvgX);
-      pointerVy = gsap.utils.clamp(-24, 24, mapped.y - pointerSvgY);
-    } else {
-      orbX = mapped.x;
-      orbY = mapped.y;
-    }
-    pointerSvgX = mapped.x;
-    pointerSvgY = mapped.y;
     pointerActive = true;
 
     const insideTv =
@@ -3323,7 +3777,7 @@ function setupHeroTvZoom(): () => void {
       e.clientY <= cachedShellBounds.bottom + 12;
     const targetEl = e.target instanceof Element ? e.target : null;
     const overControl = Boolean(targetEl?.closest("button, a"));
-    orbTargetOpacity = !insideTv && !overControl ? 0.88 : 0;
+    liquidController?.setPointer(u, v, true, insideTv || overControl);
 
     ensureLiquidLoop();
   };
@@ -3332,14 +3786,12 @@ function setupHeroTvZoom(): () => void {
     targetNx = 0;
     targetNy = 0;
     pointerActive = false;
-    pointerVx = 0;
-    pointerVy = 0;
-    orbTargetOpacity = 0;
+    liquidController?.setPointer(0.5, 0.5, false, false);
     ensureLiquidLoop();
   };
 
   const onStagePointerDown = (e: PointerEvent): void => {
-    if (lastAppliedP >= 0.14) {
+    if (lastAppliedP >= 0.42) {
       return;
     }
     const targetEl = e.target instanceof Element ? e.target : null;
@@ -3353,30 +3805,14 @@ function setupHeroTvZoom(): () => void {
     if (rect.width <= 0 || rect.height <= 0) {
       return;
     }
-    const mapped = mapClientToSvg(e.clientX, e.clientY, rect);
+    const u = gsap.utils.clamp(0, 1, (e.clientX - rect.left) / rect.width);
+    const v = gsap.utils.clamp(0, 1, (e.clientY - rect.top) / rect.height);
+    liquidController?.triggerSplash(u, v);
+    ensureLiquidLoop();
+  };
 
-    for (const d of dropStates) {
-      const dx = d.baseX + d.x - mapped.x;
-      const dy = d.baseY + d.y - mapped.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 0.01 && dist < 520) {
-        const power = (1 - dist / 520) * 14;
-        d.vx += (dx / dist) * power;
-        d.vy += (dy / dist) * power;
-      }
-    }
-    for (const r of ribbonStates) {
-      const dx = r.baseX + r.x - mapped.x;
-      const dy = r.baseY + r.y - mapped.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 0.01 && dist < 580) {
-        const power = (1 - dist / 580) * 9.5;
-        r.vx += (dx / dist) * power;
-        r.vy += (dy / dist) * power;
-        r.vRot += (dy >= 0 ? 1 : -1) * power * 0.16;
-        r.vSkew += (dx >= 0 ? 1 : -1) * power * 0.28;
-      }
-    }
+  const onLiquidTheme = (): void => {
+    liquidController?.setThemeDark(getThemeMode() === "dark");
     ensureLiquidLoop();
   };
 
@@ -3402,6 +3838,7 @@ function setupHeroTvZoom(): () => void {
       passive: true,
     });
   }
+  window.addEventListener(THEME_CHANGE_EVENT, onLiquidTheme);
   document.addEventListener("visibilitychange", onLiquidVisibility);
   ensureLiquidLoop();
 
@@ -3410,6 +3847,14 @@ function setupHeroTvZoom(): () => void {
     const prevShellTransform = shell.style.transform;
     const prevShellOrigin = shell.style.transformOrigin;
     const prevContentTransform = heroContent.style.transform;
+    const prevRigTransform = portalRig ? portalRig.style.transform : "";
+    const prevControlsTransform = controls ? controls.style.transform : "";
+    if (portalRig) {
+      portalRig.style.transform = "none";
+    }
+    if (controls) {
+      controls.style.transform = "none";
+    }
 
     if (unit) {
       unit.style.transform = "none";
@@ -3449,6 +3894,10 @@ function setupHeroTvZoom(): () => void {
 
     tvLeft = shellRect.left - stageRect.left;
     tvTop = shellRect.top - stageRect.top;
+    shellCx = tvLeft + shellRect.width / 2;
+    shellCy = tvTop + shellRect.height / 2;
+    shellH = Math.max(shellRect.height, 1);
+    tvPerspectivePx = shellH * HERO_TV_PERSPECTIVE_RATIO;
 
     apLeft = apRect.left - stageRect.left;
     apTop = apRect.top - stageRect.top;
@@ -3486,6 +3935,16 @@ function setupHeroTvZoom(): () => void {
     shell.style.transform = prevShellTransform;
     shell.style.transformOrigin = prevShellOrigin;
     heroContent.style.transform = prevContentTransform;
+    if (portalRig) {
+      portalRig.style.transform = prevRigTransform;
+    }
+    if (controls) {
+      controls.style.transform = prevControlsTransform;
+    }
+    lastTiltNx = Number.NaN;
+    tvController?.resize();
+    liquidController?.resize(cachedStageRect.width, cachedStageRect.height);
+    syncLiquidKeepOut();
   };
 
   const applyProgress = (rawProgress: number, force = false): void => {
@@ -3507,6 +3966,9 @@ function setupHeroTvZoom(): () => void {
     shell.style.transform = `translate3d(${curCx - apCx}px, ${curCy - apCy}px, 0) scale(${tvScale})`;
     shell.style.opacity = shellOpacity.toFixed(3);
     shell.style.visibility = shellOpacity <= 0.005 ? "hidden" : "visible";
+    heroTvState.visible = shellOpacity > 0.005;
+    heroTvState.zoomProgress = t;
+    tvController?.setVisible(heroTvState.visible);
 
     if (shellInner) {
       shellInner.style.filter = t > 0.28 ? "none" : "";
@@ -3530,13 +3992,13 @@ function setupHeroTvZoom(): () => void {
     } else {
       if (portalExpanded || force) {
         portalExpanded = false;
-        portal.style.left = `${apLeft.toFixed(1)}px`;
-        portal.style.top = `${apTop.toFixed(1)}px`;
+        portal.style.left = `${(apLeft - 10).toFixed(1)}px`;
+        portal.style.top = `${(apTop - 10).toFixed(1)}px`;
         portal.style.right = "auto";
         portal.style.bottom = "auto";
-        portal.style.width = `${apW.toFixed(1)}px`;
-        portal.style.height = `${apH.toFixed(1)}px`;
-        portal.style.borderRadius = "26px";
+        portal.style.width = `${(apW + 20).toFixed(1)}px`;
+        portal.style.height = `${(apH + 20).toFixed(1)}px`;
+        portal.style.borderRadius = "28px";
         portal.style.overflow = "hidden";
         portal.style.transformOrigin = "center center";
       }
@@ -3574,6 +4036,12 @@ function setupHeroTvZoom(): () => void {
       document.documentElement.dataset.tvNavHidden = shouldHideNav;
     }
     stage.dataset.tvZoomed = t > 0.08 ? "true" : "false";
+    const liquidFade = gsap.utils.clamp(
+      0,
+      1,
+      1 - Math.max(0, rawProgress - 0.14) / 0.28,
+    );
+    liquidController?.setScrollFade(liquidFade);
     syncTilt();
     ensureLiquidLoop();
   };
@@ -3581,6 +4049,50 @@ function setupHeroTvZoom(): () => void {
   measure();
   applyProgress(0, true);
   stage.setAttribute("data-tv-ready", "true");
+
+  if (tvCanvasHost) {
+    void import("./heroTvScene").then(({ mountHeroTvScene }) => {
+      if (tvDisposed || !tvCanvasHost.isConnected) {
+        return;
+      }
+      const instance = mountHeroTvScene(tvCanvasHost, () => {
+        if (!tvDisposed && tvCanvasHost.isConnected) {
+          tvCanvasHost.dataset.ready = "true";
+        }
+      });
+      if (!instance) {
+        return;
+      }
+      tvController = instance;
+      instance.setVisible(heroTvState.visible);
+      instance.resize();
+    });
+  }
+
+  if (liquidCanvas) {
+    void import("./heroLiquidField").then(({ mountHeroLiquidField }) => {
+      if (liquidDisposed || !liquidCanvas.isConnected) {
+        return;
+      }
+      const instance = mountHeroLiquidField(liquidCanvas);
+      if (!instance) {
+        return;
+      }
+      liquidController = instance;
+      instance.setThemeDark(getThemeMode() === "dark");
+      instance.resize(
+        cachedStageRect.width > 1 ? cachedStageRect.width : window.innerWidth,
+        cachedStageRect.height > 1
+          ? cachedStageRect.height
+          : window.innerHeight,
+      );
+      syncLiquidKeepOut();
+      instance.setScrollFade(
+        gsap.utils.clamp(0, 1, 1 - Math.max(0, lastAppliedP - 0.14) / 0.28),
+      );
+      ensureLiquidLoop();
+    });
+  }
 
   const zoomProxy = { p: 0 };
   const zoomTween = gsap.to(zoomProxy, {
@@ -3614,11 +4126,15 @@ function setupHeroTvZoom(): () => void {
       stage.removeEventListener("pointerleave", onStagePointerLeave);
       stage.removeEventListener("pointerdown", onStagePointerDown);
     }
+    window.removeEventListener(THEME_CHANGE_EVENT, onLiquidTheme);
     document.removeEventListener("visibilitychange", onLiquidVisibility);
     if (liquidRafId !== null) {
       window.cancelAnimationFrame(liquidRafId);
       liquidRafId = null;
     }
+    liquidDisposed = true;
+    liquidController?.destroy();
+    liquidController = null;
     if (unit) {
       unit.style.removeProperty("transform");
     }
@@ -3630,6 +4146,14 @@ function setupHeroTvZoom(): () => void {
       crtFx.style.removeProperty("--tv-gx");
       crtFx.style.removeProperty("--tv-gy");
     }
+    shell.style.removeProperty("--tv-shadow-x");
+    tvDisposed = true;
+    tvController?.destroy();
+    tvController = null;
+    if (tvCanvasHost) {
+      delete tvCanvasHost.dataset.ready;
+    }
+    resetHeroTvState();
     zoomTween.scrollTrigger?.kill();
     zoomTween.kill();
     scrollState.occluded = false;
@@ -3650,6 +4174,8 @@ function setupHeroTvZoom(): () => void {
       screenBg,
       backdrop,
       scrollCue,
+      portalRig,
+      controls,
     ]) {
       if (!el) {
         continue;
@@ -3726,20 +4252,27 @@ function setupShotWorkHorizontal(): () => void {
     return `${String(idx + 1).padStart(2, "0")} / ${String(totalCards).padStart(2, "0")} · ${title}`;
   });
 
-  if (evacRoute) {
-    prepareStrokeDraw(evacRoute);
-  }
+  const evacRouteLength = evacRoute ? prepareStrokeDraw(evacRoute) : 0;
 
   let vw = 1;
   let vh = 1;
   let maxShift = 0;
   let cardCenters: number[] = [];
+  let cardLefts: number[] = [];
+  let cardWidths: number[] = [];
+  let workHeadingLeft = 0;
+  let workActiveStartP = 0.12;
+  const lastCardT: number[] = cardSlots.map(() => -1);
+  let lastHeadingT = -1;
+  let lastRouteT = -1;
   let lastActiveIdx = -1;
   let workNavActive = false;
   const workNavLink = document.querySelector<HTMLAnchorElement>(
     '[data-nav-section="work"]',
   );
   let autoShotTl: gsap.core.Timeline | null = null;
+  let horizScrollTrigger: ScrollTrigger | null = null;
+  let hashJumpRafId: number | null = null;
 
   const setPreShotState = (): void => {
     if (unifiedFlash) {
@@ -3871,6 +4404,10 @@ function setupShotWorkHorizontal(): () => void {
   };
 
   const playAutoShot = (): void => {
+    if ((horizScrollTrigger?.progress ?? 0) > 0.08) {
+      setPostShotState();
+      return;
+    }
     if (autoShotTl) {
       autoShotTl.kill();
       autoShotTl = null;
@@ -3983,9 +4520,17 @@ function setupShotWorkHorizontal(): () => void {
   setPreShotState();
 
   const measure = (): void => {
+    if (stage.scrollLeft !== 0) {
+      stage.scrollLeft = 0;
+    }
+    if (stage.scrollTop !== 0) {
+      stage.scrollTop = 0;
+    }
     const prevTrackTransform = track.style.transform;
     const prevGunEnterTransform = gunEnter?.style.transform ?? "";
     const prevGunBtnTransform = gunBtn?.style.transform ?? "";
+    const prevHeadingTransform = workHeading?.style.transform ?? "";
+    const prevCardTransforms = cardSlots.map((slot) => slot.style.transform);
 
     track.style.transform = "none";
     if (gunEnter) {
@@ -3993,6 +4538,12 @@ function setupShotWorkHorizontal(): () => void {
     }
     if (gunBtn) {
       gunBtn.style.transform = "none";
+    }
+    if (workHeading) {
+      workHeading.style.transform = "none";
+    }
+    for (const slot of cardSlots) {
+      slot.style.transform = "none";
     }
 
     vw = Math.max(stage.clientWidth, window.innerWidth, 1);
@@ -4020,10 +4571,26 @@ function setupShotWorkHorizontal(): () => void {
         : PAN_START;
     runway.dataset.workAnchorProgress = workAnchorProgress.toFixed(4);
 
-    cardCenters = cardSlots.map((slot) => {
+    const workEnterShift = gsap.utils.clamp(0, maxShift, workOffset - vw * 0.45);
+    workActiveStartP =
+      maxShift > 0
+        ? PAN_START + (workEnterShift / maxShift) * (PAN_END - PAN_START)
+        : PAN_START;
+
+    workHeadingLeft = workHeading
+      ? workHeading.getBoundingClientRect().left - trackRect.left
+      : workRect.left - trackRect.left;
+
+    cardLefts = [];
+    cardWidths = [];
+    cardCenters = [];
+    for (const slot of cardSlots) {
       const r = slot.getBoundingClientRect();
-      return r.left - trackRect.left + r.width / 2;
-    });
+      const left = r.left - trackRect.left;
+      cardLefts.push(left);
+      cardWidths.push(Math.max(160, r.width));
+      cardCenters.push(left + r.width / 2);
+    }
 
     track.style.transform = prevTrackTransform;
     if (gunEnter) {
@@ -4032,6 +4599,16 @@ function setupShotWorkHorizontal(): () => void {
     if (gunBtn) {
       gunBtn.style.transform = prevGunBtnTransform;
     }
+    if (workHeading) {
+      workHeading.style.transform = prevHeadingTransform;
+    }
+    for (let i = 0; i < cardSlots.length; i += 1) {
+      cardSlots[i].style.transform = prevCardTransforms[i] ?? "";
+    }
+
+    lastCardT.fill(-1);
+    lastHeadingT = -1;
+    lastRouteT = -1;
   };
 
   measure();
@@ -4084,6 +4661,91 @@ function setupShotWorkHorizontal(): () => void {
     );
   }
 
+  const syncHorizontalReveals = (progress: number): void => {
+    const panFraction = gsap.utils.clamp(
+      0,
+      1,
+      (progress - PAN_START) / (PAN_END - PAN_START),
+    );
+    const panX = panFraction * maxShift;
+
+    const enterStart = vw + 24;
+    for (let i = 0; i < cardSlots.length; i += 1) {
+      const slot = cardSlots[i];
+      const revealSpan = Math.max(
+        120,
+        Math.min((cardWidths[i] ?? 360) * 0.62, vw * 0.24),
+      );
+      const screenLeft = (cardLefts[i] ?? 0) - panX;
+      const rawT =
+        panFraction >= 0.985
+          ? 1
+          : gsap.utils.clamp(0, 1, (enterStart - screenLeft) / revealSpan);
+      const prevT = lastCardT[i];
+      const isBoundaryChange =
+        (rawT === 0 || rawT === 1) && prevT !== rawT;
+      if (!isBoundaryChange && Math.abs(rawT - prevT) < 0.002) {
+        continue;
+      }
+      lastCardT[i] = rawT;
+
+      if (rawT >= 1) {
+        slot.style.opacity = "1";
+        slot.style.transform = "";
+      } else {
+        const eased = 1 - Math.pow(1 - rawT, 3);
+        const y = (1 - eased) * 16;
+        const scale = 0.965 + 0.035 * eased;
+        const rot = (1 - eased) * -0.8;
+        slot.style.opacity = (0.18 + 0.82 * eased).toFixed(3);
+        slot.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+      }
+    }
+
+    if (workHeading) {
+      const headingEnterStart = vw + 20;
+      const headingSpan = Math.max(140, Math.min(320, vw * 0.22));
+      const rawT = gsap.utils.clamp(
+        0,
+        1,
+        (headingEnterStart - (workHeadingLeft - panX)) / headingSpan,
+      );
+      const isBoundaryChange =
+        (rawT === 0 || rawT === 1) && lastHeadingT !== rawT;
+      if (isBoundaryChange || Math.abs(rawT - lastHeadingT) >= 0.002) {
+        lastHeadingT = rawT;
+        if (rawT >= 1) {
+          workHeading.style.opacity = "1";
+          workHeading.style.transform = "";
+        } else {
+          const eased = 1 - Math.pow(1 - rawT, 3);
+          const x = -12 * (1 - eased);
+          const y = 18 * (1 - eased);
+          workHeading.style.opacity = eased.toFixed(3);
+          workHeading.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+        }
+      }
+    }
+
+    if (evacRoute && evacRouteLength > 0 && cardLefts.length > 0) {
+      const routeSpan = Math.max(180, vw * 0.65);
+      const rawT = gsap.utils.clamp(
+        0,
+        1,
+        (vw * 0.96 - (cardLefts[0] - panX)) / routeSpan,
+      );
+      const isBoundaryChange =
+        (rawT === 0 || rawT === 1) && lastRouteT !== rawT;
+      if (isBoundaryChange || Math.abs(rawT - lastRouteT) >= 0.002) {
+        lastRouteT = rawT;
+        evacRoute.style.strokeDashoffset = (
+          evacRouteLength *
+          (1 - rawT)
+        ).toFixed(2);
+      }
+    }
+  };
+
   const horizTl = gsap.timeline({
     scrollTrigger: {
       trigger: runway,
@@ -4091,6 +4753,9 @@ function setupShotWorkHorizontal(): () => void {
       end: "bottom bottom",
       scrub: isSmoothScrollActive() ? true : 0.9,
       invalidateOnRefresh: true,
+      onRefresh: (self) => {
+        syncHorizontalReveals(self.progress);
+      },
       onLeave: () => {
         if (workNavActive) {
           workNavActive = false;
@@ -4104,9 +4769,13 @@ function setupShotWorkHorizontal(): () => void {
         }
       },
       onUpdate: (self) => {
+        if (stage.scrollLeft !== 0) {
+          stage.scrollLeft = 0;
+        }
         const p = self.progress;
+        syncHorizontalReveals(p);
 
-        const shouldBeActive = self.isActive && p >= 0.22;
+        const shouldBeActive = self.isActive && p >= workActiveStartP;
         if (shouldBeActive !== workNavActive) {
           workNavActive = shouldBeActive;
           if (shouldBeActive) {
@@ -4120,7 +4789,7 @@ function setupShotWorkHorizontal(): () => void {
           const fillScale = gsap.utils.clamp(
             0,
             1,
-            (p - 0.22) / (PAN_END - 0.22),
+            (p - workActiveStartP) / Math.max(0.01, PAN_END - workActiveStartP),
           );
           hudFill.style.transform = `scaleX(${fillScale.toFixed(4)})`;
         }
@@ -4165,61 +4834,35 @@ function setupShotWorkHorizontal(): () => void {
     horizTl.fromTo(
       corridorParallax,
       { x: -36, opacity: 0.72 },
-      { x: 44, opacity: 1, ease: "none", duration: 0.28 },
-      0.04,
-    );
-  }
-
-  if (workHeading) {
-    horizTl.fromTo(
-      workHeading,
-      { y: 20, x: -12, opacity: 0 },
-      {
-        y: 0,
-        x: 0,
-        opacity: 1,
-        duration: 0.12,
-        ease: "expo.out",
-      },
-      0.22,
-    );
-  }
-
-  cardSlots.forEach((slot, idx) => {
-    const startAt = 0.25 + idx * 0.11;
-    horizTl.fromTo(
-      slot,
-      { y: 18, scale: 0.96, rotation: -1, opacity: 0.2 },
-      {
-        y: 0,
-        scale: 1,
-        rotation: 0,
-        opacity: 1,
-        duration: 0.14,
-        ease: "power3.out",
-      },
-      startAt,
-    );
-  });
-
-  if (evacRoute) {
-    horizTl.to(
-      evacRoute,
-      { strokeDashoffset: 0, duration: 0.22, ease: "none" },
-      0.3,
+      { x: 44, opacity: 1, ease: "none", duration: 0.22 },
+      0.02,
     );
   }
 
   // Brief landing breath before releasing to vertical scroll
   horizTl.to({}, { duration: 0.06 }, PAN_END);
 
+  horizScrollTrigger = horizTl.scrollTrigger ?? null;
+  syncHorizontalReveals(horizTl.scrollTrigger?.progress ?? 0);
+
   if (window.location.hash === "#work") {
-    window.requestAnimationFrame(() => {
+    hashJumpRafId = window.requestAnimationFrame(() => {
+      hashJumpRafId = null;
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+      ScrollTrigger.refresh();
       scrollToHorizontalWork("auto");
+      setPostShotState();
+      syncHorizontalReveals(horizTl.scrollTrigger?.progress ?? 0);
     });
   }
 
   return () => {
+    if (hashJumpRafId !== null) {
+      window.cancelAnimationFrame(hashJumpRafId);
+      hashJumpRafId = null;
+    }
+    horizScrollTrigger = null;
     ScrollTrigger.removeEventListener("refreshInit", measure);
     if (autoShotTl) {
       autoShotTl.kill();
@@ -4271,86 +4914,204 @@ function setupShotWorkHorizontal(): () => void {
 function setupExperienceFocusRail(): () => void {
   const listEl = document.querySelector<HTMLElement>("[data-exp-list]");
   const railEl = document.querySelector<HTMLElement>("[data-exp-rail]");
+  const spineFillEl = listEl?.querySelector<HTMLElement>(
+    "[data-exp-spine-fill]",
+  );
+  const beaconEl = listEl?.querySelector<HTMLElement>(
+    "[data-exp-spine-beacon]",
+  );
   const rows = Array.from(
     document.querySelectorAll<HTMLElement>("[data-exp-row]"),
   );
 
-  if (!listEl || !railEl || rows.length === 0) {
+  if (!listEl || rows.length === 0) {
     return () => {};
   }
 
   listEl.classList.add("has-focus-rail");
-  const railYTo = gsap.quickTo(railEl, "y", {
-    duration: 0.3,
-    ease: "expo.out",
-  });
-  const railScaleYTo = gsap.quickTo(railEl, "scaleY", {
-    duration: 0.3,
-    ease: "expo.out",
-  });
+  const ac = new AbortController();
+  const { signal } = ac;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  const finePointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine)",
+  ).matches;
 
-  const rowMetrics = new Map<HTMLElement, { top: number; height: number }>();
+  const railYTo = railEl
+    ? gsap.quickTo(railEl, "y", { duration: 0.3, ease: "expo.out" })
+    : null;
+  const railScaleYTo = railEl
+    ? gsap.quickTo(railEl, "scaleY", { duration: 0.3, ease: "expo.out" })
+    : null;
+  const beaconYTo = beaconEl
+    ? gsap.quickTo(beaconEl, "y", { duration: 0.34, ease: "expo.out" })
+    : null;
+
+  const rowMetrics = new Map<
+    HTMLElement,
+    { top: number; height: number; nodeY: number }
+  >();
   let activeRow: HTMLElement = rows[0];
+  let syncTimerId: number | null = null;
+
+  const clearSyncTimer = (): void => {
+    if (syncTimerId !== null) {
+      window.clearTimeout(syncTimerId);
+      syncTimerId = null;
+    }
+  };
 
   const measureRows = (): void => {
     const listRect = listEl.getBoundingClientRect();
     rowMetrics.clear();
     for (const row of rows) {
       const rect = row.getBoundingClientRect();
+      const nodeEl = row.querySelector<HTMLElement>("[data-exp-node]");
+      const nodeRect = nodeEl?.getBoundingClientRect();
+      const nodeY = nodeRect
+        ? nodeRect.top + nodeRect.height * 0.5 - listRect.top
+        : rect.top - listRect.top + 34;
       rowMetrics.set(row, {
         top: rect.top - listRect.top,
         height: Math.max(rect.height, 1),
+        nodeY,
       });
     }
   };
 
-  const focusRow = (targetRow: HTMLElement): void => {
+  const focusRow = (targetRow: HTMLElement, syncVinyl = true): void => {
     activeRow = targetRow;
-    for (const row of rows) {
+    const activeIndex = Math.max(0, rows.indexOf(targetRow));
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row) {
+        continue;
+      }
       row.classList.toggle("is-focused", row === targetRow);
+      row.dataset.passed = i <= activeIndex ? "true" : "false";
     }
     const metric = rowMetrics.get(targetRow);
     const offsetTop = metric ? metric.top : 0;
     const height = metric ? metric.height : 1;
-    railEl.classList.add("is-active");
-    railYTo(offsetTop);
-    railScaleYTo(height);
+    const nodeY = metric ? metric.nodeY : 34;
+    if (railEl && railYTo && railScaleYTo) {
+      railEl.classList.add("is-active");
+      railYTo(offsetTop);
+      railScaleYTo(height);
+    }
+    if (beaconYTo) {
+      beaconYTo(nodeY);
+    }
+    if (syncVinyl) {
+      window.dispatchEvent(
+        new CustomEvent("habib:exp-vinyl-sync", {
+          detail: { index: activeIndex, animate: true },
+        }),
+      );
+    }
   };
 
   const handleRefresh = (): void => {
     measureRows();
-    focusRow(activeRow);
+    focusRow(activeRow, false);
+  };
+
+  const handleSelectEvent = (ev: Event): void => {
+    const idx = (ev as CustomEvent<{ index?: number }>).detail?.index;
+    if (typeof idx !== "number") {
+      return;
+    }
+    const targetRow = rows[idx];
+    if (!targetRow) {
+      return;
+    }
+    focusRow(targetRow, false);
+    clearSyncTimer();
+    syncTimerId = window.setTimeout(() => {
+      syncTimerId = null;
+      measureRows();
+      focusRow(activeRow, false);
+    }, 280);
   };
 
   measureRows();
   ScrollTrigger.addEventListener("refresh", handleRefresh);
+  window.addEventListener("habib:exp-select", handleSelectEvent, { signal });
 
   const triggers: ScrollTrigger[] = [];
+  if (spineFillEl) {
+    if (reducedMotion) {
+      gsap.set(spineFillEl, { scaleY: 1 });
+    } else {
+      const spineTween = gsap.fromTo(
+        spineFillEl,
+        { scaleY: 0.08 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: listEl,
+            start: "top 68%",
+            end: "bottom 55%",
+            scrub: 0.25,
+          },
+        },
+      );
+      if (spineTween.scrollTrigger) {
+        triggers.push(spineTween.scrollTrigger);
+      }
+    }
+  }
+
   for (const row of rows) {
     const st = ScrollTrigger.create({
       trigger: row,
-      start: "top 60%",
-      end: "bottom 40%",
-      onEnter: () => focusRow(row),
-      onEnterBack: () => focusRow(row),
+      start: "top 58%",
+      end: "bottom 42%",
+      onEnter: () => focusRow(row, true),
+      onEnterBack: () => focusRow(row, true),
     });
     triggers.push(st);
+
+    if (finePointer) {
+      row.addEventListener(
+        "pointerenter",
+        () => {
+          focusRow(row, true);
+        },
+        { signal, passive: true },
+      );
+    }
   }
 
-  focusRow(rows[0]);
+  focusRow(rows[0], true);
 
   return () => {
+    clearSyncTimer();
+    ac.abort();
     ScrollTrigger.removeEventListener("refresh", handleRefresh);
     for (const st of triggers) {
       st.kill();
     }
     rowMetrics.clear();
     listEl.classList.remove("has-focus-rail");
-    railEl.classList.remove("is-active");
+    if (railEl) {
+      railEl.classList.remove("is-active");
+    }
     for (const row of rows) {
       row.classList.remove("is-focused");
+      delete row.dataset.passed;
     }
-    gsap.set(railEl, { clearProps: "transform,opacity" });
+    if (railEl) {
+      gsap.set(railEl, { clearProps: "transform,opacity" });
+    }
+    if (beaconEl) {
+      gsap.set(beaconEl, { clearProps: "transform" });
+    }
+    if (spineFillEl) {
+      gsap.set(spineFillEl, { clearProps: "transform" });
+    }
   };
 }
 
@@ -4383,6 +5144,356 @@ function setupOffscreenAnimationPauser(): () => void {
     observer.disconnect();
     for (const ribbon of ribbons) {
       delete ribbon.dataset.offscreen;
+    }
+  };
+}
+
+function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
+  type SectionState = "before" | "in" | "after";
+  interface TargetOffsets {
+    enterX: number;
+    leaveX: number;
+    enterY: number;
+    leaveY: number;
+    enterRot: number;
+    leaveRot: number;
+    enterSkewX: number;
+    leaveSkewX: number;
+    canScale: boolean;
+    useBlur: boolean;
+  }
+
+  const getTargetOffsets = (el: HTMLElement, idx: number): TargetOffsets => {
+    const dir = el.dataset.sectionItem;
+    const isHeader = el.hasAttribute("data-section-header");
+    const canScale = !el.hasAttribute("data-no-scale") && !isHeader;
+    if (isHeader) {
+      return {
+        enterX: -76,
+        leaveX: 56,
+        enterY: 36,
+        leaveY: -44,
+        enterRot: 0,
+        leaveRot: 0,
+        enterSkewX: -6,
+        leaveSkewX: 5,
+        canScale: false,
+        useBlur: true,
+      };
+    }
+    if (dir === "left") {
+      return {
+        enterX: -88,
+        leaveX: -52,
+        enterY: 66,
+        leaveY: -62,
+        enterRot: canScale ? -1.8 : 0,
+        leaveRot: canScale ? -1.2 : 0,
+        enterSkewX: 0,
+        leaveSkewX: 0,
+        canScale,
+        useBlur: false,
+      };
+    }
+    if (dir === "right") {
+      return {
+        enterX: 88,
+        leaveX: 52,
+        enterY: 74,
+        leaveY: -62,
+        enterRot: canScale ? 1.8 : 0,
+        leaveRot: canScale ? 1.2 : 0,
+        enterSkewX: 0,
+        leaveSkewX: 0,
+        canScale,
+        useBlur: false,
+      };
+    }
+    const sideSign = idx % 2 === 0 ? -1 : 1;
+    return {
+      enterX: sideSign * 28,
+      leaveX: -sideSign * 22,
+      enterY: 88,
+      leaveY: -66,
+      enterRot: canScale ? sideSign * 1.6 : 0,
+      leaveRot: canScale ? -sideSign * 1.1 : 0,
+      enterSkewX: 0,
+      leaveSkewX: 0,
+      canScale,
+      useBlur: false,
+    };
+  };
+
+  const triggers: ScrollTrigger[] = [];
+  const activeTimelines: (gsap.core.Timeline | null)[] = [];
+  const sweepTimelines: (gsap.core.Timeline | null)[] = [];
+  const sweepNodes: HTMLElement[] = [];
+  const allTargets: HTMLElement[] = [];
+
+  for (const section of sections) {
+    const noExit = section.dataset.sectionNoExit === "true";
+    const headerEl = section.querySelector<HTMLElement>("[data-section-header]");
+    const rawCandidates = Array.from(
+      section.querySelectorAll<HTMLElement>(
+        "[data-section-item], [data-reveal], [data-persona-heading]",
+      ),
+    );
+
+    const items: HTMLElement[] = [];
+    for (const candidate of rawCandidates) {
+      if (headerEl && (candidate === headerEl || headerEl.contains(candidate))) {
+        continue;
+      }
+      if (items.includes(candidate)) {
+        continue;
+      }
+      if (items.some((existing) => existing.contains(candidate))) {
+        continue;
+      }
+      items.push(candidate);
+    }
+
+    const targets: HTMLElement[] = headerEl ? [headerEl, ...items] : items;
+    if (targets.length === 0) {
+      continue;
+    }
+
+    const sweepHost = section.querySelector<HTMLElement>(".heisei-frame") ?? section;
+    const sweepEl = document.createElement("span");
+    sweepEl.className = "section-stage-sweep";
+    sweepEl.setAttribute("aria-hidden", "true");
+    sweepHost.appendChild(sweepEl);
+    sweepNodes.push(sweepEl);
+
+    const offsets = targets.map((el, idx) => getTargetOffsets(el, idx));
+    allTargets.push(...targets);
+
+    const slotIdx = activeTimelines.length;
+    activeTimelines.push(null);
+    sweepTimelines.push(null);
+    let currentState: SectionState | null = null;
+
+    const killCurrent = (): void => {
+      const existing = activeTimelines[slotIdx];
+      if (existing) {
+        existing.kill();
+        activeTimelines[slotIdx] = null;
+      }
+    };
+
+    const fireSweep = (fromLeft: boolean, isExit: boolean): void => {
+      const prevSweep = sweepTimelines[slotIdx];
+      if (prevSweep) {
+        prevSweep.kill();
+        sweepTimelines[slotIdx] = null;
+      }
+      const enterOrigin = fromLeft ? "left center" : "right center";
+      const exitOrigin = fromLeft ? "right center" : "left center";
+      const peakOpacity = isExit ? 0.72 : 1;
+
+      const sTl = gsap.timeline({
+        onComplete: () => {
+          if (sweepTimelines[slotIdx] === sTl) {
+            sweepTimelines[slotIdx] = null;
+          }
+        },
+      });
+      sweepTimelines[slotIdx] = sTl;
+
+      sTl
+        .set(sweepEl, { scaleX: 0, opacity: 0, transformOrigin: enterOrigin })
+        .to(sweepEl, {
+          scaleX: 1,
+          opacity: peakOpacity,
+          duration: 0.36,
+          ease: "expo.out",
+        })
+        .set(sweepEl, { transformOrigin: exitOrigin })
+        .to(sweepEl, {
+          scaleX: 0,
+          opacity: 0,
+          duration: 0.38,
+          ease: "power3.inOut",
+        });
+    };
+
+    const applyImmediateState = (state: SectionState): void => {
+      killCurrent();
+      currentState = state;
+      section.dataset.sectionState = state;
+      for (let i = 0; i < targets.length; i++) {
+        const el = targets[i];
+        const o = offsets[i];
+        if (!el || !o) continue;
+        if (state === "in") {
+          gsap.set(el, { opacity: 1, clearProps: "transform,filter" });
+        } else if (state === "before") {
+          gsap.set(el, {
+            x: o.enterX,
+            y: o.enterY,
+            rotation: o.enterRot,
+            skewX: o.enterSkewX,
+            opacity: 0,
+            ...(o.canScale ? { scale: 0.9 } : {}),
+            ...(o.useBlur ? { filter: "blur(6px)" } : {}),
+          });
+        } else {
+          gsap.set(el, {
+            x: o.leaveX,
+            y: o.leaveY,
+            rotation: o.leaveRot,
+            skewX: o.leaveSkewX,
+            opacity: 0,
+            ...(o.canScale ? { scale: 0.92 } : {}),
+            ...(o.useBlur ? { filter: "blur(5px)" } : {}),
+          });
+        }
+      }
+    };
+
+    const playEnter = (fromTop: boolean): void => {
+      if (currentState === "in") {
+        return;
+      }
+      killCurrent();
+      currentState = "in";
+      section.dataset.sectionState = "in";
+      fireSweep(!fromTop, false);
+
+      const tl = gsap.timeline({
+        defaults: { overwrite: "auto" },
+        onComplete: () => {
+          gsap.set(targets, { clearProps: "transform,filter" });
+          if (activeTimelines[slotIdx] === tl) {
+            activeTimelines[slotIdx] = null;
+          }
+        },
+      });
+      activeTimelines[slotIdx] = tl;
+
+      const count = targets.length;
+      const step = fromTop ? 0.08 : 0.105;
+      const duration = fromTop ? 0.82 : 0.9;
+
+      for (let i = 0; i < count; i++) {
+        const targetIdx = fromTop ? count - 1 - i : i;
+        const el = targets[targetIdx];
+        const o = offsets[targetIdx];
+        if (!el || !o) continue;
+        tl.to(
+          el,
+          {
+            x: 0,
+            y: 0,
+            rotation: 0,
+            skewX: 0,
+            opacity: 1,
+            ...(o.canScale ? { scale: 1 } : {}),
+            ...(o.useBlur ? { filter: "blur(0px)" } : {}),
+            duration,
+            ease: "expo.out",
+          },
+          i * step,
+        );
+      }
+    };
+
+    const playLeave = (direction: "up" | "down"): void => {
+      if (direction === "up" && noExit) {
+        return;
+      }
+      const nextState: SectionState = direction === "up" ? "after" : "before";
+      if (currentState === nextState) {
+        return;
+      }
+      killCurrent();
+      currentState = nextState;
+      section.dataset.sectionState = nextState;
+      fireSweep(direction === "up", true);
+
+      const tl = gsap.timeline({
+        defaults: { overwrite: "auto" },
+        onComplete: () => {
+          if (activeTimelines[slotIdx] === tl) {
+            activeTimelines[slotIdx] = null;
+          }
+        },
+      });
+      activeTimelines[slotIdx] = tl;
+
+      const count = targets.length;
+      const reverse = direction === "down";
+      const duration = direction === "up" ? 0.52 : 0.46;
+      const ease = direction === "up" ? "power3.inOut" : "power3.in";
+
+      for (let i = 0; i < count; i++) {
+        const targetIdx = reverse ? count - 1 - i : i;
+        const el = targets[targetIdx];
+        const o = offsets[targetIdx];
+        if (!el || !o) continue;
+        tl.to(
+          el,
+          {
+            x: direction === "up" ? o.leaveX : o.enterX,
+            y: direction === "up" ? o.leaveY : o.enterY,
+            rotation: direction === "up" ? o.leaveRot : o.enterRot,
+            skewX: direction === "up" ? o.leaveSkewX : o.enterSkewX,
+            opacity: 0,
+            ...(o.canScale ? { scale: direction === "up" ? 0.92 : 0.9 } : {}),
+            ...(o.useBlur
+              ? { filter: direction === "up" ? "blur(5px)" : "blur(6px)" }
+              : {}),
+            duration,
+            ease,
+          },
+          i * 0.045,
+        );
+      }
+    };
+
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 72%",
+        end: "bottom 26%",
+        onEnter: () => playEnter(false),
+        onLeave: () => playLeave("up"),
+        onEnterBack: () => playEnter(true),
+        onLeaveBack: () => playLeave("down"),
+      }),
+    );
+
+    const vh = Math.max(window.innerHeight, 1);
+    const rect = section.getBoundingClientRect();
+    if (rect.top <= vh * 0.72 && (noExit || rect.bottom >= vh * 0.26)) {
+      applyImmediateState("in");
+    } else if (!noExit && rect.bottom < vh * 0.26) {
+      applyImmediateState("after");
+    } else {
+      applyImmediateState("before");
+    }
+  }
+
+  return () => {
+    for (let i = 0; i < activeTimelines.length; i++) {
+      activeTimelines[i]?.kill();
+      activeTimelines[i] = null;
+    }
+    for (let i = 0; i < sweepTimelines.length; i++) {
+      sweepTimelines[i]?.kill();
+      sweepTimelines[i] = null;
+    }
+    for (const sweepEl of sweepNodes) {
+      sweepEl.remove();
+    }
+    for (const trigger of triggers) {
+      trigger.kill();
+    }
+    if (allTargets.length > 0) {
+      gsap.set(allTargets, { clearProps: "transform,opacity,filter" });
+    }
+    for (const section of sections) {
+      delete section.dataset.sectionState;
     }
   };
 }
@@ -4427,31 +5538,100 @@ export function initScrollChoreography(): () => void {
       );
     }
 
+    const managedSections = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-scroll-section]"),
+    ).filter(
+      (section) =>
+        section.id !== "hero" &&
+        section.id !== "dice-transition" &&
+        section.closest("[data-shot-work-runway]") === null,
+    );
+    const managedSectionSet = new Set<HTMLElement>(managedSections);
+    const cleanupSectionTransitions = setupSectionTransitions(managedSections);
+
+    const isBottomPinnedElement = (el: HTMLElement): boolean => {
+      if (el.closest("footer") !== null) {
+        return true;
+      }
+      if (el.closest("[data-section-no-exit='true']") !== null) {
+        return true;
+      }
+      const docH = document.documentElement.scrollHeight;
+      const elBottom = el.getBoundingClientRect().bottom + window.scrollY;
+      return docH - elBottom <= 120;
+    };
+
     const personaHeadings = Array.from(
       document.querySelectorAll<HTMLElement>("[data-persona-heading]"),
-    ).filter((heading) => !heading.closest("[data-shot-work-runway]"));
+    ).filter((heading) => {
+      if (heading.closest("[data-shot-work-runway]")) {
+        return false;
+      }
+      const parentSection = heading.closest<HTMLElement>("[data-scroll-section]");
+      return !parentSection || !managedSectionSet.has(parentSection);
+    });
     for (const heading of personaHeadings) {
-      gsap.fromTo(
-        heading,
-        {
-          y: 20,
-          x: -12,
-          opacity: 0,
-        },
-        {
+      if (heading.closest("#hero") !== null) {
+        gsap.fromTo(
+          heading,
+          { y: 22, x: -12, opacity: 0 },
+          {
+            y: 0,
+            x: 0,
+            opacity: 1,
+            duration: 0.68,
+            ease: "expo.out",
+            clearProps: "transform,opacity",
+          },
+        );
+        continue;
+      }
+
+      const noExit = isBottomPinnedElement(heading);
+      const enterHeading = (): void => {
+        gsap.to(heading, {
           y: 0,
           x: 0,
           opacity: 1,
           duration: 0.62,
           ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: heading,
-            start: "top 90%",
-            once: true,
-          },
-        },
-      );
+          overwrite: "auto",
+          clearProps: "transform",
+        });
+      };
+      const leaveHeading = (direction: "up" | "down"): void => {
+        if (direction === "up" && noExit) {
+          return;
+        }
+        gsap.to(heading, {
+          y: direction === "up" ? -16 : 20,
+          x: direction === "up" ? 10 : -12,
+          opacity: direction === "up" ? 0.1 : 0,
+          duration: 0.4,
+          ease: direction === "up" ? "power2.inOut" : "power2.in",
+          overwrite: "auto",
+        });
+      };
+
+      const vh = Math.max(window.innerHeight, 1);
+      const rect = heading.getBoundingClientRect();
+      if (rect.top <= vh * 0.9 && (noExit || rect.bottom >= vh * 0.1)) {
+        gsap.set(heading, { opacity: 1, clearProps: "transform" });
+      } else if (!noExit && rect.bottom < vh * 0.1) {
+        gsap.set(heading, { y: -16, x: 10, opacity: 0.1 });
+      } else {
+        gsap.set(heading, { y: 20, x: -12, opacity: 0 });
+      }
+
+      ScrollTrigger.create({
+        trigger: heading,
+        start: "top 90%",
+        end: "bottom 10%",
+        onEnter: enterHeading,
+        onLeave: () => leaveHeading("up"),
+        onEnterBack: enterHeading,
+        onLeaveBack: () => leaveHeading("down"),
+      });
     }
 
     const orbitalRing = document.querySelector<SVGElement>(
@@ -4525,7 +5705,13 @@ export function initScrollChoreography(): () => void {
 
     const projectCards = Array.from(
       document.querySelectorAll<HTMLElement>("[data-project-reveal]"),
-    ).filter((card) => !card.closest("[data-shot-work-runway]"));
+    ).filter((card) => {
+      if (card.closest("[data-shot-work-runway]")) {
+        return false;
+      }
+      const parentSection = card.closest<HTMLElement>("[data-scroll-section]");
+      return !parentSection || !managedSectionSet.has(parentSection);
+    });
     if (projectCards.length > 0) {
       gsap.set(projectCards, {
         y: 36,
@@ -4535,7 +5721,7 @@ export function initScrollChoreography(): () => void {
       });
       ScrollTrigger.batch(projectCards, {
         start: "top 88%",
-        once: true,
+        end: "bottom 12%",
         onEnter: (batch) => {
           gsap.to(batch, {
             y: 0,
@@ -4546,7 +5732,43 @@ export function initScrollChoreography(): () => void {
             ease: "back.out(1.25)",
             stagger: 0.09,
             overwrite: "auto",
-            clearProps: "transform,opacity",
+            clearProps: "transform",
+          });
+        },
+        onLeave: (batch) => {
+          gsap.to(batch, {
+            y: -26,
+            scale: 0.97,
+            opacity: 0.1,
+            duration: 0.42,
+            stagger: 0.04,
+            ease: "power2.inOut",
+            overwrite: "auto",
+          });
+        },
+        onEnterBack: (batch) => {
+          gsap.to(batch, {
+            y: 0,
+            scale: 1,
+            rotation: 0,
+            opacity: 1,
+            duration: 0.62,
+            ease: "expo.out",
+            stagger: 0.06,
+            overwrite: "auto",
+            clearProps: "transform",
+          });
+        },
+        onLeaveBack: (batch) => {
+          gsap.to(batch, {
+            y: 36,
+            scale: 0.96,
+            rotation: -1.2,
+            opacity: 0,
+            duration: 0.4,
+            stagger: 0.04,
+            ease: "power2.in",
+            overwrite: "auto",
           });
         },
       });
@@ -4554,7 +5776,13 @@ export function initScrollChoreography(): () => void {
 
     const revealBlocks = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]"),
-    );
+    ).filter((block) => {
+      if (block.closest("#hero") !== null) {
+        return true;
+      }
+      const parentSection = block.closest<HTMLElement>("[data-scroll-section]");
+      return !parentSection || !managedSectionSet.has(parentSection);
+    });
     for (const block of revealBlocks) {
       const rawDelay = block.style.getPropertyValue("--reveal-delay").trim();
       const delaySec = rawDelay.endsWith("ms")
@@ -4577,23 +5805,51 @@ export function initScrollChoreography(): () => void {
           },
         );
       } else {
-        gsap.fromTo(
-          block,
-          { y: 24, opacity: 0 },
-          {
+        const noExit = isBottomPinnedElement(block);
+        const safeDelay = Number.isFinite(delaySec) ? Math.min(delaySec, 0.25) : 0;
+        const enterBlock = (withDelay: boolean): void => {
+          gsap.to(block, {
             y: 0,
             opacity: 1,
             duration: 0.62,
-            delay: Number.isFinite(delaySec) ? delaySec : 0,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: block,
-              start: "top 88%",
-              once: true,
-            },
-          },
-        );
+            delay: withDelay ? safeDelay : 0,
+            ease: "expo.out",
+            overwrite: "auto",
+            clearProps: "transform",
+          });
+        };
+        const leaveBlock = (direction: "up" | "down"): void => {
+          if (direction === "up" && noExit) {
+            return;
+          }
+          gsap.to(block, {
+            y: direction === "up" ? -20 : 28,
+            opacity: direction === "up" ? 0.1 : 0,
+            duration: 0.4,
+            ease: direction === "up" ? "power2.inOut" : "power2.in",
+            overwrite: "auto",
+          });
+        };
+
+        const vh = Math.max(window.innerHeight, 1);
+        const rect = block.getBoundingClientRect();
+        if (rect.top <= vh * 0.88 && (noExit || rect.bottom >= vh * 0.12)) {
+          gsap.set(block, { opacity: 1, clearProps: "transform" });
+        } else if (!noExit && rect.bottom < vh * 0.12) {
+          gsap.set(block, { y: -20, opacity: 0.1 });
+        } else {
+          gsap.set(block, { y: 28, opacity: 0 });
+        }
+
+        ScrollTrigger.create({
+          trigger: block,
+          start: "top 88%",
+          end: "bottom 12%",
+          onEnter: () => enterBlock(true),
+          onLeave: () => leaveBlock("up"),
+          onEnterBack: () => enterBlock(false),
+          onLeaveBack: () => leaveBlock("down"),
+        });
       }
     }
 
@@ -4695,15 +5951,58 @@ export function initScrollChoreography(): () => void {
       };
 
       setDicePreRoll();
+      const diceStage =
+        diceSection.firstElementChild instanceof HTMLElement
+          ? diceSection.firstElementChild
+          : null;
 
       ScrollTrigger.create({
         trigger: diceSection,
         start: "top 80%",
-        end: "bottom top",
+        end: "bottom 26%",
         onEnter: () => {
+          if (diceStage) {
+            gsap.to(diceStage, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.72,
+              ease: "expo.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            });
+          }
           window.dispatchEvent(new CustomEvent("dice-auto-trigger"));
         },
+        onLeave: () => {
+          if (diceStage) {
+            gsap.to(diceStage, {
+              opacity: 0,
+              y: -48,
+              scale: 0.94,
+              duration: 0.5,
+              ease: "power3.inOut",
+              overwrite: "auto",
+            });
+          }
+        },
+        onEnterBack: () => {
+          if (diceStage) {
+            gsap.to(diceStage, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.72,
+              ease: "expo.out",
+              overwrite: "auto",
+              clearProps: "transform",
+            });
+          }
+        },
         onLeaveBack: () => {
+          if (diceStage) {
+            gsap.set(diceStage, { opacity: 1, clearProps: "transform" });
+          }
           setDicePreRoll();
         },
       });
@@ -4730,6 +6029,10 @@ export function initScrollChoreography(): () => void {
         },
       );
     }
+
+    return () => {
+      cleanupSectionTransitions();
+    };
   });
 
   const setupKnightSideRelay = (isDesktop: boolean): (() => void) => {
@@ -5178,27 +6481,45 @@ export function initScrollChoreography(): () => void {
         "[data-shot-work-runway] [data-persona-heading]",
       );
       if (runwayHeading) {
-        gsap.fromTo(
-          runwayHeading,
-          {
-            y: 20,
-            x: -12,
-            opacity: 0,
-          },
-          {
+        const enterRunwayHeading = (): void => {
+          gsap.to(runwayHeading, {
             y: 0,
             x: 0,
             opacity: 1,
             duration: 0.62,
             ease: "expo.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: runwayHeading,
-              start: "top 90%",
-              once: true,
-            },
-          },
-        );
+            overwrite: "auto",
+            clearProps: "transform",
+          });
+        };
+        const leaveRunwayHeading = (direction: "up" | "down"): void => {
+          gsap.to(runwayHeading, {
+            y: direction === "up" ? -18 : 20,
+            x: direction === "up" ? 10 : -12,
+            opacity: direction === "up" ? 0.1 : 0,
+            duration: 0.4,
+            ease: direction === "up" ? "power2.inOut" : "power2.in",
+            overwrite: "auto",
+          });
+        };
+        const vh = Math.max(window.innerHeight, 1);
+        const rect = runwayHeading.getBoundingClientRect();
+        if (rect.top <= vh * 0.9 && rect.bottom >= vh * 0.1) {
+          gsap.set(runwayHeading, { opacity: 1, clearProps: "transform" });
+        } else if (rect.bottom < vh * 0.1) {
+          gsap.set(runwayHeading, { y: -18, x: 10, opacity: 0.1 });
+        } else {
+          gsap.set(runwayHeading, { y: 20, x: -12, opacity: 0 });
+        }
+        ScrollTrigger.create({
+          trigger: runwayHeading,
+          start: "top 90%",
+          end: "bottom 10%",
+          onEnter: enterRunwayHeading,
+          onLeave: () => leaveRunwayHeading("up"),
+          onEnterBack: enterRunwayHeading,
+          onLeaveBack: () => leaveRunwayHeading("down"),
+        });
       }
 
       const mobileProjectCards = Array.from(
@@ -5215,7 +6536,7 @@ export function initScrollChoreography(): () => void {
         });
         ScrollTrigger.batch(mobileProjectCards, {
           start: "top 88%",
-          once: true,
+          end: "bottom 12%",
           onEnter: (batch) => {
             gsap.to(batch, {
               y: 0,
@@ -5226,7 +6547,43 @@ export function initScrollChoreography(): () => void {
               ease: "back.out(1.25)",
               stagger: 0.09,
               overwrite: "auto",
-              clearProps: "transform,opacity",
+              clearProps: "transform",
+            });
+          },
+          onLeave: (batch) => {
+            gsap.to(batch, {
+              y: -26,
+              scale: 0.97,
+              opacity: 0.1,
+              duration: 0.42,
+              stagger: 0.04,
+              ease: "power2.inOut",
+              overwrite: "auto",
+            });
+          },
+          onEnterBack: (batch) => {
+            gsap.to(batch, {
+              y: 0,
+              scale: 1,
+              rotation: 0,
+              opacity: 1,
+              duration: 0.62,
+              ease: "expo.out",
+              stagger: 0.06,
+              overwrite: "auto",
+              clearProps: "transform",
+            });
+          },
+          onLeaveBack: (batch) => {
+            gsap.to(batch, {
+              y: 36,
+              scale: 0.96,
+              rotation: -1.2,
+              opacity: 0,
+              duration: 0.4,
+              stagger: 0.04,
+              ease: "power2.in",
+              overwrite: "auto",
             });
           },
         });

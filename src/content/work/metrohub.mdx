@@ -1,0 +1,25 @@
+---
+order: 8
+circledIndex: '⑧'
+index: 'SYS://08_METROHUB_ERP'
+title: 'MetroHub'
+year: '2026'
+badge: 'Full-Stack ERP System'
+featured: false
+summary: 'Sistem Informasi Manajemen Magang & Keuangan Metro Software dengan REST API modular Express 5, skema Prisma 6 multi-modul di MySQL 8, dan Swagger OpenAPI.'
+tags:
+  - 'Express 5'
+  - 'Prisma 6'
+  - 'MySQL 8'
+  - 'Zod 4'
+repoUrl: 'https://github.com/muhammadhabib16/be-metrohub'
+liveUrl: 'https://metrohub-inky.vercel.app'
+contextProblem: 'Pengelolaan peserta magang (absensi, logbook, tugas) sekaligus arus kas keuangan internal membutuhkan sistem terpadu dengan kontrol akses ketat dan kontrak API yang mudah diaudit tim frontend maupun QA.'
+approachArchitecture: 'Merancang backend REST API (/api/v1) menggunakan Node.js 22 + Express 5 + Zod 4 dan multi-schema Prisma 6 (core_, mg_, ku_) di MySQL 8 dengan registry modul dinamis, otentikasi cookie HTTP-only, RBAC permissions, geo-attendance (haversine), dan dokumentasi Swagger/OpenAPI otomatis dari skema Zod. Antarmuka terhubung ke SPA React + Vite (fe-metrohub).'
+roleLabel: 'Backend Focus'
+roleAndFocus: 'Menstandarkan arsitektur controller-service-schema, validasi environment, koleksi Postman QA, dan pemisahan bersih antar modul core, magang, dan keuangan.'
+highlights:
+  - 'Arsitektur modular dengan registry dinamis untuk modul core, magang (absensi geo-haversine, logbook, tugas), dan keuangan.'
+  - 'Dokumentasi OpenAPI / Swagger UI (/api/v1/docs) diturunkan langsung dari skema validasi Zod 4 agar spesifikasi selalu sinkron.'
+  - 'Dukungan Docker Compose MySQL 8, Prisma migrations terstruktur, dan pemisahan hak akses RBAC per endpoint.'
+---

@@ -1,0 +1,25 @@
+---
+order: 7
+circledIndex: '⑦'
+index: 'SYS://07_SENTIMEN_MBG'
+title: 'Analisis Sentimen MBG'
+year: '2026'
+badge: 'ML Pipeline & Dashboard'
+featured: false
+summary: 'Pipeline NLP Pure FastText + Bidirectional LSTM (akurasi uji 82.34%) dan dashboard interaktif untuk memetakan opini publik Program Makan Bergizi Gratis.'
+tags:
+  - 'FastText + BiLSTM'
+  - 'FastAPI'
+  - 'React'
+  - 'SQLite'
+repoUrl: 'https://github.com/muhammadhabib16/Analisis-Sentimen-MBG'
+liveUrl: 'https://analisis-sentimen-mbg.vercel.app'
+contextProblem: 'Opini masyarakat di YouTube dan X terhadap kebijakan publik seperti Program MBG bervolume tinggi dan penuh bahasa informal, singkatan, serta negasi yang sulit ditangkap oleh pemrosesan kata sederhana.'
+approachArchitecture: 'Membangun pipeline pelatihan terpisah memakai Pure FastText subword embedding dan Bidirectional LSTM di atas 11.202+ komentar unik hasil deduplikasi dan syntactic negation binding. Model disajikan melalui REST API FastAPI + SQLite (dashboard_mbg.db) menuju dashboard analitik React + Tailwind CSS v4.'
+roleLabel: 'Outcome & Team'
+roleAndFocus: 'Tugas Besar Machine Learning (Kelompok 14) dengan dashboard live yang menampilkan tren harian, komposisi sentimen, kata kunci dominan, uji prediksi real-time, dan halaman evaluasi model.'
+highlights:
+  - 'Mencapai Test Accuracy 82.34% dengan pendekatan Pure FastText Subword Embedding + BiLSTM tanpa model cloud berbayar.'
+  - 'Menyajikan analitik interaktif 11.531 komentar lintas YouTube (74.2%) dan X (25.8%) lengkap dengan tren harian dan arsip pencarian.'
+  - 'Dilengkapi fitur Uji Sentimen langsung, visualisasi confusion matrix, kurva training, dan perbandingan model baseline (LR & SVM).'
+---

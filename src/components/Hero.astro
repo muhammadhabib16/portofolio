@@ -9,7 +9,6 @@ import cardArtKlein from '../assets/card-art-klein.jpg';
 import bgArtRays from '../assets/bg-art-rays.jpg';
 import bgArtShards from '../assets/bg-art-shards.jpg';
 import bgArtChromeBleed from '../assets/bg-art-chrome-bleed.jpg';
-import retroCrtTvChrome from '../assets/retro-crt-tv-chrome.png';
 import AbstractVectorheart from './AbstractVectorheart.astro';
 import { contactLinks, profileIdentity } from '../lib/content';
 
@@ -97,15 +96,6 @@ const tvCautionTapeBase = [
   { text: 'HEISEI BROADCAST · 2026', jp: '二〇二六' },
 ] as const;
 const tvCautionTapeItems = [...tvCautionTapeBase, ...tvCautionTapeBase] as const;
-
-const tvLiquidDrops = [
-  { id: 'ul', cx: 268, cy: 168, r: 42, phase: 0.2 },
-  { id: 'ml', cx: 168, cy: 565, r: 26, phase: 1.4 },
-  { id: 'll', cx: 292, cy: 746, r: 36, phase: 2.7 },
-  { id: 'ur', cx: 1208, cy: 182, r: 40, phase: 0.9 },
-  { id: 'mr', cx: 1348, cy: 648, r: 24, phase: 2.1 },
-  { id: 'lr', cx: 1196, cy: 752, r: 34, phase: 3.5 },
-] as const;
 ---
 
 <section
@@ -165,153 +155,11 @@ const tvLiquidDrops = [
       </div>
 
       <div class="hero-tv-liquid-layer">
-        <svg
-          class="hero-tv-liquid-svg"
-          data-tv-liquid-svg
-          viewBox="0 0 1440 900"
-          fill="none"
-          preserveAspectRatio="xMidYMid slice"
+        <canvas
+          class="hero-tv-liquid-canvas"
+          data-tv-liquid-canvas
           aria-hidden="true"
-        >
-          <defs>
-            <linearGradient
-              id="tvChromeRibbonA"
-              data-liquid-grad="a"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stop-color="#ffffff"></stop>
-              <stop offset="22%" stop-color="#dce8ff"></stop>
-              <stop offset="44%" stop-color="#4958cc"></stop>
-              <stop offset="56%" stop-color="#121852"></stop>
-              <stop offset="76%" stop-color="#56d7ff"></stop>
-              <stop offset="100%" stop-color="#ffffff"></stop>
-            </linearGradient>
-            <linearGradient
-              id="tvChromeRibbonB"
-              data-liquid-grad="b"
-              x1="100%"
-              y1="0%"
-              x2="0%"
-              y2="100%"
-            >
-              <stop offset="0%" stop-color="#ffffff"></stop>
-              <stop offset="24%" stop-color="#c9dcff"></stop>
-              <stop offset="48%" stop-color="#2b2da8"></stop>
-              <stop offset="60%" stop-color="#121852"></stop>
-              <stop offset="80%" stop-color="#28c4ff"></stop>
-              <stop offset="100%" stop-color="#f4f8ff"></stop>
-            </linearGradient>
-            <radialGradient
-              id="tvMercuryDrop"
-              data-liquid-grad="drop"
-              cx="34%"
-              cy="28%"
-              r="72%"
-            >
-              <stop offset="0%" stop-color="#ffffff"></stop>
-              <stop offset="26%" stop-color="#e2eeff"></stop>
-              <stop offset="52%" stop-color="#5d72db"></stop>
-              <stop offset="76%" stop-color="#141a52"></stop>
-              <stop offset="92%" stop-color="#56d7ff"></stop>
-              <stop offset="100%" stop-color="#eef6ff"></stop>
-            </radialGradient>
-          </defs>
-
-          <g
-            class="hero-tv-liquid-ribbon"
-            data-liquid-ribbon="left"
-            data-cx="135"
-            data-cy="315"
-          >
-            <path
-              d="M -60 156 C 48 92, 168 128, 224 236 C 272 328, 228 430, 146 472 C 92 499, 34 494, -40 462 L -64 416 C 18 446, 86 446, 134 412 C 194 370, 210 294, 174 226 C 134 152, 34 134, -60 202 Z"
-              fill="url(#tvChromeRibbonA)"
-              fill-opacity="0.9"
-            ></path>
-            <path
-              d="M -52 164 C 46 106, 158 136, 210 236 C 254 320, 214 414, 140 456"
-              stroke="#ffffff"
-              stroke-opacity="0.86"
-              stroke-width="2.2"
-              stroke-linecap="round"
-            ></path>
-          </g>
-
-          <g
-            class="hero-tv-liquid-ribbon"
-            data-liquid-ribbon="right"
-            data-cx="1345"
-            data-cy="410"
-          >
-            <path
-              d="M 1500 228 C 1398 202, 1298 250, 1262 346 C 1228 438, 1270 538, 1358 588 C 1412 618, 1466 632, 1518 622 L 1510 564 C 1464 568, 1418 552, 1378 524 C 1312 478, 1294 402, 1326 332 C 1356 266, 1428 242, 1504 268 Z"
-              fill="url(#tvChromeRibbonB)"
-              fill-opacity="0.88"
-            ></path>
-            <path
-              d="M 1492 238 C 1398 214, 1308 258, 1274 348 C 1244 428, 1280 518, 1358 566"
-              stroke="#ffffff"
-              stroke-opacity="0.82"
-              stroke-width="2"
-              stroke-linecap="round"
-            ></path>
-          </g>
-
-          {
-            tvLiquidDrops.map((drop) => (
-              <g
-                class="hero-tv-mercury-drop"
-                data-liquid-drop
-                data-cx={drop.cx}
-                data-cy={drop.cy}
-                data-r={drop.r}
-                data-phase={drop.phase}
-                transform={`translate(${drop.cx} ${drop.cy}) scale(${(drop.r / 40).toFixed(3)})`}
-              >
-                <path
-                  d="M 6 -38 C 30 -34, 42 -12, 38 14 C 34 36, 12 44, -14 36 C -38 28, -44 2, -32 -20 C -22 -36, -10 -40, 6 -38 Z"
-                  fill="url(#tvMercuryDrop)"
-                ></path>
-                <path
-                  d="M -22 -14 C -18 -26, -6 -32, 8 -30"
-                  stroke="#ffffff"
-                  stroke-opacity="0.88"
-                  stroke-width="2.6"
-                  stroke-linecap="round"
-                ></path>
-                <path
-                  d="M 22 22 C 14 30, 2 33, -10 30"
-                  stroke="#56d7ff"
-                  stroke-opacity="0.65"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                ></path>
-              </g>
-            ))
-          }
-
-          <g
-            class="hero-tv-cursor-mercury"
-            data-liquid-cursor-orb
-            opacity="0"
-          >
-            <path
-              d="M 6 -38 C 30 -34, 42 -12, 38 14 C 34 36, 12 44, -14 36 C -38 28, -44 2, -32 -20 C -22 -36, -10 -40, 6 -38 Z"
-              fill="url(#tvMercuryDrop)"
-              fill-opacity="0.92"
-            ></path>
-            <path
-              d="M -20 -14 C -16 -24, -6 -30, 6 -28"
-              stroke="#ffffff"
-              stroke-opacity="0.9"
-              stroke-width="3.2"
-              stroke-linecap="round"
-            ></path>
-          </g>
-        </svg>
+        ></canvas>
       </div>
 
       <div class="hero-tv-wordmark">
@@ -429,6 +277,7 @@ const tvLiquidDrops = [
     </div>
 
     <div class="hero-tv-unit" data-tv-unit>
+    <div class="hero-tv-portal-rig" data-tv-portal-rig>
     <div class="hero-tv-portal" data-tv-portal>
 
       <div class="hero-tv-screen-bg" data-tv-screen-bg aria-hidden="true"></div>
@@ -954,25 +803,16 @@ const tvLiquidDrops = [
         </div>
       </div>
     </div>
+    </div>
 
     <div class="hero-tv-shell" data-tv-shell>
       <div class="hero-tv-aperture" data-tv-aperture aria-hidden="true"></div>
       <span class="hero-tv-floor-shadow" aria-hidden="true"></span>
       <div class="hero-tv-shell-inner">
-        <Image
-          src={retroCrtTvChrome}
-          widths={[760, 1140]}
-          sizes="(max-width: 1024px) 82vw, 760px"
-          format="webp"
-          quality={94}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-          class="pointer-events-none block h-full w-full select-none object-contain"
-        />
+        <div class="hero-tv-3d-canvas" data-tv-3d-canvas aria-hidden="true"></div>
       </div>
 
+      <div class="hero-tv-controls" data-tv-controls>
       <button
         type="button"
         data-tv-knob
@@ -1030,6 +870,7 @@ const tvLiquidDrops = [
         <span class="hero-tv-dial-line" aria-hidden="true"></span>
         <span class="hero-tv-dial-tag" data-tv-theme-tag>MODE // DAY</span>
       </button>
+      </div>
     </div>
     </div>
 

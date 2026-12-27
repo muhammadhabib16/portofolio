@@ -1,6 +1,10 @@
 ---
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import artSiagaPadang from '../assets/art-siagapadang-map.jpg';
+import uiSentimenMbg from '../assets/work/analisis-sentimen-mbg.png';
+import uiEcomRank from '../assets/work/ecomrank.png';
+import uiFacultyware from '../assets/work/facultyware.jpg';
 import EvaHardwarePlate from './EvaHardwarePlate.astro';
 import type { ProjectItem } from '../lib/content';
 
@@ -16,12 +20,37 @@ const tabMetaBySlug: Record<string, { label: string; className: string }> = {
   eva: { label: '02 // AI SYSTEM', className: 'folder-tab-green' },
   'portal-proteksi-tanaman': { label: '03 // PRODUCTION', className: 'folder-tab-cyan' },
   facultyware: { label: '04 // TEAM WEB', className: 'folder-tab-yellow' },
+  lockin: { label: '05 // ANDROID', className: 'folder-tab-indigo' },
+  medistock: { label: '06 // DESKTOP', className: 'folder-tab-green' },
+  'analisis-sentimen-mbg': { label: '07 // ML + WEB', className: 'folder-tab-cyan' },
+  metrohub: { label: '08 // ERP API', className: 'folder-tab-yellow' },
+  campusshift: { label: '09 // MOBILE', className: 'folder-tab-indigo' },
+  ecomrank: { label: '10 // SPK SAW', className: 'folder-tab-green' },
+};
+
+const bundledUiBySlug: Record<string, { src: ImageMetadata; alt: string; badge: string }> = {
+  facultyware: {
+    src: uiFacultyware,
+    alt: 'Tampilan antarmuka pengajuan lembur pada sistem kepegawaian Facultyware',
+    badge: 'SYSTEM UI',
+  },
+  'analisis-sentimen-mbg': {
+    src: uiSentimenMbg,
+    alt: 'Dashboard live Analisis Sentimen MBG menampilkan KPI komentar, grafik tren harian, dan komposisi sentimen',
+    badge: 'LIVE UI',
+  },
+  ecomrank: {
+    src: uiEcomRank,
+    alt: 'Halaman autentikasi live EcomRank Sistem Penunjang Keputusan E-Commerce Fashion metode SAW',
+    badge: 'LIVE UI',
+  },
 };
 
 const tabMeta = tabMetaBySlug[project.slug] ?? {
   label: `${project.circledIndex} // PROJECT`,
   className: 'folder-tab-indigo',
 };
+const bundledUi = bundledUiBySlug[project.slug];
 ---
 
 <div
@@ -145,10 +174,46 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                 </div>
               </div>
             ) : (
-              /* Standard Cards Row 2: Rich artwork header + crisp editorial card body */
+              /* Standard Cards: Real UI screenshots when available, bespoke editorial headers otherwise */
               <>
                 <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[#2b2da8]/15 bg-[#eef2ff]">
-                  {project.slug === 'eva' ? (
+                  {project.previewImage ? (
+                    <>
+                      <img
+                        src={project.previewImage}
+                        alt={`Tampilan sistem ${project.title}`}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        class="absolute left-2.5 top-2.5 rounded-none border border-[#28c4ff] bg-[#0c1033]/90 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#28c4ff] shadow-[2px_2px_0_#2b2da8]"
+                      >
+                        SYSTEM UI
+                      </span>
+                    </>
+                  ) : bundledUi ? (
+                    <>
+                      <Image
+                        src={bundledUi.src}
+                        widths={[480, 800]}
+                        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 410px"
+                        format="webp"
+                        quality={90}
+                        alt={bundledUi.alt}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        class="absolute left-2.5 top-2.5 rounded-none border border-[#28c4ff] bg-[#0c1033]/90 px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-[0.08em] text-[#28c4ff] shadow-[2px_2px_0_#2b2da8]"
+                      >
+                        {bundledUi.badge}
+                      </span>
+                    </>
+                  ) : project.slug === 'eva' ? (
                     <EvaHardwarePlate className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
                   ) : project.slug === 'portal-proteksi-tanaman' ? (
                     /* Bespoke Graphic Editorial Banner for Portal Unand */
@@ -179,29 +244,113 @@ const tabMeta = tabMetaBySlug[project.slug] ?? {
                         03
                       </span>
                     </div>
-                  ) : (
-                    /* Bespoke Graphic Editorial Banner for Facultyware */
+                  ) : project.slug === 'lockin' ? (
                     <div
                       aria-hidden="true"
-                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#f5f7ff_0%,#e0e7ff_55%,#c7d2fe_100%)] p-5"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#0c1033_0%,#2b2da8_58%,#28c4ff_100%)] p-5"
+                    >
+                      <div class="dither-veil opacity-35"></div>
+                      <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
+                        <rect x="100" y="12" width="80" height="126" rx="14" fill="#0b1030" stroke="#28c4ff" stroke-width="2.5"></rect>
+                        <rect x="109" y="26" width="62" height="96" rx="6" fill="#eef2ff"></rect>
+                        <circle cx="140" cy="64" r="18" stroke="#2b2da8" stroke-width="4" stroke-dasharray="78 36"></circle>
+                        <path d="M133 64 L138 69 L148 58" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <rect x="118" y="92" width="44" height="8" rx="4" fill="#2b2da8"></rect>
+                        <rect x="122" y="106" width="36" height="6" rx="3" fill="#facc15"></rect>
+                        <rect x="24" y="42" width="60" height="22" rx="4" fill="#ffffff" fill-opacity="0.92"></rect>
+                        <rect x="34" y="50" width="40" height="6" rx="3" fill="#22c55e"></rect>
+                        <rect x="196" y="76" width="60" height="26" rx="4" fill="#facc15"></rect>
+                        <rect x="206" y="86" width="40" height="6" rx="3" fill="#0c1033"></rect>
+                      </svg>
+                      <span class="absolute left-2.5 top-2.5 rounded-none border border-[#facc15] bg-[#0c1033]/88 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-[#facc15]">
+                        SCREENSHOT PENDING
+                      </span>
+                      <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-white/15">
+                        05
+                      </span>
+                    </div>
+                  ) : project.slug === 'medistock' ? (
+                    <div
+                      aria-hidden="true"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#f5f7ff_0%,#e0f2fe_55%,#dbeafe_100%)] p-5"
+                    >
+                      <div class="dither-veil opacity-40"></div>
+                      <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
+                        <rect x="22" y="18" width="236" height="114" rx="10" fill="#ffffff" stroke="#0c1033" stroke-width="2"></rect>
+                        <rect x="22" y="18" width="236" height="22" rx="8" fill="#0c1033"></rect>
+                        <circle cx="38" cy="29" r="3" fill="#22c55e"></circle>
+                        <circle cx="49" cy="29" r="3" fill="#28c4ff"></circle>
+                        <rect x="36" y="52" width="58" height="32" rx="5" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"></rect>
+                        <path d="M65 60 V76 M57 68 H73" stroke="#0b4d22" stroke-width="3" stroke-linecap="round"></path>
+                        <rect x="106" y="52" width="66" height="32" rx="5" fill="#eef2ff"></rect>
+                        <rect x="116" y="62" width="46" height="5" rx="2.5" fill="#2b2da8"></rect>
+                        <rect x="116" y="72" width="32" height="4" rx="2" fill="#28c4ff"></rect>
+                        <rect x="184" y="52" width="60" height="32" rx="5" fill="#fef9c3" stroke="#facc15" stroke-width="1.5"></rect>
+                        <rect x="36" y="96" width="208" height="22" rx="4" fill="#eef2ff"></rect>
+                        <rect x="46" y="104" width="76" height="6" rx="3" fill="#2b2da8" fill-opacity="0.7"></rect>
+                        <rect x="196" y="102" width="38" height="10" rx="5" fill="#22c55e"></rect>
+                      </svg>
+                      <span class="absolute left-2.5 top-2.5 rounded-none border border-[#0c1033] bg-[#facc15] px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-[#0c1033]">
+                        SCREENSHOT PENDING
+                      </span>
+                      <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-[#2b2da8]/15">
+                        06
+                      </span>
+                    </div>
+                  ) : project.slug === 'metrohub' ? (
+                    <div
+                      aria-hidden="true"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#181a6b_0%,#2b2da8_55%,#0c1033_100%)] p-5"
+                    >
+                      <div class="dither-veil opacity-40"></div>
+                      <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
+                        <rect x="20" y="20" width="66" height="110" rx="6" fill="#0c1033" stroke="#28c4ff" stroke-width="1.5"></rect>
+                        <rect x="30" y="34" width="46" height="8" rx="2" fill="#facc15"></rect>
+                        <rect x="30" y="52" width="46" height="6" rx="2" fill="#28c4ff" fill-opacity="0.7"></rect>
+                        <rect x="30" y="66" width="38" height="6" rx="2" fill="#ffffff" fill-opacity="0.45"></rect>
+                        <rect x="30" y="80" width="42" height="6" rx="2" fill="#ffffff" fill-opacity="0.45"></rect>
+                        <rect x="98" y="20" width="162" height="50" rx="6" fill="#ffffff" fill-opacity="0.95"></rect>
+                        <rect x="110" y="32" width="42" height="26" rx="4" fill="#dbeafe"></rect>
+                        <rect x="160" y="32" width="42" height="26" rx="4" fill="#dcfce7"></rect>
+                        <rect x="210" y="32" width="38" height="26" rx="4" fill="#fef9c3"></rect>
+                        <rect x="98" y="80" width="162" height="50" rx="6" fill="#ffffff" fill-opacity="0.92"></rect>
+                        <rect x="112" y="92" width="134" height="6" rx="3" fill="#2b2da8" fill-opacity="0.6"></rect>
+                        <rect x="112" y="106" width="108" height="6" rx="3" fill="#28c4ff"></rect>
+                      </svg>
+                      <span class="absolute left-2.5 top-2.5 rounded-none border border-[#facc15] bg-[#0c1033]/88 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-[#facc15]">
+                        SCREENSHOT PENDING
+                      </span>
+                      <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-white/15">
+                        08
+                      </span>
+                    </div>
+                  ) : (
+                    /* Bespoke Graphic Editorial Banner for CampuShift & fallback */
+                    <div
+                      aria-hidden="true"
+                      class="relative flex h-full w-full items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#eef2ff_0%,#cffafe_58%,#e0e7ff_100%)] p-5"
                     >
                       <div class="dither-veil opacity-45"></div>
                       <svg viewBox="0 0 280 150" fill="none" class="relative z-10 h-full w-full">
-                        <rect x="24" y="22" width="232" height="106" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2"></rect>
-                        <rect x="24" y="22" width="232" height="24" rx="8" fill="#2b2da8"></rect>
-                        <circle cx="40" cy="34" r="3.5" fill="#facc15"></circle>
-                        <circle cx="52" cy="34" r="3.5" fill="#28c4ff"></circle>
-                        <circle cx="64" cy="34" r="3.5" fill="#22c55e"></circle>
-                        <rect x="40" y="60" width="96" height="16" rx="4" fill="#eef2ff"></rect>
-                        <rect x="148" y="60" width="44" height="16" rx="8" fill="#22c55e"></rect>
-                        <rect x="200" y="60" width="40" height="16" rx="4" fill="#28c4ff" fill-opacity="0.35"></rect>
-                        <rect x="40" y="84" width="112" height="16" rx="4" fill="#eef2ff"></rect>
-                        <rect x="164" y="84" width="42" height="16" rx="8" fill="#facc15"></rect>
-                        <rect x="214" y="84" width="26" height="16" rx="4" fill="#2b2da8" fill-opacity="0.2"></rect>
-                        <path d="M226 112 L242 112 M236 106 L242 112 L236 118" stroke="#2b2da8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <rect x="34" y="22" width="88" height="106" rx="10" fill="#ffffff" stroke="#2b2da8" stroke-width="2"></rect>
+                        <rect x="44" y="32" width="68" height="44" rx="5" fill="#28c4ff" fill-opacity="0.28"></rect>
+                        <rect x="44" y="86" width="52" height="6" rx="3" fill="#2b2da8"></rect>
+                        <rect x="44" y="98" width="40" height="14" rx="4" fill="#facc15"></rect>
+                        <path d="M132 62 H166 M158 54 L166 62 L158 70" stroke="#2b2da8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <path d="M166 88 H132 M140 80 L132 88 L140 96" stroke="#22c55e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <rect x="176" y="34" width="70" height="70" rx="8" fill="#0c1033" stroke="#28c4ff" stroke-width="2"></rect>
+                        <rect x="190" y="48" width="14" height="14" fill="#ffffff"></rect>
+                        <rect x="218" y="48" width="14" height="14" fill="#facc15"></rect>
+                        <rect x="190" y="76" width="14" height="14" fill="#28c4ff"></rect>
+                        <rect x="210" y="68" width="10" height="10" fill="#ffffff"></rect>
+                        <rect x="224" y="80" width="8" height="8" fill="#22c55e"></rect>
+                        <rect x="184" y="114" width="54" height="12" rx="6" fill="#22c55e"></rect>
                       </svg>
+                      <span class="absolute left-2.5 top-2.5 rounded-none border border-[#0c1033] bg-[#facc15] px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-[#0c1033]">
+                        SCREENSHOT PENDING
+                      </span>
                       <span class="absolute bottom-2 right-3 font-display text-5xl font-extrabold leading-none text-[#2b2da8]/15">
-                        04
+                        09
                       </span>
                     </div>
                   )}

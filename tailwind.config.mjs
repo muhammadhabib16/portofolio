@@ -13,7 +13,7 @@ export default {
         'indigo-brand': '#2b2da8',
         'indigo-deep': '#1c1e7a',
         'indigo-bright': '#4346d9',
-        cobalt: '#2b2da8',
+        cobalt: 'var(--accent-cobalt)',
         'cobalt-deep': '#181a6b',
         'ink-primary': 'var(--text-primary)',
         'ink-secondary': 'var(--text-secondary)',

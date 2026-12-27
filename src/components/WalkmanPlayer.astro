@@ -59,7 +59,7 @@
             id="walkman-status"
             class="truncate font-mono text-[8.5px] tracking-[0.05em] text-[#dbeafe]/85"
           >
-            TRK 01/02 · PLAY
+            TRK 01/03 · PLAY
           </span>
 
           <span class="flex h-2.5 shrink-0 items-end gap-[2px]" aria-hidden="true">
@@ -99,8 +99,53 @@
     </div>
   </div>
 
-  <audio id="walkman-audio" src="/audio/color-your-night.mp3" data-track-id="color-your-night" preload="none"></audio>
 </aside>
+
+<div
+  id="walkman-yt-drawer"
+  data-open="false"
+  data-minimized="true"
+  transition:persist="walkman-yt-drawer"
+  aria-label="YouTube official audio stream"
+  class="walkman-yt-drawer fixed bottom-3 left-3 z-40 w-[188px] overflow-hidden border-2 border-[#0c1033] bg-[#e4ecfc] shadow-[4px_4px_0_#1e218f,7px_7px_0_#facc15] sm:bottom-4 sm:left-4"
+>
+  <div class="walkman-yt-viewport relative bg-[#070a1c]">
+    <div id="walkman-yt-host" class="h-full w-full"></div>
+  </div>
+  <div class="flex items-center justify-between gap-1.5 bg-[#0c1033] px-2 py-1 font-mono text-[8.5px] font-bold tracking-[0.06em] text-[#28c4ff]">
+    <button
+      id="walkman-yt-toggle-bar"
+      type="button"
+      aria-expanded="false"
+      aria-label="Expand or minimize YouTube preview"
+      class="flex min-w-0 cursor-pointer items-center gap-1.5 truncate border-0 bg-transparent p-0 text-left text-inherit hover:text-white"
+    >
+      <span class="h-1.5 w-1.5 shrink-0 bg-[#ef4444]" aria-hidden="true"></span>
+      <span class="truncate">YT // STREAM</span>
+    </button>
+    <span class="flex shrink-0 items-center gap-1.5">
+      <button
+        id="walkman-yt-minimize"
+        type="button"
+        aria-expanded="false"
+        aria-label="Expand or minimize YouTube preview"
+        title="Expand / Minimize video"
+        class="walkman-yt-min-btn"
+      >
+        +
+      </button>
+      <a
+        id="walkman-yt-link"
+        href="https://www.youtube.com/watch?v=j9Sn1nFGQQ8"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="shrink-0 text-[#facc15] transition-colors hover:text-white"
+      >
+        OPEN &#8599;
+      </a>
+    </span>
+  </div>
+</div>
 
 <script>
   import { initWalkmanPlayer } from '../scripts/walkmanPlayer';

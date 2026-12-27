@@ -416,7 +416,7 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     container.appendChild(canvas);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xedf0ff, 0.018);
+    scene.fog = new THREE.FogExp2(0xc3d0ee, 0.018);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -1286,13 +1286,10 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     let boardInView = false;
     if (slotEl) {
       const rect = slotEl.getBoundingClientRect();
-      if (
-        rect.width > 20 &&
-        rect.height > 20 &&
-        rect.bottom > -160 &&
-        rect.top < viewportHeight + 160
-      ) {
-        boardInView = true;
+      const hasValidSize = rect.width > 20 && rect.height > 20;
+      boardInView =
+        hasValidSize && rect.bottom > -160 && rect.top < viewportHeight + 160;
+      if (hasValidSize && (boardInView || b > 0.001)) {
         const sx = rect.left + rect.width * 0.5;
         const sy = rect.top + rect.height * 0.5;
         const ndcX = (sx / Math.max(viewportWidth, 1)) * 2 - 1;
@@ -1342,8 +1339,10 @@ export function mountAeroScene(container: HTMLElement): AeroSceneController | nu
     }
 
     const kVis = clamp(knightCurOpacity, 0, 1);
-    syncBoardCanvasLayer((boardInView || b > 0.02) && !scrollState.occluded);
-    knightGroup.visible = kVis > 0.005 && knightModelPivot.children.length > 0;
+    syncBoardCanvasLayer((boardInView || (b > 0.02 && b < 0.98)) && !scrollState.occluded);
+    const knightCulledOffBoard = b > 0.98 && !boardInView;
+    knightGroup.visible =
+      kVis > 0.005 && !knightCulledOffBoard && knightModelPivot.children.length > 0;
     if (knightGroup.visible) {
       // Margin pose (side margins, gentle float & turntable spin)
       const kDist = Math.max(2.5, BASE_CAMERA_Z - knightCurZ);

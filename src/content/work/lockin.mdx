@@ -1,0 +1,24 @@
+---
+order: 5
+circledIndex: '⑤'
+index: 'SYS://05_LOCKIN_ANDROID'
+title: 'LockIn'
+year: '2026'
+badge: 'Hybrid Android App'
+featured: false
+summary: 'Aplikasi produktivitas all-in-one & app blocker Android berarsitektur hybrid Flutter + Kotlin Native yang offline-first, ringan, dan banking-app safe.'
+tags:
+  - 'Flutter'
+  - 'Kotlin Native'
+  - 'Offline-First'
+  - 'sqflite'
+repoUrl: 'https://github.com/muhammadhabib16/LockIn'
+contextProblem: 'Banyak app blocker Android memakai AccessibilityService sehingga memicu konflik keamanan dengan aplikasi perbankan (Livin’, BRImo, myBCA, DANA) dan boros baterai saat layar mati.'
+approachArchitecture: 'Menggabungkan UI Flutter & persistensi lokal sqflite dengan background service Kotlin Native berbasis UsageStatsManager (FOREGROUND_SERVICE_SPECIAL_USE) tanpa AccessibilityService, menghentikan polling (0% CPU) pada ACTION_SCREEN_OFF, serta menampilkan overlay media adaptif via Coil dan Media3 ExoPlayer.'
+roleLabel: 'Architecture Focus'
+roleAndFocus: 'Dirancang personal untuk disiplin fokus harian dengan batas waktu per sesi maupun akumulasi harian, cooldown persisten berbasis timestamp, dan tema adaptif Light/Dark.'
+highlights:
+  - '100% Banking-App Safe: memantau aplikasi target lewat UsageStatsManager tanpa izin AccessibilityService.'
+  - 'Overlay blokir adaptif mendukung gambar/GIF (Coil), video looping (Media3 ExoPlayer), dan auto-pause media (AUDIOFOCUS_GAIN).'
+  - 'Terintegrasi Pomodoro timer, streak 7 hari terakhir, jadwal fokus lintas tengah malam, serta pemulihan pasca-restart lewat BootReceiver.kt.'
+---

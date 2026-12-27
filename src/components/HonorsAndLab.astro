@@ -8,9 +8,9 @@ const honorHighlights = await getAllHonors();
   id="highlights"
   aria-labelledby="highlights-heading"
   data-scroll-section
-  class="relative z-10 overflow-x-clip bg-transparent"
+  class="relative z-10 mt-8 overflow-x-clip bg-transparent md:mt-14"
 >
-  <div class="heisei-frame relative z-10 py-16 md:py-24">
+  <div class="heisei-frame relative z-10 py-24 md:py-36">
 
     <svg
       viewBox="0 0 1120 2"
@@ -29,7 +29,7 @@ const honorHighlights = await getAllHonors();
       ></line>
     </svg>
 
-    <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="mb-14 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" data-section-header>
       <div>
         <div class="mb-3 flex flex-wrap items-center gap-2.5">
           <span class="graphic-stamp">
@@ -52,14 +52,74 @@ const honorHighlights = await getAllHonors();
       </p>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-7 sm:grid-cols-2 md:gap-8 lg:grid-cols-12">
+      <div class="sm:col-span-2 lg:col-span-7 lg:row-span-2">
+        <div class="folder-card-wrap h-full" data-reveal style="--reveal-delay: 40ms">
+          <span class="folder-tab folder-tab-yellow" aria-hidden="true">
+            <span>NOW // 進行中</span>
+          </span>
+
+          <div class="aero-panel flex h-full flex-col">
+            <div class="retro-window-bar">
+              <span class="font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+                SYS://EDUCATION_AND_ACTIVE_FOCUS
+              </span>
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="window-dot window-dot-indigo"></span>
+                <span class="window-dot window-dot-cyan"></span>
+                <span class="window-dot window-dot-yellow"></span>
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between gap-6 p-6 md:p-7">
+              <div>
+                <p class="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2b2da8]">
+                  EDUCATION // 学歴
+                </p>
+                <h3 class="mt-2.5 font-sans text-xl font-bold leading-snug text-ink-primary">
+                  {educationAndNow.education.degree}
+                </h3>
+                <p class="mt-1 text-sm font-semibold text-[#2b2da8]">
+                  {educationAndNow.education.institution}
+                </p>
+                <p class="mt-0.5 font-mono text-[11px] text-ink-muted">
+                  {educationAndNow.education.location}
+                </p>
+                <p class="mt-3 text-sm leading-[1.65] text-ink-secondary">
+                  {educationAndNow.education.focus}
+                </p>
+              </div>
+
+              <div class="border-t border-dashed border-[#2b2da8]/20 pt-5">
+                <p class="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2b2da8]">
+                  CURRENTLY BUILDING // 開発中
+                </p>
+                <ul class="mt-3 space-y-3">
+                  {
+                    educationAndNow.nowBuilding.map((entry) => (
+                      <li class="flex items-start gap-2.5 text-sm leading-[1.6] text-ink-secondary">
+                        <span
+                          class="mt-2 h-2 w-2 shrink-0 -skew-x-[18deg] bg-[#28c4ff]"
+                          aria-hidden="true"
+                        ></span>
+                        <span>{entry}</span>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {
-        honorHighlights.map((item, idx) => (
+        honorHighlights.slice(0, 2).map((item, idx) => (
           <article
-            class="aero-panel aero-panel-interactive sharp-cant-alt honor-card-target relative flex flex-col p-5"
+            class="aero-panel aero-panel-interactive sharp-cant-alt honor-card-target relative flex h-full flex-col p-5 lg:col-span-5"
             data-honor-card={idx}
             data-reveal
-            style={`--reveal-delay: ${idx * 65}ms`}
+            style={`--reveal-delay: ${(idx + 1) * 65}ms`}
           >
             <div class="flex items-center justify-between gap-2">
               <span
@@ -89,66 +149,46 @@ const honorHighlights = await getAllHonors();
           </article>
         ))
       }
-    </div>
 
-    <div class="mt-10">
-      <div class="folder-card-wrap" data-reveal style="--reveal-delay: 80ms">
-        <span class="folder-tab folder-tab-yellow" aria-hidden="true">
-          <span>NOW // 進行中</span>
-        </span>
+      {
+        honorHighlights.slice(2, 4).map((item, sliceIdx) => {
+          const idx = sliceIdx + 2;
+          return (
+            <article
+              class="aero-panel aero-panel-interactive sharp-cant-alt honor-card-target relative flex h-full flex-col p-5 lg:col-span-6"
+              data-honor-card={idx}
+              data-reveal
+              style={`--reveal-delay: ${(idx + 1) * 65}ms`}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  class={`inline-flex items-center rounded-none border-[1.5px] border-[#0c1033] px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.06em] shadow-[2px_2px_0_#0c1033] ${item.accentClass}`}
+                >
+                  {item.index}
+                </span>
+                <span class="jp-kicker text-[11px] text-[#2b2da8]/75">{item.jpTag}</span>
+              </div>
 
-        <div class="aero-panel flex h-full flex-col bg-white">
-          <div class="retro-window-bar">
-            <span class="font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
-              SYS://EDUCATION_AND_ACTIVE_FOCUS
-            </span>
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span class="window-dot window-dot-indigo"></span>
-              <span class="window-dot window-dot-cyan"></span>
-              <span class="window-dot window-dot-yellow"></span>
-            </div>
-          </div>
-
-          <div class="grid flex-1 grid-cols-1 gap-6 p-6 md:grid-cols-12 md:p-7">
-            <div class="md:col-span-5 md:border-r md:border-[#2b2da8]/15 md:pr-6">
-              <p class="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2b2da8]">
-                EDUCATION // 学歴
-              </p>
-              <h3 class="mt-2.5 font-sans text-lg font-bold text-ink-primary">
-                {educationAndNow.education.degree}
+              <h3 class="mt-4 font-sans text-[15px] font-bold leading-snug text-ink-primary">
+                {item.title}
               </h3>
-              <p class="mt-1 text-sm font-semibold text-[#2b2da8]">
-                {educationAndNow.education.institution}
-              </p>
-              <p class="mt-0.5 font-mono text-[11px] text-ink-muted">
-                {educationAndNow.education.location}
-              </p>
-              <p class="mt-3 text-xs leading-[1.65] text-ink-secondary">
-                {educationAndNow.education.focus}
-              </p>
-            </div>
 
-            <div class="md:col-span-7">
-              <p class="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2b2da8]">
-                CURRENTLY BUILDING // 開発中
+              <p class="mt-2 text-xs leading-[1.6] text-ink-secondary">
+                {item.context}
               </p>
-              <ul class="mt-3 space-y-3">
-                {
-                  educationAndNow.nowBuilding.map((entry) => (
-                    <li class="flex items-start gap-2.5 text-sm leading-[1.6] text-ink-secondary">
-                      <span
-                        class="mt-2 h-2 w-2 shrink-0 -skew-x-[18deg] bg-[#28c4ff]"
-                        aria-hidden="true"
-                      ></span>
-                      <span>{entry}</span>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
+
+              <div class="mt-auto flex items-center justify-between gap-2 pt-4">
+                <span class="font-mono text-[10.5px] font-semibold tracking-[0.06em] text-ink-muted">
+                  {item.year}
+                </span>
+                <span class="honor-roll-badge" data-honor-roll-badge aria-hidden="true">
+                  ★ ROLLED
+                </span>
+              </div>
+            </article>
+          );
+        })
+      }
     </div>
   </div>
 </section>

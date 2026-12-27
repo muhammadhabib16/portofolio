@@ -144,15 +144,22 @@ const TECH_TELEMETRY_MAP: Record<string, TelemetryMeta> = {
     cta: 'OPEN PORTAL',
   },
 };
+const defaultCat = techStackCategories[defaultOpenIdx] ?? techStackCategories[0];
+const defaultFirstTech = defaultCat?.items[0] ?? {
+  name: defaultCat?.shortLabel ?? 'STACK',
+  role: defaultCat?.focus ?? '',
+};
+const defaultFirstMeta = TECH_TELEMETRY_MAP[defaultFirstTech.name] ?? DEFAULT_TELEMETRY;
+const totalTechCount = techStackCategories.reduce((sum, cat) => sum + cat.items.length, 0);
 ---
 
 <section
   id="stack"
   aria-labelledby="stack-heading"
   data-scroll-section
-  class="relative z-10 overflow-x-clip bg-transparent"
+  class="relative z-10 mt-8 overflow-x-clip bg-transparent md:mt-14"
 >
-  <div class="heisei-frame relative z-10 py-16 md:py-24">
+  <div class="heisei-frame relative z-10 py-24 md:py-36">
 
     <svg
       viewBox="0 0 1120 2"
@@ -171,13 +178,14 @@ const TECH_TELEMETRY_MAP: Record<string, TelemetryMeta> = {
       ></line>
     </svg>
 
-    <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
+      <div class="lg:sticky lg:top-28 lg:col-span-5">
+        <div data-section-item="left">
         <div class="mb-3 flex flex-wrap items-center gap-2.5">
           <span class="graphic-stamp">
             <span>TECH</span>
             <span class="opacity-45">//</span>
-            <span>04</span>
+            <span>{String(techStackCategories.length).padStart(2, '0')}</span>
           </span>
           <span class="jp-kicker">技術構成</span>
         </div>
@@ -188,14 +196,69 @@ const TECH_TELEMETRY_MAP: Record<string, TelemetryMeta> = {
         >
           <span class="font-eva-condensed">Technical Stack &amp; Architecture</span>
         </h2>
-      </div>
-      <p class="font-mono text-xs font-medium tracking-[0.06em] text-[#2b2da8]">
-        CLICK FOLDER · INSPECT STACK
-      </p>
-    </div>
+        <p class="mt-3 max-w-[42ch] text-sm leading-[1.65] text-ink-secondary">
+          Pilih domain untuk membuka folder stack dan melihat implementasi nyatanya pada sistem produksi maupun riset.
+        </p>
 
-    <div class="mx-auto max-w-[820px]" data-reveal>
-      <div class="folder-deck" data-folder-deck>
+        <div class="mt-6 grid grid-cols-2 gap-2.5" role="group" aria-label="Tech stack domains">
+          {
+            techStackCategories.map((cat, idx) => (
+              <button
+                type="button"
+                data-folder-index-btn={cat.id}
+                data-active={cat.id === defaultOpenId ? 'true' : 'false'}
+                class="stack-index-btn"
+              >
+                <span class="stack-index-meta">
+                  0{idx + 1} // {cat.jpLabel}
+                </span>
+                <span class="font-sans text-sm font-bold leading-tight">
+                  {cat.shortLabel}
+                </span>
+                <span class="stack-index-sub">{cat.items.length} TOOLS</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="aero-panel mt-6 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(43,45,168,0.16)] pb-2.5 font-mono text-[10px] font-bold tracking-[0.08em]">
+            <span class="inline-flex items-center gap-1.5 text-[#2b2da8]">
+              <span class="folder-telemetry-dot" aria-hidden="true"></span>
+              <span>SYS://ACTIVE_SIGNAL</span>
+            </span>
+            <span class="text-ink-muted">
+              {techStackCategories.length} DOMAINS · {totalTechCount} TOOLS
+            </span>
+          </div>
+
+          <p
+            data-stack-side-tech
+            class="mt-3 font-mono text-sm font-extrabold tracking-[0.06em] text-[#2b2da8]"
+          >
+            {defaultFirstTech.name.toUpperCase()}
+          </p>
+          <p
+            data-stack-side-project
+            class="mt-1 font-mono text-[11px] font-semibold leading-snug tracking-[0.04em] text-ink-secondary"
+          >
+            {defaultFirstMeta.project}
+          </p>
+
+          <a
+            href={defaultFirstMeta.href}
+            data-stack-side-link
+            class="folder-telemetry-cta mt-4 w-fit"
+          >
+            <span data-stack-side-cta>{defaultFirstMeta.cta}</span>
+            <span aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7" data-reveal data-section-item="right">
+        <div class="folder-deck" data-folder-deck>
         {
           techStackCategories.map((cat, idx) => {
             const isOpen = cat.id === defaultOpenId;
@@ -341,6 +404,7 @@ const TECH_TELEMETRY_MAP: Record<string, TelemetryMeta> = {
             );
           })
         }
+        </div>
       </div>
     </div>
   </div>

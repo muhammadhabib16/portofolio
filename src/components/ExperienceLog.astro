@@ -3,16 +3,113 @@ import { getAllExperiences } from '../lib/content';
 
 const experiences = await getAllExperiences();
 
-const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]', 'bg-[#facc15] text-[#0c1033]'] as const;
+const programColors = [
+  'bg-[#28c4ff] text-[#0c1033]',
+  'bg-[#152263] text-white',
+  'bg-[#0f4432] text-[#ecfdf5]',
+] as const;
+
+interface TimelineMeta {
+  yearMark: string;
+  shortOrg: string;
+  shortRole: string;
+  pressingName: string;
+  sideCode: string;
+  obiJp: string;
+  obiInk: string;
+  statusTag: string;
+  armDeg: number;
+  dialDeg: number;
+  accentHex: string;
+  stack: readonly string[];
+  highlights: readonly string[];
+}
+
+const TIMELINE_META: readonly TimelineMeta[] = [
+  {
+    yearMark: '2026',
+    shortOrg: 'LSD LAB',
+    shortRole: 'TEACHING ASSISTANT',
+    pressingName: 'AZURE SKY MARBLE',
+    sideCode: 'PRESS // A-01',
+    obiJp: '研究室',
+    obiInk: '#0c1033',
+    statusTag: 'ACTIVE // LAB',
+    armDeg: 12,
+    dialDeg: -28,
+    accentHex: '#28c4ff',
+    stack: ['Java', 'DSA', 'Web Systems', 'Teaching'],
+    highlights: [
+      'Menyusun modul praktikum & rubrik evaluasi untuk Dasar-Dasar Pemrograman serta Struktur Data dan Algoritma.',
+      'Merawat portal web dan layanan backend internal laboratorium agar siap dipakai lintas angkatan.',
+    ],
+  },
+  {
+    yearMark: '2025',
+    shortOrg: 'NEO TELEMETRI',
+    shortRole: 'MOBILE MENTOR',
+    pressingName: 'DEEP COBALT STAR',
+    sideCode: 'PRESS // B-02',
+    obiJp: '開発団',
+    obiInk: '#ffffff',
+    statusTag: 'MENTOR // OPS',
+    armDeg: 21,
+    dialDeg: 0,
+    accentHex: '#152263',
+    stack: ['Kotlin', 'Flutter', 'Android', 'Leadership'],
+    highlights: [
+      'Membimbing sesi bootcamp mobile dari arsitektur UI dasar hingga praktik pengembangan aplikasi Android.',
+      'Menangani dokumentasi, administrasi kegiatan, dan koordinasi operasional kesekretariatan UKM.',
+    ],
+  },
+  {
+    yearMark: '2026',
+    shortOrg: 'METRO INST.',
+    shortRole: 'WORKSHOP INSTRUCTOR',
+    pressingName: 'EMERALD STUDIO PRESS',
+    sideCode: 'PRESS // C-03',
+    obiJp: '講師録',
+    obiInk: '#ecfdf5',
+    statusTag: 'COHORT // INSTRUCT',
+    armDeg: 30,
+    dialDeg: 28,
+    accentHex: '#0f4432',
+    stack: ['Java', 'HTML/CSS', 'Capstone', 'Code Review'],
+    highlights: [
+      'Memfasilitasi workshop fundamental Java dan HTML/CSS dengan pendekatan studi kasus bertahap.',
+      'Merancang panduan teknis, review kode, dan rubrik penilaian proyek capstone e-commerce cohort.',
+    ],
+  },
+];
+
+const fallbackMeta: TimelineMeta = {
+  yearMark: '2026',
+  shortOrg: 'ARCHIVE',
+  shortRole: 'SOFTWARE LOG',
+  pressingName: 'STANDARD PRESS',
+  sideCode: 'PRESS // 00',
+  obiJp: '記録',
+  obiInk: '#ffffff',
+  statusTag: 'LOG // ENTRY',
+  armDeg: 12,
+  dialDeg: 0,
+  accentHex: '#2b2da8',
+  stack: ['Software', 'Systems'],
+  highlights: ['Kontribusi pengembangan sistem dan pendampingan teknis.'],
+};
+
+const totalStr = String(experiences.length).padStart(2, '0');
+const firstExp = experiences[0];
+const firstMeta = TIMELINE_META[0] ?? fallbackMeta;
 ---
 
 <section
   id="log"
   aria-labelledby="log-heading"
   data-scroll-section
-  class="relative z-10 overflow-x-clip bg-transparent"
+  class="relative z-10 mt-8 overflow-x-clip bg-transparent md:mt-14"
 >
-  <div class="heisei-frame relative z-10 py-16 md:py-24">
+  <div class="heisei-frame relative z-10 py-24 md:py-36">
 
     <svg
       viewBox="0 0 1120 2"
@@ -31,7 +128,7 @@ const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]',
       ></line>
     </svg>
 
-    <div class="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="mb-14 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" data-section-header>
       <div>
         <div class="mb-3 flex flex-wrap items-center gap-2.5">
           <span class="graphic-stamp">
@@ -44,70 +141,506 @@ const programColors = ['bg-[#2b2da8] text-white', 'bg-[#28c4ff] text-[#0c1033]',
         <h2
           id="log-heading"
           data-persona-heading
-          class="mt-2 font-eva-display text-3xl sm:text-[2.65rem]"
+          class="font-eva-display text-3xl sm:text-[2.65rem]"
         >
           <span class="font-eva-condensed">Experience &amp; Community Log</span>
         </h2>
       </div>
       <p class="font-mono text-xs font-semibold tracking-[0.06em] text-[#2b2da8]">
-        {String(experiences.length).padStart(2, '0')} ENTRIES
+        {totalStr} PRESSINGS · SCRATCH, DROP NEEDLE, OR SCROLL
       </p>
     </div>
 
-    <div class="folder-card-wrap" data-reveal>
-      <span class="folder-tab folder-tab-indigo" aria-hidden="true">
-        <span>CATALOGS // LOG</span>
-      </span>
-
-      <div class="aero-panel group">
-        <div class="retro-window-bar">
-          <span class="min-w-0 truncate font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
-            SYS://EXPERIENCE_AND_COMMUNITY
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+      <!-- Left Sticky: Interactive Heisei Collector's Vinyl Turntable Deck (5 cols) -->
+      <div class="lg:sticky lg:top-24 lg:col-span-5">
+        <div class="folder-card-wrap" data-reveal data-section-item="left">
+          <span class="folder-tab folder-tab-cyan" aria-hidden="true">
+            <span data-exp-rpm-tab>DECK // 33⅓ RPM</span>
           </span>
-          <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-            <span class="window-dot window-dot-indigo"></span>
-            <span class="window-dot window-dot-cyan"></span>
-            <span class="window-dot window-dot-yellow"></span>
-          </div>
-        </div>
-
-        <div class="relative divide-y divide-[#2b2da8]/15" data-exp-list>
 
           <div
-            class="exp-focus-rail pointer-events-none hidden md:block"
-            data-exp-rail
-            aria-hidden="true"
-          ></div>
+            class="exp-vinyl-deck"
+            data-exp-vinyl-deck
+            data-active-track="0"
+            data-spinning="true"
+            data-scratching="false"
+            style={`--vinyl-accent: ${firstMeta.accentHex};`}
+          >
+            <!-- Top hardware screws & barcode readout -->
+            <div class="exp-vinyl-topbar">
+              <div class="flex items-center gap-2">
+                <span class="exp-vinyl-bolt" aria-hidden="true"></span>
+                <div class="exp-vinyl-barcode" aria-hidden="true">
+                  <span class="exp-vinyl-barcode-jp">日本製・記録</span>
+                  <span class="exp-vinyl-barcode-bars"></span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="exp-vinyl-led" aria-hidden="true"></span>
+                <span data-exp-telemetry class="exp-vinyl-readout">
+                  TRK 01 / {totalStr} · {firstExp?.period ?? ''}
+                </span>
+                <span class="exp-vinyl-bolt" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Turntable platter + 3 distinct pressing layers + interactive tonearm -->
+            <div class="exp-vinyl-stage">
+              <!-- Top-left pressing edition micro-badge -->
+              <div class="exp-vinyl-stage-tag exp-vinyl-stage-tl" aria-hidden="true">
+                <span class="exp-vinyl-tag-pip"></span>
+                <span data-exp-pressing-name>{firstMeta.pressingName}</span>
+              </div>
+
+              <!-- Bottom-left strobe speed badge -->
+              <div class="exp-vinyl-stage-tag exp-vinyl-stage-bl" aria-hidden="true">
+                <span class="exp-vinyl-strobe"></span>
+                <span data-exp-stage-rpm>33⅓ RPM</span>
+              </div>
+
+              <!-- Bottom-right mini VU equalizer + cue switch -->
+              <div class="exp-vinyl-stage-tag exp-vinyl-stage-br" aria-hidden="true">
+                <div class="exp-vinyl-eq">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+                <span class="opacity-80">CUE</span>
+              </div>
+
+              <div class="exp-vinyl-platter-well">
+                <div
+                  class="exp-vinyl-disc"
+                  data-exp-vinyl-disc
+                  role="application"
+                  aria-label="Interactive vinyl disc. Drag to scratch or click a groove to jump to an experience log."
+                >
+                  <!-- Pressing 0: Azure Sky Marble (LSD LAB — Bright Blue) -->
+                  <div class="exp-pressing-layer" data-pressing-layer="0" aria-hidden="true">
+                    <svg viewBox="0 0 324 324" class="h-full w-full">
+                      <defs>
+                        <radialGradient id="vpMarbleBase" cx="40%" cy="34%" r="68%">
+                          <stop offset="0%" stop-color="#f0f9ff"></stop>
+                          <stop offset="34%" stop-color="#7dd3fc"></stop>
+                          <stop offset="68%" stop-color="#28c4ff"></stop>
+                          <stop offset="100%" stop-color="#0284c7"></stop>
+                        </radialGradient>
+                        <linearGradient id="vpHoloStrip" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.92"></stop>
+                          <stop offset="38%" stop-color="#ffffff" stop-opacity="0.95"></stop>
+                          <stop offset="72%" stop-color="#7dd3fc" stop-opacity="0.9"></stop>
+                          <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.88"></stop>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="162" cy="162" r="162" fill="url(#vpMarbleBase)"></circle>
+                      <path d="M 18 122 C 68 78, 122 146, 178 88 C 228 38, 276 62, 314 114" fill="none" stroke="#ffffff" stroke-width="26" stroke-opacity="0.34" stroke-linecap="round"></path>
+                      <path d="M 12 214 C 74 268, 134 196, 198 256 C 244 298, 290 250, 318 206" fill="none" stroke="#e0f2fe" stroke-width="22" stroke-opacity="0.36" stroke-linecap="round"></path>
+                      <path d="M 48 64 C 98 118, 166 28, 232 96 C 266 130, 296 122, 304 166" fill="none" stroke="#0369a1" stroke-width="18" stroke-opacity="0.22" stroke-linecap="round"></path>
+                      <circle cx="162" cy="162" r="144" fill="none" stroke="#0c1033" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 6"></circle>
+                      <circle cx="162" cy="162" r="118" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2"></circle>
+                      <!-- Crosshair blueprint markers -->
+                      <line x1="162" y1="14" x2="162" y2="54" stroke="#0c1033" stroke-opacity="0.45" stroke-width="1.5"></line>
+                      <line x1="162" y1="270" x2="162" y2="310" stroke="#0c1033" stroke-opacity="0.45" stroke-width="1.5"></line>
+                      <line x1="14" y1="162" x2="54" y2="162" stroke="#ffffff" stroke-opacity="0.72" stroke-width="1.5"></line>
+                      <line x1="270" y1="162" x2="310" y2="162" stroke="#ffffff" stroke-opacity="0.72" stroke-width="1.5"></line>
+                      <!-- Holographic warranty seal sticker -->
+                      <g transform="translate(206 144) rotate(8)">
+                        <rect x="0" y="0" width="76" height="22" rx="2" fill="url(#vpHoloStrip)" stroke="#0c1033" stroke-width="1.2"></rect>
+                        <text x="38" y="14" text-anchor="middle" fill="#0c1033" font-family="monospace" font-size="7.2" font-weight="800" letter-spacing="0.06em">LSD // VERIFIED</text>
+                      </g>
+                      <g transform="translate(38 196) rotate(-18)">
+                        <circle cx="18" cy="18" r="16" fill="none" stroke="#0c1033" stroke-width="1.2" stroke-opacity="0.55"></circle>
+                        <text x="18" y="21" text-anchor="middle" fill="#0c1033" font-family="monospace" font-size="7" font-weight="800">A-01</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Pressing 1: Deep Cobalt Star (NEO TELEMETRI — Deep Dark Blue) -->
+                  <div class="exp-pressing-layer" data-pressing-layer="1" aria-hidden="true">
+                    <svg viewBox="0 0 324 324" class="h-full w-full">
+                      <defs>
+                        <radialGradient id="vpAquaBase" cx="38%" cy="32%" r="68%">
+                          <stop offset="0%" stop-color="#253b8f"></stop>
+                          <stop offset="38%" stop-color="#152263"></stop>
+                          <stop offset="72%" stop-color="#0b133d"></stop>
+                          <stop offset="100%" stop-color="#050922"></stop>
+                        </radialGradient>
+                      </defs>
+                      <circle cx="162" cy="162" r="162" fill="url(#vpAquaBase)"></circle>
+                      <path d="M 42 150 A 120 120 0 0 1 282 150" fill="none" stroke="#60d5ff" stroke-opacity="0.22" stroke-width="18"></path>
+                      <path d="M 70 218 A 104 104 0 0 0 264 196" fill="none" stroke="#3b82f6" stroke-opacity="0.2" stroke-width="14"></path>
+                      <!-- Floating Y2K stars inspired by vinyl ref2.jpg -->
+                      <path d="M 104 62 L 111 81 L 130 88 L 111 95 L 104 114 L 97 95 L 78 88 L 97 81 Z" fill="#60d5ff" fill-opacity="0.88"></path>
+                      <path d="M 228 66 L 233 78 L 245 83 L 233 88 L 228 100 L 223 88 L 211 83 L 223 78 Z" fill="#ffffff" fill-opacity="0.9"></path>
+                      <path d="M 244 218 L 250 232 L 264 238 L 250 244 L 244 258 L 238 244 L 224 238 L 238 232 Z" fill="#60d5ff" fill-opacity="0.78"></path>
+                      <path d="M 88 228 L 92 238 L 102 242 L 92 246 L 88 256 L 84 246 L 74 242 L 84 238 Z" fill="#e0f2fe" fill-opacity="0.86"></path>
+                      <circle cx="162" cy="162" r="138" fill="none" stroke="#60d5ff" stroke-opacity="0.34" stroke-width="1.6"></circle>
+                      <circle cx="162" cy="162" r="108" fill="none" stroke="#93c5fd" stroke-opacity="0.26" stroke-width="1.5" stroke-dasharray="7 5"></circle>
+                      <!-- Technical rating stamp -->
+                      <g transform="translate(212 146) rotate(4)">
+                        <rect x="0" y="0" width="66" height="22" fill="#f0f9ff" stroke="#60d5ff" stroke-width="1.4"></rect>
+                        <rect x="0" y="0" width="16" height="22" fill="#070d2b"></rect>
+                        <text x="8" y="14.5" text-anchor="middle" fill="#60d5ff" font-family="monospace" font-size="9" font-weight="800">U</text>
+                        <text x="41" y="14" text-anchor="middle" fill="#0b133d" font-family="monospace" font-size="6.4" font-weight="800">NEO OPS</text>
+                      </g>
+                      <g transform="translate(46 138) rotate(-8)">
+                        <rect x="0" y="0" width="52" height="18" fill="#0b133d" stroke="#60d5ff" stroke-width="1"></rect>
+                        <text x="26" y="12" text-anchor="middle" fill="#e0f2fe" font-family="monospace" font-size="7" font-weight="800">MOBILE</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Pressing 2: Emerald Studio Press (METRO INST. — #0f4432) -->
+                  <div class="exp-pressing-layer" data-pressing-layer="2" aria-hidden="true">
+                    <svg viewBox="0 0 324 324" class="h-full w-full">
+                      <defs>
+                        <radialGradient id="vpObsidianBase" cx="44%" cy="38%" r="64%">
+                          <stop offset="0%" stop-color="#207557"></stop>
+                          <stop offset="38%" stop-color="#0f4432"></stop>
+                          <stop offset="72%" stop-color="#08291e"></stop>
+                          <stop offset="100%" stop-color="#041710"></stop>
+                        </radialGradient>
+                        <linearGradient id="vpGoldBlade" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"></stop>
+                          <stop offset="44%" stop-color="#6ee7b7" stop-opacity="0.28"></stop>
+                          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.46"></stop>
+                          <stop offset="56%" stop-color="#facc15" stop-opacity="0.26"></stop>
+                          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="162" cy="162" r="162" fill="url(#vpObsidianBase)"></circle>
+                      <polygon points="162,162 12,48 92,0" fill="url(#vpGoldBlade)"></polygon>
+                      <polygon points="162,162 312,276 232,324" fill="url(#vpGoldBlade)"></polygon>
+                      <circle cx="162" cy="162" r="148" fill="none" stroke="#6ee7b7" stroke-opacity="0.38" stroke-width="1.5"></circle>
+                      <circle cx="162" cy="162" r="128" fill="none" stroke="#f8fafc" stroke-opacity="0.18" stroke-width="1"></circle>
+                      <circle cx="162" cy="162" r="96" fill="none" stroke="#facc15" stroke-opacity="0.42" stroke-width="1.2" stroke-dasharray="3 5"></circle>
+                      <circle cx="162" cy="162" r="78" fill="none" stroke="#6ee7b7" stroke-opacity="0.48" stroke-width="1.2"></circle>
+                      <g transform="translate(208 150) rotate(2)">
+                        <rect x="0" y="0" width="70" height="20" fill="#facc15" stroke="#041710" stroke-width="1.2"></rect>
+                        <text x="35" y="13" text-anchor="middle" fill="#041710" font-family="monospace" font-size="6.8" font-weight="800" letter-spacing="0.06em">MASTER C-03</text>
+                      </g>
+                      <g transform="translate(46 150) rotate(-3)">
+                        <rect x="0" y="0" width="54" height="20" fill="#08291e" stroke="#6ee7b7" stroke-width="1.2"></rect>
+                        <text x="27" y="13" text-anchor="middle" fill="#a7f3d0" font-family="monospace" font-size="6.8" font-weight="800">COHORT</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <!-- Physical concentric micro-grooves & specular sheen shared by all pressings -->
+                  <span class="exp-vinyl-grooves" aria-hidden="true"></span>
+                  <span class="exp-vinyl-sheen" aria-hidden="true"></span>
+                  <span class="exp-vinyl-groove-ring is-track-0" aria-hidden="true"></span>
+                  <span class="exp-vinyl-groove-ring is-track-1" aria-hidden="true"></span>
+                  <span class="exp-vinyl-groove-ring is-track-2" aria-hidden="true"></span>
+                </div>
+
+                <!-- Stationary pressed center record label (changes theme per active track) -->
+                <div class="exp-vinyl-label" data-exp-vinyl-label>
+                  <svg viewBox="0 0 120 120" class="exp-vinyl-label-arc" aria-hidden="true">
+                    <defs>
+                      <path
+                        id="expLabelArcPath"
+                        d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                      ></path>
+                    </defs>
+                    <text class="exp-vinyl-label-micro">
+                      <textPath href="#expLabelArcPath" startOffset="4%">
+                        HABIBDEV ARCHIVE · SIDE A · 33⅓ RPM · HI-FI STEREO ·
+                      </textPath>
+                    </text>
+                  </svg>
+
+                  <span class="exp-vinyl-label-num" data-exp-label-num>TRK 01</span>
+                  <span class="exp-vinyl-label-org" data-exp-label-org>{firstMeta.shortOrg}</span>
+                  <span class="exp-vinyl-label-year" data-exp-label-year>{firstMeta.yearMark}</span>
+                  <span class="exp-vinyl-spindle" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <!-- Interactive pivoting tonearm aligned to exact groove radii (r=136, 104, 72) -->
+              <svg
+                viewBox="0 0 420 420"
+                class="exp-vinyl-tonearm-svg"
+                data-exp-tonearm-svg
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="expArmMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#e8f1ff"></stop>
+                    <stop offset="35%" stop-color="#94a3b8"></stop>
+                    <stop offset="62%" stop-color="#f8fbff"></stop>
+                    <stop offset="100%" stop-color="#1e293b"></stop>
+                  </linearGradient>
+                  <filter id="expArmShadow" x="-25%" y="-15%" width="150%" height="140%">
+                    <feDropShadow dx="3" dy="8" stdDeviation="4" flood-color="#0c1033" flood-opacity="0.34" />
+                  </filter>
+                </defs>
+
+                <!-- Static tonearm mount base -->
+                <circle cx="344" cy="76" r="30" class="exp-arm-mount-outer"></circle>
+                <circle cx="344" cy="76" r="22" class="exp-arm-mount-inner"></circle>
+
+                <!-- Rotating arm assembly pivoting precisely at (344, 76) -->
+                <g
+                  data-exp-tonearm
+                  transform={`rotate(${firstMeta.armDeg} 344 76)`}
+                  filter="url(#expArmShadow)"
+                >
+                  <!-- Rear counterweight -->
+                  <rect x="331" y="20" width="26" height="32" rx="4" fill="#18203c" stroke="#0c1033" stroke-width="2"></rect>
+                  <rect x="333" y="28" width="22" height="4" fill="#94a3b8" opacity="0.7"></rect>
+
+                  <!-- Straight brushed metallic tube -->
+                  <rect x="340" y="50" width="8" height="222" rx="2" fill="url(#expArmMetal)" stroke="#0c1033" stroke-width="1.4"></rect>
+
+                  <!-- Gimbal cap -->
+                  <circle cx="344" cy="76" r="14" fill="#0f172a" stroke="#60d5ff" stroke-width="1.4"></circle>
+                  <circle cx="344" cy="76" r="5" fill="#cbd5e1"></circle>
+
+                  <!-- Cueing lever -->
+                  <line x1="354" y1="88" x2="378" y2="114" stroke="#0c1033" stroke-width="4" stroke-linecap="round"></line>
+                  <line x1="354" y1="88" x2="378" y2="114" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"></line>
+
+                  <!-- Interactive draggable headshell & cartridge -->
+                  <g class="exp-arm-handle" data-exp-arm-handle transform="translate(344 282)">
+                    <circle cx="0" cy="4" r="26" fill="transparent"></circle>
+                    <path
+                      d="M -9 -14 L 9 -14 L 11 16 L -11 16 Z"
+                      fill="#0f172a"
+                      stroke="#28c4ff"
+                      stroke-width="1.4"
+                    ></path>
+                    <path
+                      d="M 10 8 L 22 14"
+                      stroke="#0c1033"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                    ></path>
+                    <rect x="-5" y="13" width="10" height="7" fill="#e2e8f0"></rect>
+                    <!-- Active glowing stylus tip precisely at (344, 304) unrotated -->
+                    <circle cx="0" cy="22" r="3.6" class="exp-stylus-tip"></circle>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Tactile bottom deck controls -->
+            <div class="exp-vinyl-controls">
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  data-exp-rpm-toggle
+                  class="exp-vinyl-dial-wrap"
+                  title="Toggle turntable speed (33⅓ / 45 RPM)"
+                  aria-label="Toggle turntable speed between 33 and 45 RPM"
+                >
+                  <span
+                    class="exp-vinyl-dial"
+                    data-exp-dial
+                    style={`transform: rotate(${firstMeta.dialDeg}deg);`}
+                  >
+                    <span class="exp-vinyl-dial-notch"></span>
+                  </span>
+                  <span class="exp-vinyl-dial-label" data-exp-rpm-label>33</span>
+                </button>
+
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select vinyl experience track">
+                  {
+                    experiences.map((exp, idx) => {
+                      const meta = TIMELINE_META[idx] ?? fallbackMeta;
+                      const isActive = idx === 0;
+                      return (
+                        <button
+                          type="button"
+                          data-exp-vinyl-btn={idx}
+                          data-active={isActive ? 'true' : 'false'}
+                          aria-pressed={isActive ? 'true' : 'false'}
+                          title={`${exp.role} — ${exp.organization}`}
+                          class="exp-vinyl-btn"
+                        >
+                          <span>0{idx + 1}</span>
+                          <span class="hidden sm:inline">{meta.shortOrg.split(' ')[0]}</span>
+                        </button>
+                      );
+                    })
+                  }
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-exp-spin-toggle
+                  aria-pressed="true"
+                  class="exp-vinyl-spin-btn"
+                >
+                  <span class="exp-vinyl-spin-dot" aria-hidden="true"></span>
+                  <span data-exp-spin-label>SPIN</span>
+                </button>
+                <span class="exp-vinyl-bolt" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="exp-vinyl-footer">
+              <span class="font-mono text-[9.5px] font-bold tracking-[0.1em] text-[#2b2da8]" data-exp-status-pill>
+                {firstMeta.statusTag}
+              </span>
+              <span class="font-mono text-[9.5px] font-semibold tracking-[0.08em] text-ink-muted">
+                DRAG DISC TO SCRATCH · CLICK GROOVE
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Heisei Vinyl Obi-Strip Floating Track Rows + Exposed Spine (7 cols) -->
+      <div class="lg:col-span-7">
+        <div class="exp-slash-timeline relative flex flex-col gap-9 pl-11 sm:pl-14" data-exp-list>
+          <div class="exp-spine exp-spine-exposed" aria-hidden="true">
+            <span class="exp-spine-track"></span>
+            <span class="exp-spine-progress" data-exp-spine-fill></span>
+            <span class="exp-spine-beacon" data-exp-spine-beacon>
+              <span class="exp-spine-beacon-core"></span>
+            </span>
+          </div>
 
           {
-            experiences.map((item, idx) => (
-              <div
-                data-exp-row
-                class="exp-row persona-exp-row grid grid-cols-1 gap-3 px-5 py-6 md:grid-cols-12 md:gap-6 md:px-7 md:py-7"
-              >
-                <div class="flex flex-wrap items-start gap-2 md:col-span-3 md:flex-col md:pt-0.5">
-                  <span
-                    class={`inline-flex -skew-x-6 items-center rounded-none border-[1.5px] border-[#0c1033] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] shadow-[2px_2px_0_#0c1033] ${programColors[idx % programColors.length]}`}
-                  >
-                    PROGRAM 0{idx + 1}
+            experiences.map((item, idx) => {
+              const meta = TIMELINE_META[idx] ?? fallbackMeta;
+              const isInitiallyExpanded = idx === 0;
+              return (
+                <div
+                  data-exp-row
+                  data-slash-variant={idx}
+                  data-exp-index={idx}
+                  data-exp-period={item.period}
+                  data-exp-arm-deg={meta.armDeg}
+                  data-exp-dial-deg={meta.dialDeg}
+                  data-exp-short-org={meta.shortOrg}
+                  data-exp-pressing={meta.pressingName}
+                  data-exp-year={meta.yearMark}
+                  data-exp-status={meta.statusTag}
+                  data-exp-accent={meta.accentHex}
+                  data-expanded={isInitiallyExpanded ? 'true' : 'false'}
+                  data-passed={idx === 0 ? 'true' : 'false'}
+                  style={`--row-accent: ${meta.accentHex}; --row-ink: ${meta.obiInk};`}
+                  class="exp-row exp-slash-row"
+                  data-reveal
+                  data-section-item="right"
+                >
+                  <span class="exp-spine-node exp-node-circle" data-exp-node aria-hidden="true">
+                    0{idx + 1}
                   </span>
-                  <span class="font-mono text-xs font-semibold tracking-[0.04em] text-[#2b2da8]">
-                    {item.period}
-                  </span>
-                </div>
+                  <span class="exp-node-connector" aria-hidden="true"></span>
 
-                <div class="min-w-0 md:col-span-4">
-                  <h3 class="font-sans text-[15px] font-bold leading-snug text-ink-primary sm:text-base">
-                    {item.role}
-                  </h3>
-                  <p class="mt-1 text-sm font-medium text-ink-muted">{item.organization}</p>
-                </div>
+                  <div class="exp-obi-card">
+                    <div class="exp-obi-inner">
+                      <!-- Left Japanese Vinyl Obi-Strip Band -->
+                      <div class="exp-obi-strip" aria-hidden="true">
+                        <span class="exp-obi-num">0{idx + 1}</span>
+                        <span class="exp-obi-jp">{meta.obiJp} · SIDE A</span>
+                        <span class="exp-obi-minidisc">
+                          <span class="exp-obi-minidisc-hole"></span>
+                        </span>
+                      </div>
 
-                <p class="max-w-[60ch] text-sm leading-[1.65] text-ink-secondary md:col-span-5">
-                  {item.impact}
-                </p>
-              </div>
-            ))
+                      <!-- Main Chamfered Track Body -->
+                      <div class="exp-obi-body">
+                        <span class="exp-obi-halftone" aria-hidden="true"></span>
+                        <span class="exp-year-watermark exp-obi-watermark" aria-hidden="true">
+                          {meta.yearMark}
+                        </span>
+
+                        <button
+                          type="button"
+                          data-exp-toggle
+                          aria-expanded={isInitiallyExpanded ? 'true' : 'false'}
+                          aria-controls={`exp-drawer-${idx}`}
+                          class="exp-row-trigger relative z-[1] block w-full text-left"
+                        >
+                          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-dashed border-[rgba(43,45,168,0.2)]">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="exp-obi-live-pill">
+                                <span class="exp-obi-live-bars" aria-hidden="true">
+                                  <span></span>
+                                  <span></span>
+                                  <span></span>
+                                </span>
+                                <span class="exp-obi-live-on">NOW PLAYING // 再生中</span>
+                                <span class="exp-obi-live-off">STANDBY // 待機</span>
+                              </span>
+
+                              <span
+                                class={`inline-flex -skew-x-6 items-center border-[1.5px] border-[#0c1033] px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.08em] ${programColors[idx % programColors.length]}`}
+                              >
+                                {meta.shortOrg}
+                              </span>
+                            </div>
+
+                            <div class="flex items-center gap-2.5">
+                              <span class="font-mono text-[10.5px] font-bold tracking-[0.05em] text-[#2b2da8] exp-obi-period">
+                                {item.period}
+                              </span>
+                              <span class="exp-chevron shrink-0" aria-hidden="true">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" class="h-3.5 w-3.5">
+                                  <path d="M3.5 6 8 10.5 12.5 6" stroke-linecap="square" />
+                                </svg>
+                              </span>
+                            </div>
+                          </div>
+
+                          <div class="mt-3.5 pr-4">
+                            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                              <h3 class="font-sans text-base font-extrabold leading-snug text-ink-primary sm:text-[1.08rem]">
+                                {item.role}
+                              </h3>
+                              <span class="exp-status-tag">{meta.statusTag}</span>
+                            </div>
+                            <p class="mt-0.5 text-sm font-semibold text-ink-muted">{item.organization}</p>
+                            <p class="mt-2 max-w-[58ch] text-sm leading-[1.65] text-ink-secondary">
+                              {item.impact}
+                            </p>
+                          </div>
+                        </button>
+
+                        <div id={`exp-drawer-${idx}`} class="exp-detail-drawer">
+                          <div class="exp-detail-inner">
+                            <div class="mt-4 grid grid-cols-1 gap-4 border-t border-dashed border-[#2b2da8]/25 pt-4 md:grid-cols-12 md:gap-5">
+                              <div class="md:col-span-8">
+                                <p class="font-mono text-[10px] font-bold tracking-[0.1em] text-[#2b2da8]">
+                                  KEY IMPACT // 成果
+                                </p>
+                                <ul class="mt-2 space-y-1.5 text-xs leading-[1.6] text-ink-secondary">
+                                  {meta.highlights.map((point) => (
+                                    <li class="flex items-start gap-2">
+                                      <span class="exp-obi-diamond mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45" aria-hidden="true"></span>
+                                      <span>{point}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div class="md:col-span-4">
+                                <p class="font-mono text-[10px] font-bold tracking-[0.1em] text-[#2b2da8]">
+                                  FOCUS // 領域
+                                </p>
+                                <div class="mt-2 flex flex-wrap gap-1.5">
+                                  {meta.stack.map((tech) => (
+                                    <span class="exp-stack-chip">{tech}</span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
           }
         </div>
       </div>

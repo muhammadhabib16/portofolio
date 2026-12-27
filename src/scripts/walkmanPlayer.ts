@@ -4,12 +4,66 @@ interface WindowWithWebkitAudio extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
+interface YTPlayerVars {
+  autoplay?: 0 | 1;
+  controls?: 0 | 1;
+  modestbranding?: 0 | 1;
+  rel?: 0 | 1;
+  playsinline?: 0 | 1;
+  enablejsapi?: 0 | 1;
+  origin?: string;
+}
+
+interface YTPlayerStateEvent {
+  data: number;
+}
+
+interface YTPlayerEvents {
+  onReady?: () => void;
+  onStateChange?: (event: YTPlayerStateEvent) => void;
+  onError?: (event: YTPlayerStateEvent) => void;
+}
+
+interface YTPlayerOptions {
+  height?: string | number;
+  width?: string | number;
+  videoId: string;
+  playerVars?: YTPlayerVars;
+  events?: YTPlayerEvents;
+}
+
+interface YTPlayer {
+  loadVideoById: (videoId: string) => void;
+  playVideo: () => void;
+  pauseVideo: () => void;
+  setVolume: (volume: number) => void;
+  destroy: () => void;
+}
+
+interface YTNamespace {
+  Player: new (elementId: string, options: YTPlayerOptions) => YTPlayer;
+  PlayerState?: {
+    ENDED: number;
+    PLAYING: number;
+    PAUSED: number;
+    BUFFERING: number;
+  };
+}
+
+declare global {
+  interface Window {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
 export interface WalkmanTrack {
   id: string;
   title: string;
   lcdTitle: string;
   badge: string;
-  src: string;
+  youtubeId: string;
+  youtubeUrl: string;
 }
 
 export const WALKMAN_CHANGE_EVENT = 'walkman-state-change';
@@ -25,22 +79,40 @@ export const WALKMAN_TRACKS: readonly WalkmanTrack[] = [
     id: 'color-your-night',
     title: 'Color Your Night',
     lcdTitle: 'COLOR YOUR NIGHT',
-    badge: 'P3R · 01/02',
-    src: '/audio/color-your-night.mp3',
+    badge: 'P3R · YT',
+    youtubeId: 'j9Sn1nFGQQ8',
+    youtubeUrl: 'https://www.youtube.com/watch?v=j9Sn1nFGQQ8',
   },
   {
     id: 'sky-full-of-stars',
     title: 'A Sky Full of Stars (P4R Revival)',
     lcdTitle: 'SKY FULL OF STARS',
-    badge: 'P4R · 02/02',
-    src: '/audio/P4R%20A%20Sky%20Full%20of%20Stars%20Revival%20ver.mp3',
+    badge: 'P4R · YT',
+    youtubeId: '2_1fA63-Wkc',
+    youtubeUrl: 'https://www.youtube.com/watch?v=2_1fA63-Wkc',
+  },
+  {
+    id: 'heartbeat-heartbreak',
+    title: 'Heartbeat, Heartbreak',
+    lcdTitle: 'HEARTBEAT HEARTBREAK',
+    badge: 'P4 · YT',
+    youtubeId: 'lKcy4hLvzgI',
+    youtubeUrl: 'https://www.youtube.com/watch?v=lKcy4hLvzgI',
   },
 ] as const;
 
 const TRACK_STORAGE_KEY = 'habibdev_walkman_track';
+const YT_SCRIPT_ID = 'youtube-iframe-api-script';
+const YT_API_URL = 'https://www.youtube.com/iframe_api';
+const YT_LOAD_TIMEOUT_MS = 7000;
+const YT_VOLUME = 48;
+
+const YT_STATE_ENDED = 0;
+const YT_STATE_PLAYING = 1;
+const YT_STATE_PAUSED = 2;
+const YT_STATE_BUFFERING = 3;
 
 const CHORD_PROGRESSION_HZ: readonly (readonly number[])[] = [
-
   [261.63, 329.63, 392.0, 493.88],
   [220.0, 261.63, 329.63, 392.0],
   [293.66, 349.23, 440.0, 523.25],
@@ -48,22 +120,30 @@ const CHORD_PROGRESSION_HZ: readonly (readonly number[])[] = [
 ];
 
 const CHORD_DURATION_MS = 2600;
-const REAL_AUDIO_VOLUME = 0.45;
 const SYNTH_MASTER_GAIN = 0.085;
 
 let initialized = false;
 let isPlaying = false;
+let isBuffering = false;
 let isUsingFallback = false;
 let currentTrackIndex = 0;
 let toastTimer: number | null = null;
+let drawerOpen = false;
+let drawerMinimized = true;
+
+let ytApiPromise: Promise<YTNamespace | null> | null = null;
+let ytPlayer: YTPlayer | null = null;
+let ytPlayerInitPromise: Promise<YTPlayer | null> | null = null;
+let ytReady = false;
+let ytLoadedVideoId = '';
+let playRequestGen = 0;
 
 let audioCtx: AudioContext | null = null;
 let masterGain: GainNode | null = null;
 let analyserNode: AnalyserNode | null = null;
-let mediaSourceNode: MediaElementAudioSourceNode | null = null;
-let connectedMediaEl: HTMLAudioElement | null = null;
 let frequencyData: Uint8Array<ArrayBuffer> | null = null;
 let meterRafId: number | null = null;
+let meterStartMs = 0;
 
 let chordTimerId: number | null = null;
 let chordIndex = 0;
@@ -85,6 +165,14 @@ function showWalkmanToast(message: string): void {
     toastEl.classList.remove('is-visible');
     toastTimer = null;
   }, 3200);
+}
+
+function setDrawerOpen(open: boolean): void {
+  drawerOpen = open;
+  const drawer = document.getElementById('walkman-yt-drawer');
+  if (drawer) {
+    drawer.dataset.open = open ? 'true' : 'false';
+  }
 }
 
 function getAudioContextConstructor(): typeof AudioContext | null {
@@ -114,8 +202,6 @@ function ensureAudioGraph(): AudioContext | null {
       masterGain.connect(analyserNode);
 
       frequencyData = new Uint8Array(new ArrayBuffer(analyserNode.frequencyBinCount));
-      mediaSourceNode = null;
-      connectedMediaEl = null;
     }
 
     if (audioCtx.state === 'suspended') {
@@ -125,23 +211,6 @@ function ensureAudioGraph(): AudioContext | null {
     return audioCtx;
   } catch {
     return null;
-  }
-}
-
-function connectMediaElementOnce(audioEl: HTMLAudioElement): void {
-  if (connectedMediaEl === audioEl && mediaSourceNode) {
-    return;
-  }
-  const ctx = ensureAudioGraph();
-  if (!ctx || !analyserNode) {
-    return;
-  }
-  try {
-    mediaSourceNode = ctx.createMediaElementSource(audioEl);
-    mediaSourceNode.connect(analyserNode);
-    connectedMediaEl = audioEl;
-  } catch {
-
   }
 }
 
@@ -183,24 +252,38 @@ function averageRange(data: Uint8Array, start: number, end: number): number {
 }
 
 function startAudioMeter(): void {
-  if (meterRafId !== null || !isPlaying || document.hidden || !analyserNode || !frequencyData) {
+  if (meterRafId !== null || !isPlaying || document.hidden) {
     return;
   }
+  meterStartMs = performance.now();
 
-  const tickMeter = (): void => {
-    if (!isPlaying || document.hidden || !analyserNode || !frequencyData) {
+  const tickMeter = (now: number): void => {
+    if (!isPlaying || document.hidden) {
       stopAudioMeter();
       return;
     }
 
-    analyserNode.getByteFrequencyData(frequencyData);
+    let rawBass = 0;
+    let rawMid = 0;
+    let rawHigh = 0;
 
-    const gainBoost = isUsingFallback ? 1.85 : 1.15;
-    const rawBass = clamp01(averageRange(frequencyData, 0, 5) * gainBoost);
-    const rawMid = clamp01(averageRange(frequencyData, 5, 14) * gainBoost);
-    const rawHigh = clamp01(averageRange(frequencyData, 14, 28) * (gainBoost * 1.15));
+    if (isUsingFallback && analyserNode && frequencyData) {
+      analyserNode.getByteFrequencyData(frequencyData);
+      const gainBoost = 1.85;
+      rawBass = clamp01(averageRange(frequencyData, 0, 5) * gainBoost);
+      rawMid = clamp01(averageRange(frequencyData, 5, 14) * gainBoost);
+      rawHigh = clamp01(averageRange(frequencyData, 14, 28) * (gainBoost * 1.15));
+    } else {
+      // Smooth ~106 BPM multi-harmonic rhythm pulse (YouTube iframe audio is cross-origin)
+      const t = (now - meterStartMs) / 1000;
+      const beat = t * ((106 / 60) * Math.PI * 2);
+      const kick = Math.pow(Math.max(0, Math.sin(beat * 0.5)), 4);
+      rawBass = clamp01(0.28 + kick * 0.58 + Math.sin(t * 2.1) * 0.08);
+      rawMid = clamp01(0.32 + Math.abs(Math.sin(beat * 0.75 + 0.6)) * 0.44 + Math.cos(t * 3.7) * 0.1);
+      rawHigh = clamp01(0.22 + Math.abs(Math.sin(beat * 1.5 + 1.4)) * 0.5 + Math.sin(t * 5.9) * 0.1);
+    }
+
     const energy = clamp01(rawBass * 0.5 + rawMid * 0.35 + rawHigh * 0.15);
-
     const b1 = clamp01(0.22 + rawBass * 0.78);
     const b2 = clamp01(0.22 + rawMid * 0.78);
     const b3 = clamp01(0.22 + rawHigh * 0.78);
@@ -304,7 +387,7 @@ function readSavedTrackIndex(): number {
       return parsed;
     }
   } catch {
-
+    // Ignore storage access errors
   }
   return 0;
 }
@@ -313,7 +396,7 @@ function saveTrackIndex(index: number): void {
   try {
     window.localStorage.setItem(TRACK_STORAGE_KEY, String(index));
   } catch {
-
+    // Ignore storage access errors
   }
 }
 
@@ -325,20 +408,15 @@ export function getCurrentWalkmanTrackIndex(): number {
   return currentTrackIndex;
 }
 
-function loadTrackSource(audioEl: HTMLAudioElement, track: WalkmanTrack): void {
-  if (audioEl.dataset.trackId === track.id) {
-    return;
-  }
-  audioEl.src = track.src;
-  audioEl.dataset.trackId = track.id;
-  audioEl.load();
-}
-
 function syncWalkmanUI(): void {
   const root = document.getElementById('walkman-player');
   const button = document.getElementById('walkman-toggle');
   const titleEl = document.getElementById('walkman-title');
   const statusEl = document.getElementById('walkman-status');
+  const ytLink = document.getElementById('walkman-yt-link');
+  const drawer = document.getElementById('walkman-yt-drawer');
+  const minBtn = document.getElementById('walkman-yt-minimize');
+  const toggleBar = document.getElementById('walkman-yt-toggle-bar');
   const track = getCurrentWalkmanTrack();
   const trackNum = String(currentTrackIndex + 1).padStart(2, '0');
   const totalTracks = String(WALKMAN_TRACKS.length).padStart(2, '0');
@@ -350,6 +428,20 @@ function syncWalkmanUI(): void {
   if (titleEl) {
     titleEl.textContent = track.lcdTitle;
   }
+  if (ytLink instanceof HTMLAnchorElement) {
+    ytLink.href = track.youtubeUrl;
+  }
+  if (drawer) {
+    drawer.dataset.open = drawerOpen ? 'true' : 'false';
+    drawer.dataset.minimized = drawerMinimized ? 'true' : 'false';
+  }
+  if (minBtn instanceof HTMLButtonElement) {
+    minBtn.textContent = drawerMinimized ? '+' : '−';
+    minBtn.setAttribute('aria-expanded', drawerMinimized ? 'false' : 'true');
+  }
+  if (toggleBar instanceof HTMLButtonElement) {
+    toggleBar.setAttribute('aria-expanded', drawerMinimized ? 'false' : 'true');
+  }
   if (button instanceof HTMLButtonElement) {
     button.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
     button.setAttribute(
@@ -359,7 +451,9 @@ function syncWalkmanUI(): void {
     button.setAttribute('title', `Play / Pause — ${track.title}`);
   }
   if (statusEl) {
-    if (isPlaying) {
+    if (isBuffering) {
+      statusEl.textContent = 'BUFFERING...';
+    } else if (isPlaying) {
       statusEl.textContent = isUsingFallback ? 'SYNTH · 再生中' : `${track.badge} · 再生`;
     } else {
       statusEl.textContent = `TRK ${trackNum}/${totalTracks} · PLAY`;
@@ -377,13 +471,178 @@ function syncWalkmanUI(): void {
   );
 }
 
+function activateFallbackSynth(toastMessage: string): void {
+  setDrawerOpen(false);
+  isBuffering = false;
+  isPlaying = true;
+  isUsingFallback = true;
+  const started = startFallbackSynth();
+  if (!started) {
+    isPlaying = false;
+    isUsingFallback = false;
+    stopAudioMeter();
+    syncWalkmanUI();
+    showWalkmanToast('Audio tidak tersedia');
+    return;
+  }
+  syncWalkmanUI();
+  startAudioMeter();
+  showWalkmanToast(toastMessage);
+}
+
+function loadYouTubeApi(): Promise<YTNamespace | null> {
+  if (window.YT?.Player) {
+    return Promise.resolve(window.YT);
+  }
+  if (ytApiPromise) {
+    return ytApiPromise;
+  }
+
+  ytApiPromise = new Promise<YTNamespace | null>((resolve) => {
+    let settled = false;
+    const finish = (ns: YTNamespace | null): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      window.clearTimeout(timerId);
+      if (!ns) {
+        ytApiPromise = null;
+      }
+      resolve(ns);
+    };
+
+    const timerId = window.setTimeout(() => finish(null), YT_LOAD_TIMEOUT_MS);
+    const previousReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof previousReady === 'function') {
+        previousReady();
+      }
+      finish(window.YT?.Player ? window.YT : null);
+    };
+
+    if (!document.getElementById(YT_SCRIPT_ID)) {
+      const script = document.createElement('script');
+      script.id = YT_SCRIPT_ID;
+      script.src = YT_API_URL;
+      script.async = true;
+      script.onerror = () => finish(null);
+      document.head.appendChild(script);
+    }
+  });
+
+  return ytApiPromise;
+}
+
+function ensureYouTubePlayer(track: WalkmanTrack): Promise<YTPlayer | null> {
+  if (ytPlayer && ytReady) {
+    return Promise.resolve(ytPlayer);
+  }
+  if (ytPlayerInitPromise) {
+    return ytPlayerInitPromise;
+  }
+
+  ytPlayerInitPromise = (async (): Promise<YTPlayer | null> => {
+    const YT = await loadYouTubeApi();
+    if (!YT?.Player) {
+      ytPlayerInitPromise = null;
+      return null;
+    }
+
+    const host = document.getElementById('walkman-yt-host');
+    if (!host) {
+      ytPlayerInitPromise = null;
+      return null;
+    }
+
+    return new Promise<YTPlayer | null>((resolve) => {
+      let settled = false;
+      const finish = (player: YTPlayer | null): void => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        window.clearTimeout(readyTimer);
+        if (!player) {
+          ytPlayerInitPromise = null;
+        }
+        resolve(player);
+      };
+
+      const readyTimer = window.setTimeout(() => finish(null), YT_LOAD_TIMEOUT_MS);
+
+      try {
+        ytLoadedVideoId = track.youtubeId;
+        const player = new YT.Player('walkman-yt-host', {
+          width: '100%',
+          height: '100%',
+          videoId: track.youtubeId,
+          playerVars: {
+            autoplay: 1,
+            controls: 1,
+            modestbranding: 1,
+            rel: 0,
+            playsinline: 1,
+            enablejsapi: 1,
+            origin: window.location.origin,
+          },
+          events: {
+            onReady: () => {
+              ytPlayer = player;
+              ytReady = true;
+              player.setVolume(YT_VOLUME);
+              finish(player);
+            },
+            onStateChange: (event: YTPlayerStateEvent) => {
+              const state = event.data;
+              if (state === YT_STATE_PLAYING) {
+                isPlaying = true;
+                isBuffering = false;
+                isUsingFallback = false;
+                syncWalkmanUI();
+                startAudioMeter();
+              } else if (state === YT_STATE_PAUSED) {
+                isPlaying = false;
+                isBuffering = false;
+                stopAudioMeter();
+                syncWalkmanUI();
+              } else if (state === YT_STATE_BUFFERING) {
+                isBuffering = true;
+                syncWalkmanUI();
+              } else if (state === YT_STATE_ENDED) {
+                void switchWalkmanTrack(1);
+              }
+            },
+            onError: () => {
+              isBuffering = false;
+              const active = getCurrentWalkmanTrack();
+              activateFallbackSynth(`YOUTUBE BLOCKED // DEMO SYNTH · ${active.title}`);
+              finish(null);
+            },
+          },
+        });
+      } catch {
+        finish(null);
+      }
+    });
+  })();
+
+  return ytPlayerInitPromise;
+}
+
 function stopAllPlayback(): void {
-  const audioEl = document.getElementById('walkman-audio');
-  if (audioEl instanceof HTMLAudioElement) {
-    audioEl.pause();
+  playRequestGen += 1;
+  if (ytPlayer && ytReady) {
+    try {
+      ytPlayer.pauseVideo();
+    } catch {
+      // Ignore transient iframe errors
+    }
   }
   stopFallbackSynth();
+  setDrawerOpen(false);
   isPlaying = false;
+  isBuffering = false;
   isUsingFallback = false;
   stopAudioMeter();
   syncWalkmanUI();
@@ -394,51 +653,49 @@ export function isWalkmanPlaying(): boolean {
 }
 
 async function playCurrentTrack(showToast: boolean): Promise<void> {
+  const reqId = ++playRequestGen;
   const track = getCurrentWalkmanTrack();
   const indexLabel = `${String(currentTrackIndex + 1).padStart(2, '0')}/${String(
     WALKMAN_TRACKS.length
   ).padStart(2, '0')}`;
 
   stopFallbackSynth();
+  isUsingFallback = false;
+  isBuffering = true;
+  // Open visible mini-deck before player init per YouTube IFrame API ToS
+  setDrawerOpen(true);
+  syncWalkmanUI();
 
-  const audioEl = document.getElementById('walkman-audio');
-  if (audioEl instanceof HTMLAudioElement) {
-    audioEl.volume = REAL_AUDIO_VOLUME;
-    try {
-      loadTrackSource(audioEl, track);
-      connectMediaElementOnce(audioEl);
-      await audioEl.play();
-      if (audioCtx && audioCtx.state === 'suspended') {
-        void audioCtx.resume();
-      }
-      isPlaying = true;
-      isUsingFallback = false;
-      syncWalkmanUI();
-      startAudioMeter();
-      if (showToast) {
-        showWalkmanToast(`♪ ${indexLabel} // ${track.title.toUpperCase()}`);
-      }
-      return;
-    } catch {
+  const alreadyReady = Boolean(ytPlayer && ytReady);
+  const player = await ensureYouTubePlayer(track);
 
-    }
-  }
-
-  isPlaying = true;
-  isUsingFallback = true;
-  const started = startFallbackSynth();
-  if (!started) {
-    isPlaying = false;
-    isUsingFallback = false;
-    stopAudioMeter();
-    syncWalkmanUI();
-    showWalkmanToast('Simpan MP3 di public/audio/');
+  if (reqId !== playRequestGen) {
     return;
   }
 
-  syncWalkmanUI();
-  startAudioMeter();
-  showWalkmanToast(`DEMO SYNTH // ${track.title}`);
+  if (!player) {
+    activateFallbackSynth(`YOUTUBE BLOCKED // DEMO SYNTH · ${track.title}`);
+    return;
+  }
+
+  try {
+    player.setVolume(YT_VOLUME);
+    if (alreadyReady || ytLoadedVideoId !== track.youtubeId) {
+      if (ytLoadedVideoId !== track.youtubeId) {
+        ytLoadedVideoId = track.youtubeId;
+        player.loadVideoById(track.youtubeId);
+      } else {
+        player.playVideo();
+      }
+    } else {
+      player.playVideo();
+    }
+    if (showToast) {
+      showWalkmanToast(`♪ ${indexLabel} // ${track.title.toUpperCase()}`);
+    }
+  } catch {
+    activateFallbackSynth(`YOUTUBE BLOCKED // DEMO SYNTH · ${track.title}`);
+  }
 }
 
 export async function switchWalkmanTrack(delta: 1 | -1): Promise<void> {
@@ -450,7 +707,7 @@ export async function switchWalkmanTrack(delta: 1 | -1): Promise<void> {
 }
 
 export async function toggleWalkmanPlayback(): Promise<void> {
-  if (isPlaying) {
+  if (isPlaying || isBuffering) {
     stopAllPlayback();
     return;
   }
@@ -471,13 +728,22 @@ function destroyAudioResources(): void {
     window.clearTimeout(toastTimer);
     toastTimer = null;
   }
+  if (ytPlayer) {
+    try {
+      ytPlayer.destroy();
+    } catch {
+      // Ignore iframe destroy errors
+    }
+    ytPlayer = null;
+    ytReady = false;
+    ytPlayerInitPromise = null;
+    ytLoadedVideoId = '';
+  }
   if (audioCtx && audioCtx.state !== 'closed') {
     void audioCtx.close();
     audioCtx = null;
     masterGain = null;
     analyserNode = null;
-    mediaSourceNode = null;
-    connectedMediaEl = null;
     frequencyData = null;
   }
 }
@@ -489,6 +755,21 @@ export function initWalkmanPlayer(): void {
   }
   initialized = true;
   currentTrackIndex = readSavedTrackIndex();
+  drawerMinimized = true;
+
+  const toggleDrawerMinimized = (): void => {
+    drawerMinimized = !drawerMinimized;
+    syncWalkmanUI();
+  };
+
+  const minBtn = document.getElementById('walkman-yt-minimize');
+  if (minBtn instanceof HTMLButtonElement) {
+    minBtn.addEventListener('click', toggleDrawerMinimized);
+  }
+  const toggleBar = document.getElementById('walkman-yt-toggle-bar');
+  if (toggleBar instanceof HTMLButtonElement) {
+    toggleBar.addEventListener('click', toggleDrawerMinimized);
+  }
 
   const button = document.getElementById('walkman-toggle');
   if (button instanceof HTMLButtonElement) {
@@ -507,13 +788,6 @@ export function initWalkmanPlayer(): void {
   const nextBtn = document.getElementById('walkman-next');
   if (nextBtn instanceof HTMLButtonElement) {
     nextBtn.addEventListener('click', () => {
-      void switchWalkmanTrack(1);
-    });
-  }
-
-  const audioEl = document.getElementById('walkman-audio');
-  if (audioEl instanceof HTMLAudioElement) {
-    audioEl.addEventListener('ended', () => {
       void switchWalkmanTrack(1);
     });
   }

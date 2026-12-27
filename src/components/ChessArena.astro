@@ -30,9 +30,9 @@ function isLegalInitialMove(col: number, row: number): boolean {
   aria-labelledby="chess-heading"
   data-scroll-section
   data-current-square={START_ID}
-  class="relative z-10 overflow-x-clip bg-transparent"
+  class="relative z-10 mt-8 overflow-x-clip bg-transparent md:mt-14"
 >
-  <div class="heisei-frame relative z-10 py-16 md:py-20">
+  <div class="heisei-frame relative z-10 py-24 md:py-36">
     <svg
       viewBox="0 0 1120 2"
       preserveAspectRatio="none"
@@ -50,8 +50,8 @@ function isLegalInitialMove(col: number, row: number): boolean {
       ></line>
     </svg>
 
-    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
+      <div class="lg:col-span-4" data-section-item="left">
         <div class="mb-3 flex flex-wrap items-center gap-2.5">
           <span class="graphic-stamp">
             <span>ENDGAME</span>
@@ -67,33 +67,35 @@ function isLegalInitialMove(col: number, row: number): boolean {
         >
           <span class="font-eva-condensed">Your Move</span>
         </h2>
+        <p class="mt-3 max-w-[36ch] text-sm leading-[1.65] text-ink-secondary">
+          Gerakkan kuda dari <strong class="font-mono text-[#2b2da8]">{START_ID}</strong> menuju petak <strong class="font-mono text-[#2b2da8]">★ {TARGET_ID}</strong> menggunakan langkah L yang legal.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-2.5 font-mono text-[11px] font-bold tracking-[0.08em]">
+          <span
+            data-chess-coords
+            class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-3 py-1.5 text-[#2b2da8] shadow-[3px_3px_0_#28c4ff]"
+          >
+            KNIGHT // {START_ID} -&gt; ★ {TARGET_ID}
+          </span>
+          <span
+            data-chess-moves
+            class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-[#0c1033] px-3 py-1.5 text-[#facc15] shadow-[3px_3px_0_#2b2da8]"
+          >
+            MOVES: 00
+          </span>
+          <button
+            type="button"
+            data-chess-reset
+            class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-3 py-1.5 text-[#0c1033] shadow-[3px_3px_0_#facc15] transition-colors hover:bg-[#facc15]"
+          >
+            RESET
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold tracking-[0.08em]">
-        <span
-          data-chess-coords
-          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-2.5 py-1 text-[#2b2da8] shadow-[2px_2px_0_#28c4ff]"
-        >
-          KNIGHT // {START_ID} -&gt; ★ {TARGET_ID}
-        </span>
-        <span
-          data-chess-moves
-          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-[#0c1033] px-2.5 py-1 text-[#facc15] shadow-[2px_2px_0_#2b2da8]"
-        >
-          MOVES: 00
-        </span>
-        <button
-          type="button"
-          data-chess-reset
-          class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-white px-2.5 py-1 text-[#0c1033] shadow-[2px_2px_0_#facc15] transition-colors hover:bg-[#facc15]"
-        >
-          RESET
-        </button>
-      </div>
-    </div>
-
-    <div class="mx-auto w-full max-w-[820px]" data-reveal>
-      <div class="chess-3d-viewport" data-chess-3d-slot>
+      <div class="w-full lg:col-span-8" data-reveal data-section-item="right" data-no-scale>
+        <div class="chess-3d-viewport" data-chess-3d-slot>
           <div class="chess-dom-fallback">
             <div class="chess-board-stage">
               <div class="chess-board-frame" data-chess-board role="grid" aria-label="Interactive 6 by 4 tactical chessboard">
