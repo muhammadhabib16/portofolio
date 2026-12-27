@@ -257,8 +257,8 @@ const totalTechCount = techStackCategories.reduce((sum, cat) => sum + cat.items.
         </div>
       </div>
 
-      <div class="lg:col-span-7" data-reveal data-section-item="right">
-        <div class="folder-deck" data-folder-deck>
+      <div class="lg:col-span-7">
+        <div class="folder-deck" data-folder-deck data-folder-stack-choreo>
         {
           techStackCategories.map((cat, idx) => {
             const isOpen = cat.id === defaultOpenId;

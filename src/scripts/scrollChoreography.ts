@@ -5229,10 +5229,71 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
   const sweepTimelines: (gsap.core.Timeline | null)[] = [];
   const sweepNodes: HTMLElement[] = [];
   const allTargets: HTMLElement[] = [];
+  const allFolderDecks: HTMLElement[] = [];
+  const allFolderSheets: HTMLElement[] = [];
+
+  interface FolderPose {
+    x: number;
+    y: number;
+    rotation: number;
+    rotationX: number;
+    scale: number;
+  }
+
+  const getFolderPose = (
+    idx: number,
+    total: number,
+    mode: "before" | "after" | "land",
+  ): FolderPose => {
+    const xScale = window.innerWidth < 640 ? 0.52 : 1;
+    const sign = idx % 2 === 0 ? -1 : 1;
+
+    if (mode === "land") {
+      return {
+        x: sign * 11 * xScale,
+        y: -14 + idx * 3,
+        rotation: sign * 1.45,
+        rotationX: 0,
+        scale: 1,
+      };
+    }
+
+    if (mode === "after") {
+      return {
+        x: sign * (78 + idx * 10) * xScale,
+        y: -(82 + (total - 1 - idx) * 20),
+        rotation: sign * (5.5 + idx * 0.6),
+        rotationX: 12,
+        scale: 0.92,
+      };
+    }
+
+    const beforePresets: readonly FolderPose[] = [
+      { x: -108 * xScale, y: -128, rotation: -8.5, rotationX: 16, scale: 0.9 },
+      { x: 116 * xScale, y: -76, rotation: 7.4, rotationX: 13, scale: 0.92 },
+      { x: -92 * xScale, y: -24, rotation: -6, rotationX: 10, scale: 0.94 },
+      { x: 96 * xScale, y: 118, rotation: 5.8, rotationX: -10, scale: 0.92 },
+    ];
+    return (
+      beforePresets[idx] ?? {
+        x: sign * 96 * xScale,
+        y: -80 + idx * 42,
+        rotation: sign * 6.5,
+        rotationX: 10,
+        scale: 0.92,
+      }
+    );
+  };
 
   for (const section of sections) {
     const noExit = section.dataset.sectionNoExit === "true";
     const headerEl = section.querySelector<HTMLElement>("[data-section-header]");
+    const folderDeck = section.querySelector<HTMLElement>(
+      "[data-folder-deck][data-folder-stack-choreo]",
+    );
+    const folderSheets = folderDeck
+      ? Array.from(folderDeck.querySelectorAll<HTMLElement>("[data-folder-sheet]"))
+      : [];
     const rawCandidates = Array.from(
       section.querySelectorAll<HTMLElement>(
         "[data-section-item], [data-reveal], [data-persona-heading]",
@@ -5254,7 +5315,7 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
     }
 
     const targets: HTMLElement[] = headerEl ? [headerEl, ...items] : items;
-    if (targets.length === 0) {
+    if (targets.length === 0 && folderSheets.length === 0) {
       continue;
     }
 
@@ -5267,6 +5328,10 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
 
     const offsets = targets.map((el, idx) => getTargetOffsets(el, idx));
     allTargets.push(...targets);
+    if (folderDeck && folderSheets.length > 0) {
+      allFolderDecks.push(folderDeck);
+      allFolderSheets.push(...folderSheets);
+    }
 
     const slotIdx = activeTimelines.length;
     activeTimelines.push(null);
@@ -5349,6 +5414,21 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
           });
         }
       }
+
+      if (folderDeck && folderSheets.length > 0) {
+        if (state === "in") {
+          delete folderDeck.dataset.stackAnimating;
+          gsap.set(folderSheets, { opacity: 1, clearProps: "transform" });
+        } else {
+          folderDeck.dataset.stackAnimating = "true";
+          for (let i = 0; i < folderSheets.length; i++) {
+            const sheet = folderSheets[i];
+            if (!sheet) continue;
+            const pose = getFolderPose(i, folderSheets.length, state);
+            gsap.set(sheet, { ...pose, opacity: 0 });
+          }
+        }
+      }
     };
 
     const playEnter = (fromTop: boolean): void => {
@@ -5360,10 +5440,31 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
       section.dataset.sectionState = "in";
       fireSweep(!fromTop, false);
 
+      const hasFolderStack = Boolean(folderDeck && folderSheets.length > 0);
+      const openTiles = hasFolderStack && folderDeck
+        ? Array.from(
+            folderDeck.querySelectorAll<HTMLElement>(
+              '[data-folder-sheet][data-open="true"] [data-tech-tile]',
+            ),
+          )
+        : [];
+      if (hasFolderStack && folderDeck) {
+        folderDeck.dataset.stackAnimating = "true";
+      }
+
       const tl = gsap.timeline({
         defaults: { overwrite: "auto" },
         onComplete: () => {
-          gsap.set(targets, { clearProps: "transform,filter" });
+          if (targets.length > 0) {
+            gsap.set(targets, { clearProps: "transform,filter" });
+          }
+          if (hasFolderStack && folderDeck) {
+            delete folderDeck.dataset.stackAnimating;
+            gsap.set(folderSheets, { clearProps: "transform" });
+          }
+          if (openTiles.length > 0) {
+            gsap.set(openTiles, { clearProps: "transform,opacity" });
+          }
           if (activeTimelines[slotIdx] === tl) {
             activeTimelines[slotIdx] = null;
           }
@@ -5396,6 +5497,68 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
           i * step,
         );
       }
+
+      if (hasFolderStack && folderDeck) {
+        const total = folderSheets.length;
+        const dropStart = 0.08;
+        const dropStep = 0.115;
+
+        // Beat A: back-to-front loose drop onto the stack
+        for (let i = 0; i < total; i++) {
+          const sheet = folderSheets[i];
+          if (!sheet) continue;
+          const land = getFolderPose(i, total, "land");
+          tl.to(
+            sheet,
+            {
+              opacity: 1,
+              x: land.x,
+              y: land.y,
+              rotation: land.rotation,
+              rotationX: 0,
+              scale: 1,
+              duration: 0.56,
+              ease: "power3.out",
+            },
+            dropStart + i * dropStep,
+          );
+        }
+
+        // Beat B: desk-tap align ("tersusun rapi")
+        const alignStart = dropStart + (total - 1) * dropStep + 0.34;
+        for (let i = 0; i < total; i++) {
+          const sheet = folderSheets[i];
+          if (!sheet) continue;
+          tl.to(
+            sheet,
+            {
+              x: 0,
+              y: 0,
+              rotation: 0,
+              rotationX: 0,
+              scale: 1,
+              duration: 0.36,
+              ease: "back.out(1.75)",
+            },
+            alignStart + i * 0.03,
+          );
+        }
+
+        if (openTiles.length > 0) {
+          tl.fromTo(
+            openTiles,
+            { y: 12, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.36,
+              stagger: 0.03,
+              ease: "power2.out",
+            },
+            alignStart + 0.06,
+          );
+        }
+      }
     };
 
     const playLeave = (direction: "up" | "down"): void => {
@@ -5410,6 +5573,11 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
       currentState = nextState;
       section.dataset.sectionState = nextState;
       fireSweep(direction === "up", true);
+
+      const hasFolderStack = Boolean(folderDeck && folderSheets.length > 0);
+      if (hasFolderStack && folderDeck) {
+        folderDeck.dataset.stackAnimating = "true";
+      }
 
       const tl = gsap.timeline({
         defaults: { overwrite: "auto" },
@@ -5448,6 +5616,29 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
           },
           i * 0.045,
         );
+      }
+
+      if (hasFolderStack && folderDeck) {
+        const total = folderSheets.length;
+        const poseMode: "after" | "before" =
+          direction === "up" ? "after" : "before";
+        // Peel/fan apart front-to-back
+        for (let step = 0; step < total; step++) {
+          const sheetIdx = total - 1 - step;
+          const sheet = folderSheets[sheetIdx];
+          if (!sheet) continue;
+          const pose = getFolderPose(sheetIdx, total, poseMode);
+          tl.to(
+            sheet,
+            {
+              ...pose,
+              opacity: 0,
+              duration,
+              ease,
+            },
+            step * 0.045,
+          );
+        }
       }
     };
 
@@ -5491,6 +5682,16 @@ function setupSectionTransitions(sections: readonly HTMLElement[]): () => void {
     }
     if (allTargets.length > 0) {
       gsap.set(allTargets, { clearProps: "transform,opacity,filter" });
+    }
+    for (const deck of allFolderDecks) {
+      delete deck.dataset.stackAnimating;
+      const tiles = deck.querySelectorAll<HTMLElement>("[data-tech-tile]");
+      if (tiles.length > 0) {
+        gsap.set(tiles, { clearProps: "transform,opacity" });
+      }
+    }
+    if (allFolderSheets.length > 0) {
+      gsap.set(allFolderSheets, { clearProps: "transform,opacity" });
     }
     for (const section of sections) {
       delete section.dataset.sectionState;
