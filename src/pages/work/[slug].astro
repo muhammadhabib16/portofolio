@@ -18,6 +18,8 @@ export async function getStaticPaths() {
     params: { slug: project.slug },
     props: {
       project,
+      orderNumber: index + 1,
+      totalProjects: projects.length,
       prevProject: index > 0 ? projects[index - 1] : null,
       nextProject: index < projects.length - 1 ? projects[index + 1] : null,
     },
@@ -26,15 +28,20 @@ export async function getStaticPaths() {
 
 interface Props {
   project: ProjectEntryItem;
+  orderNumber: number;
+  totalProjects: number;
   prevProject: ProjectEntryItem | null;
   nextProject: ProjectEntryItem | null;
 }
 
-const { project, prevProject, nextProject } = Astro.props;
+const { project, orderNumber, totalProjects, prevProject, nextProject } = Astro.props;
 const { Content } = await render(project.entry);
 const hasMdxBody = Boolean(project.entry.body?.trim());
 
-const bannerBySlug: Record<string, { src: ImageMetadata; alt: string }> = {
+const orderPad = String(orderNumber).padStart(2, '0');
+const totalPad = String(totalProjects).padStart(2, '0');
+
+const bannerBySlug: Record<string, { src: ImageMetadata; alt: string; isLiveUi?: boolean }> = {
   siagapadang: {
     src: artSiagaPadang,
     alt: 'Flat 2D top-down Swiss-Japanese risograph coastal topographic map showing cobalt halftone ocean contours, geometric city blocks, elevation rings, and a green safe-zone marker',
@@ -46,18 +53,47 @@ const bannerBySlug: Record<string, { src: ImageMetadata; alt: string }> = {
   facultyware: {
     src: uiFacultyware,
     alt: 'Tampilan antarmuka pengajuan lembur pada sistem informasi kepegawaian Facultyware',
+    isLiveUi: true,
   },
   'analisis-sentimen-mbg': {
     src: uiSentimenMbg,
     alt: 'Dashboard live Analisis Sentimen MBG menampilkan KPI 11.531 komentar, tren harian, dan komposisi sentimen',
+    isLiveUi: true,
   },
   ecomrank: {
     src: uiEcomRank,
     alt: 'Halaman autentikasi live EcomRank Sistem Penunjang Keputusan E-Commerce Fashion metode SAW',
+    isLiveUi: true,
   },
 };
 
 const bannerAsset = bannerBySlug[project.slug];
+
+const previewTabLabel = project.previewImage
+  ? 'PREVIEW // LIVE_UI'
+  : project.slug === 'eva'
+    ? 'HARDWARE // PLATE'
+    : bannerAsset?.isLiveUi
+      ? 'PREVIEW // SYSTEM_UI'
+      : bannerAsset
+        ? 'VISUAL // PLATE'
+        : 'BLUEPRINT // SYSTEM';
+
+const previewStatusLabel = project.previewImage || bannerAsset?.isLiveUi
+  ? 'LIVE INTERFACE // 実稼働'
+  : project.slug === 'eva'
+    ? 'LOCAL DESKTOP ENGINE // 実機'
+    : bannerAsset
+      ? 'VISUAL ARCHIVE // 記録'
+      : 'SYSTEM TELEMETRY // 構成';
+
+const previewTabClass = project.previewImage || bannerAsset?.isLiveUi
+  ? 'folder-tab-cyan'
+  : project.slug === 'eva'
+    ? 'folder-tab-green'
+    : bannerAsset
+      ? 'folder-tab-indigo'
+      : 'folder-tab-yellow';
 ---
 
 <BaseLayout
@@ -65,272 +101,549 @@ const bannerAsset = bannerBySlug[project.slug];
   description={project.summary}
   routeMode="detail"
 >
-  <section class="relative z-10 overflow-x-clip bg-transparent">
-    <div class="heisei-frame pb-12 pt-10 md:pb-16 md:pt-14">
+  <!-- Stage 1: Editorial Hero Showcase -->
+  <section data-detail-hero class="relative z-10 overflow-x-clip bg-transparent">
+    <div class="heisei-frame pb-14 pt-10 md:pb-20 md:pt-14">
 
-      <div class="mb-8" data-reveal style="--reveal-delay: 0ms">
-        <a
-          href="/#work"
-          class="inline-flex items-center gap-2 rounded-full border border-[rgba(148,174,204,0.48)] bg-[rgba(255,255,255,0.68)] px-3.5 py-1.5 font-mono text-xs tracking-[0.04em] text-ink-secondary shadow-[inset_0_1px_0_rgba(255,255,255,0.92)] transition-all hover:border-[rgba(29,91,255,0.42)] hover:text-cobalt"
-        >
-          <span aria-hidden="true">&lt;-</span>
-          <span>RETURN://HOME</span>
-        </a>
+      <!-- Top Utility Bar -->
+      <div
+        class="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[rgba(43,45,168,0.16)] pb-5"
+        data-reveal
+        style="--reveal-delay: 0ms"
+      >
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/#work" class="work-detail-back-btn">
+            <span aria-hidden="true">&lt;-</span>
+            <span>RETURN://WORK</span>
+          </a>
+          <span class="hidden font-mono text-[11px] font-medium tracking-[0.08em] text-ink-muted sm:inline">
+            ARCHIVE // WORK // {project.circledIndex}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.08em]">
+          <span class="border-[1.5px] border-[#0c1033] bg-[#0c1033] px-2.5 py-1 text-[#facc15] shadow-[2px_2px_0_#28c4ff]">
+            CASE {orderPad} / {totalPad}
+          </span>
+          {prevProject && (
+            <a
+              href={`/work/${prevProject.slug}`}
+              class="work-detail-pager-btn"
+              title={`Previous: ${prevProject.title}`}
+              aria-label={`Previous project: ${prevProject.title}`}
+            >
+              &lt; PREV
+            </a>
+          )}
+          {nextProject && (
+            <a
+              href={`/work/${nextProject.slug}`}
+              class="work-detail-pager-btn"
+              title={`Next: ${nextProject.title}`}
+              aria-label={`Next project: ${nextProject.title}`}
+            >
+              NEXT &gt;
+            </a>
+          )}
+        </div>
       </div>
 
-      <div class="folder-card-wrap" data-reveal style="--reveal-delay: 75ms">
-        <span class="folder-tab folder-tab-indigo" aria-hidden="true">
-          <span>CASE_LOG // {project.circledIndex}</span>
-        </span>
-        <article class="aero-panel group">
-          <div class="retro-window-bar">
-            <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
-              <span class="shrink-0">{project.circledIndex}</span>
-              <span class="truncate">{project.index}</span>
+      <!-- 12-Col Asymmetric Hero Split -->
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <!-- Left: Editorial Header -->
+        <div class="lg:col-span-5">
+          <div class="flex flex-wrap items-center gap-2.5" data-reveal style="--reveal-delay: 40ms">
+            <span class="graphic-stamp">
+              <span>CASE</span>
+              <span class="opacity-45">//</span>
+              <span>{orderPad}</span>
             </span>
-            <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-              <span class="window-dot window-dot-indigo"></span>
-              <span class="window-dot window-dot-cyan"></span>
-              <span class="window-dot window-dot-yellow"></span>
-            </div>
+            <span class="jp-kicker">制作詳細</span>
+            <span class="inline-flex items-center border-[1.5px] border-[#0c1033] bg-[#2b2da8] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-white shadow-[2px_2px_0_#facc15]">
+              {project.badge}
+            </span>
+            <span class="font-mono text-[11px] font-semibold text-ink-muted">
+              {project.year}
+            </span>
           </div>
 
-        {
-          project.previewImage ? (
-            <div class="px-6 pt-6 md:px-10 md:pt-10">
-              <div class="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-[12px] border-[1.5px] border-[#2b2da8]/24 bg-[#eef2ff]">
-                <img
-                  src={project.previewImage}
-                  alt={`Tampilan sistem ${project.title}`}
-                  class="h-full w-full object-cover object-top"
-                />
-                <span
-                  aria-hidden="true"
-                  class="absolute bottom-3 left-3 rounded bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#facc15]"
+          <h1
+            data-persona-heading
+            class="mt-5 font-eva-display text-3xl leading-[1.06] sm:text-4xl lg:text-[3.05rem]"
+          >
+            <span class="font-eva-condensed">{project.title}</span>
+          </h1>
+
+          <div
+            class="mt-4 flex items-center gap-2"
+            aria-hidden="true"
+            data-reveal
+            style="--reveal-delay: 90ms"
+          >
+            <span class="h-2 w-16 -skew-x-[18deg] bg-[#2b2da8]"></span>
+            <span class="h-2 w-7 -skew-x-[18deg] bg-[#28c4ff]"></span>
+            <span class="h-2 w-3 -skew-x-[18deg] bg-[#facc15]"></span>
+          </div>
+
+          <p
+            class="mt-5 max-w-[54ch] text-[15.5px] leading-[1.74] text-ink-secondary"
+            data-reveal
+            style="--reveal-delay: 130ms"
+          >
+            {project.summary}
+          </p>
+
+          <ul
+            class="mt-6 flex flex-wrap items-center gap-2"
+            aria-label="Architecture stack"
+            data-reveal
+            style="--reveal-delay: 170ms"
+          >
+            {project.tags.map((tag) => (
+              <li class="mono-chip">{tag}</li>
+            ))}
+          </ul>
+
+          {(project.liveUrl || project.repoUrl) && (
+            <div
+              class="mt-7 flex flex-wrap items-center gap-3"
+              data-reveal
+              style="--reveal-delay: 210ms"
+            >
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-magnetic
+                  class="aero-btn aero-btn-primary !min-h-[42px] !px-5 !text-xs font-mono"
                 >
-                  {project.index}
-                </span>
-              </div>
-            </div>
-          ) : project.slug === 'eva' ? (
-            <div class="px-6 pt-6 md:px-10 md:pt-10">
-              <div class="relative aspect-[16/9] max-h-[380px] w-full overflow-hidden rounded-[12px] border-[1.5px] border-[#2b2da8]/24 bg-[#f5f7ff]">
-                <EvaHardwarePlate className="h-full w-full" />
-                <span
-                  aria-hidden="true"
-                  class="absolute bottom-3 left-3 rounded bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#facc15]"
+                  <span>Live Deployment</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-magnetic
+                  class="aero-btn aero-btn-secondary !min-h-[42px] !px-5 !text-xs font-mono"
                 >
-                  {project.index}
-                </span>
-              </div>
-            </div>
-          ) : (
-            bannerAsset && (
-              <div class="px-6 pt-6 md:px-10 md:pt-10">
-                <div class="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-[12px] border-[1.5px] border-[#2b2da8]/24 bg-[#eef2ff]">
-                  <Image
-                    src={bannerAsset.src}
-                    widths={[640, 1080]}
-                    sizes="(max-width: 768px) 100vw, 960px"
-                    format="webp"
-                    quality={90}
-                    alt={bannerAsset.alt}
-                    loading="eager"
-                    decoding="async"
-                    class="h-full w-full object-cover object-top"
-                  />
-                  <span
-                    aria-hidden="true"
-                    class="absolute bottom-3 left-3 rounded bg-[#2b2da8] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-white shadow-[2px_2px_0_#facc15]"
-                  >
-                    {project.index}
-                  </span>
-                </div>
-              </div>
-            )
-          )
-        }
-
-        <div class="p-6 md:p-10">
-          <header class="border-b border-[rgba(148,174,204,0.34)] pb-8">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs">
-              <span class="inline-flex items-center rounded-full border border-[rgba(29,91,255,0.2)] bg-[rgba(29,91,255,0.06)] px-2.5 py-0.5 text-cobalt">
-                {project.badge}
-              </span>
-              <span class="text-ink-muted" aria-hidden="true">/</span>
-              <span class="text-ink-muted">{project.year}</span>
-            </div>
-
-            <h1 class="mt-4 font-eva-display text-3xl sm:text-4xl md:text-[2.75rem]">
-              <span class="font-eva-condensed">{project.title}</span>
-            </h1>
-
-            <p class="mt-4 max-w-[66ch] text-[15px] leading-[1.68] text-ink-secondary sm:text-base">
-              {project.summary}
-            </p>
-
-            <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <ul class="flex flex-wrap items-center gap-2" aria-label="Architecture stack">
-                {project.tags.map((tag) => (
-                  <li class="mono-chip">{tag}</li>
-                ))}
-              </ul>
-
-              <div class="flex flex-wrap items-center gap-3">
-                {
-                  project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="aero-btn aero-btn-secondary !min-h-[38px] !px-4 !text-xs font-mono"
-                    >
-                      <span>Source / Profile</span>
-                      <span aria-hidden="true">&#8599;</span>
-                    </a>
-                  )
-                }
-                {
-                  project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="aero-btn aero-btn-primary !min-h-[38px] !px-4 !text-xs font-mono"
-                    >
-                      <span>Live Deployment</span>
-                      <span aria-hidden="true">&#8599;</span>
-                    </a>
-                  )
-                }
-              </div>
-            </div>
-          </header>
-
-          <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
-            <div class="space-y-8 md:col-span-8">
-              <div>
-                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
-                  01 // CONTEXT &amp; PROBLEM
-                </p>
-                <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-ink-secondary">
-                  {project.caseStudy.contextProblem}
-                </p>
-              </div>
-
-              <div>
-                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
-                  02 // APPROACH &amp; ARCHITECTURE
-                </p>
-                <p class="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-ink-secondary">
-                  {project.caseStudy.approachArchitecture}
-                </p>
-                <ProjectArchitectureDiagram slug={project.slug} />
-              </div>
-
-              <div>
-                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
-                  03 // KEY OUTCOMES &amp; TECHNICAL HIGHLIGHTS
-                </p>
-                <ul class="mt-3 space-y-3">
-                  {
-                    project.caseStudy.highlights.map((item) => (
-                      <li class="flex items-start gap-3 text-[15px] leading-[1.65] text-ink-secondary">
-                        <span
-                          class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-aqua"
-                          aria-hidden="true"
-                        ></span>
-                        <span>{item}</span>
-                      </li>
-                    ))
-                  }
-                </ul>
-              </div>
-
-              {hasMdxBody && (
-                <div class="heisei-mdx-prose border-t border-[rgba(43,45,168,0.18)] pt-8">
-                  <Content />
-                </div>
+                  <span>Source / GitHub</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
               )}
             </div>
+          )}
+        </div>
 
-            <aside class="space-y-6 md:col-span-4 md:border-l md:border-[rgba(148,174,204,0.34)] md:pl-8">
-              <div>
-                <p class="font-mono text-[11px] font-medium tracking-[0.08em] text-cobalt">
-                  {project.caseStudy.roleLabel.toUpperCase()}
-                </p>
-                <p class="mt-2.5 text-sm leading-[1.65] text-ink-secondary">
+        <!-- Right: Framed Visual Showcase -->
+        <div class="lg:col-span-7" data-reveal style="--reveal-delay: 120ms">
+          <div class="folder-card-wrap">
+            <span class={`folder-tab ${previewTabClass}`} aria-hidden="true">
+              <span>{previewTabLabel}</span>
+            </span>
+
+            <div class="aero-panel">
+              <div class="retro-window-bar">
+                <span class="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+                  <span class="shrink-0">{project.circledIndex}</span>
+                  <span class="truncate">{project.index}</span>
+                </span>
+                <div class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                  <span class="window-dot window-dot-indigo"></span>
+                  <span class="window-dot window-dot-cyan"></span>
+                  <span class="window-dot window-dot-yellow"></span>
+                </div>
+              </div>
+
+              <div class="p-3 sm:p-4">
+                {project.previewImage ? (
+                  <div class="work-detail-visual-stage relative aspect-[16/10] w-full overflow-hidden">
+                    <img
+                      src={project.previewImage}
+                      alt={`Tampilan sistem ${project.title}`}
+                      class="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                ) : project.slug === 'eva' ? (
+                  <div class="work-detail-visual-stage relative aspect-[16/10] w-full overflow-hidden">
+                    <EvaHardwarePlate className="h-full w-full" />
+                  </div>
+                ) : bannerAsset ? (
+                  <div class="work-detail-visual-stage relative aspect-[16/10] w-full overflow-hidden">
+                    <Image
+                      src={bannerAsset.src}
+                      widths={[640, 1080]}
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      format="webp"
+                      quality={90}
+                      alt={bannerAsset.alt}
+                      loading="eager"
+                      decoding="async"
+                      class="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                ) : (
+                  <div class="work-detail-blueprint-stage relative aspect-[16/10] w-full overflow-hidden p-5 sm:p-7">
+                    <div class="relative z-10 flex h-full flex-col justify-between gap-4">
+                      <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <span class="inline-flex items-center gap-1.5 border border-[#0c1033] bg-[#facc15] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] text-[#0c1033] shadow-[2px_2px_0_#0c1033]">
+                            SYSTEM DOSSIER
+                          </span>
+                          <p class="mt-3 font-eva-display text-2xl leading-tight sm:text-3xl">
+                            <span class="font-eva-condensed">{project.title}</span>
+                          </p>
+                          <p class="mt-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                            {project.index}
+                          </p>
+                        </div>
+
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[#0c1033] bg-[#2b2da8] font-mono text-lg font-bold text-[#facc15] shadow-[3px_3px_0_#28c4ff]">
+                          {project.circledIndex}
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                        {project.tags.slice(0, 6).map((tag, idx) => (
+                          <div class="work-detail-bp-node">
+                            <span class="font-mono text-[9.5px] font-bold tracking-[0.08em] opacity-65">
+                              NODE 0{idx + 1}
+                            </span>
+                            <span class="mt-0.5 truncate font-mono text-xs font-bold">
+                              {tag}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[#2b2da8]/30 pt-3 font-mono text-[10.5px] font-semibold tracking-[0.06em] text-ink-muted">
+                        <span>{project.caseStudy.highlights.length} KEY HIGHLIGHTS</span>
+                        <span>YEAR // {project.year}</span>
+                        <span>FLOW BELOW &darr;</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div class="work-detail-caption-bar flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 font-mono text-[10.5px] font-semibold tracking-[0.06em]">
+                <span class="truncate text-[#2b2da8]">{project.index}</span>
+                <span class="shrink-0 text-ink-muted">{previewStatusLabel}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage 2: Technical Case Study Dossier (8:4 Sticky Split) -->
+  <section
+    id="work-detail-dossier"
+    aria-labelledby="dossier-heading"
+    data-scroll-section
+    class="relative z-10 mt-6 overflow-x-clip bg-transparent md:mt-10"
+  >
+    <div class="heisei-frame relative z-10 py-16 md:py-24">
+      <svg
+        viewBox="0 0 1120 2"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+      >
+        <line
+          data-heisei-hairline
+          x1="0"
+          y1="1"
+          x2="1120"
+          y2="1"
+          stroke="rgba(43, 45, 168, 0.32)"
+          stroke-width="1"
+        ></line>
+      </svg>
+
+      <div
+        class="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+        data-section-header
+      >
+        <div>
+          <div class="mb-3 flex flex-wrap items-center gap-2.5">
+            <span class="graphic-stamp">
+              <span>DOSSIER</span>
+              <span class="opacity-45">//</span>
+              <span>SPEC</span>
+            </span>
+            <span class="jp-kicker">詳細記録</span>
+          </div>
+          <h2 id="dossier-heading" class="font-eva-display text-3xl sm:text-[2.45rem]">
+            <span class="font-eva-condensed">Technical Case Study</span>
+          </h2>
+        </div>
+        <p class="font-mono text-xs font-medium tracking-[0.06em] text-[#2b2da8]">
+          CONTEXT · ARCHITECTURE · OUTCOMES
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+        <!-- Left Main Column (8 cols) -->
+        <div class="space-y-8 lg:col-span-8">
+          <!-- Panel 01: Context & Problem -->
+          <article class="aero-panel" data-reveal data-section-item="left">
+            <div class="retro-window-bar">
+              <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                01 // CONTEXT_&amp;_PROBLEM
+              </span>
+              <span class="font-display text-[10.5px] font-bold tracking-[0.12em] text-ink-muted">
+                課題背景
+              </span>
+            </div>
+            <div class="flex items-stretch gap-4 p-6 md:p-8">
+              <span class="prismatic-sliver shrink-0" aria-hidden="true"></span>
+              <p class="max-w-[66ch] text-[15.5px] leading-[1.78] text-ink-secondary">
+                {project.caseStudy.contextProblem}
+              </p>
+            </div>
+          </article>
+
+          <!-- Panel 02: Approach & Architecture -->
+          <article class="aero-panel" data-reveal data-section-item="left">
+            <div class="retro-window-bar">
+              <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                02 // APPROACH_&amp;_ARCHITECTURE
+              </span>
+              <span class="font-display text-[10.5px] font-bold tracking-[0.12em] text-ink-muted">
+                設計構成
+              </span>
+            </div>
+            <div class="p-6 md:p-8">
+              <p class="max-w-[66ch] text-[15.5px] leading-[1.78] text-ink-secondary">
+                {project.caseStudy.approachArchitecture}
+              </p>
+              <ProjectArchitectureDiagram slug={project.slug} />
+            </div>
+          </article>
+
+          <!-- Panel 03: Key Outcomes & Technical Highlights -->
+          <article class="aero-panel" data-reveal data-section-item="left">
+            <div class="retro-window-bar">
+              <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                03 // KEY_OUTCOMES_&amp;_HIGHLIGHTS
+              </span>
+              <span class="font-display text-[10.5px] font-bold tracking-[0.12em] text-ink-muted">
+                成果
+              </span>
+            </div>
+            <ul class="space-y-3.5 p-6 md:p-8">
+              {project.caseStudy.highlights.map((item, idx) => (
+                <li class="work-detail-highlight-row flex items-start gap-4 p-4">
+                  <span class="work-detail-highlight-num shrink-0">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span class="text-[15px] leading-[1.68] text-ink-secondary">
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </article>
+
+          <!-- Panel 04: Optional MDX Deep Dive -->
+          {hasMdxBody && (
+            <article class="aero-panel" data-reveal data-section-item="left">
+              <div class="retro-window-bar">
+                <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-[#2b2da8]">
+                  04 // ENGINEERING_DEEP_DIVE
+                </span>
+                <span class="font-display text-[10.5px] font-bold tracking-[0.12em] text-ink-muted">
+                  補足
+                </span>
+              </div>
+              <div class="heisei-mdx-prose p-6 md:p-8">
+                <Content />
+              </div>
+            </article>
+          )}
+        </div>
+
+        <!-- Right Sticky Sidebar (4 cols) — outer wrapper stays transform-free! -->
+        <aside class="lg:sticky lg:top-28 lg:col-span-4">
+          <div data-section-item="right" class="space-y-7">
+            <!-- Spec Dossier Card -->
+            <div class="folder-card-wrap">
+              <span class="folder-tab folder-tab-cyan" aria-hidden="true">
+                <span>SPEC // 仕様</span>
+              </span>
+              <div class="aero-panel">
+                <div class="retro-window-bar">
+                  <span class="font-mono text-[11px] font-semibold tracking-[0.04em] text-[#2b2da8]">
+                    SYS://PROJECT_META
+                  </span>
+                  <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="window-dot window-dot-indigo"></span>
+                    <span class="window-dot window-dot-cyan"></span>
+                    <span class="window-dot window-dot-yellow"></span>
+                  </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                  <dl class="divide-y divide-dashed divide-[rgba(43,45,168,0.2)] font-mono text-xs">
+                    <div class="flex items-center justify-between gap-4 py-2.5 first:pt-0">
+                      <dt class="text-ink-muted">INDEX</dt>
+                      <dd class="font-bold text-[#2b2da8]">{project.circledIndex} ({orderPad}/{totalPad})</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 py-2.5">
+                      <dt class="text-ink-muted">YEAR</dt>
+                      <dd class="font-bold text-ink-primary">{project.year}</dd>
+                    </div>
+                    <div class="flex flex-col gap-1 py-2.5">
+                      <dt class="text-ink-muted">CATEGORY</dt>
+                      <dd class="font-semibold text-[#2b2da8]">{project.badge}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 py-2.5">
+                      <dt class="text-ink-muted">HIGHLIGHTS</dt>
+                      <dd class="font-bold text-ink-primary">{String(project.caseStudy.highlights.length).padStart(2, '0')} ITEMS</dd>
+                    </div>
+                    <div class="flex flex-col gap-2 py-2.5 last:pb-0">
+                      <dt class="text-ink-muted">STACK</dt>
+                      <dd class="flex flex-wrap gap-1.5">
+                        {project.tags.map((tag) => (
+                          <span class="mono-chip !text-[10.5px]">{tag}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {(project.liveUrl || project.repoUrl) && (
+                    <div class="mt-5 flex flex-col gap-2.5 border-t border-[rgba(43,45,168,0.16)] pt-4">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="aero-btn aero-btn-primary !min-h-[38px] w-full justify-center !text-xs font-mono"
+                        >
+                          <span>Live Deployment</span>
+                          <span aria-hidden="true">&#8599;</span>
+                        </a>
+                      )}
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="aero-btn aero-btn-secondary !min-h-[38px] w-full justify-center !text-xs font-mono"
+                        >
+                          <span>Source Code</span>
+                          <span aria-hidden="true">&#8599;</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <!-- Role & Outcome Card -->
+            <div class="folder-card-wrap">
+              <span class="folder-tab folder-tab-yellow" aria-hidden="true">
+                <span>{project.caseStudy.roleLabel.toUpperCase()}</span>
+              </span>
+              <div class="aero-panel p-5 sm:p-6">
+                <p class="text-sm leading-[1.7] text-ink-secondary">
                   {project.caseStudy.roleAndFocus}
                 </p>
               </div>
-
-              <div class="border-t border-[rgba(148,174,204,0.34)] pt-5">
-                <p class="font-mono text-[11px] tracking-[0.08em] text-ink-muted">
-                  PROJECT INFO
-                </p>
-                <dl class="mt-3 space-y-2.5 font-mono text-xs">
-                  <div class="flex justify-between gap-4">
-                    <dt class="text-ink-muted">INDEX</dt>
-                    <dd class="text-cobalt">{project.circledIndex}</dd>
-                  </div>
-                  <div class="flex justify-between gap-4">
-                    <dt class="text-ink-muted">YEAR</dt>
-                    <dd class="text-ink-primary">{project.year}</dd>
-                  </div>
-                  <div class="flex flex-col gap-1">
-                    <dt class="text-ink-muted">CATEGORY</dt>
-                    <dd class="text-cobalt">{project.badge}</dd>
-                  </div>
-                </dl>
-              </div>
-            </aside>
+            </div>
           </div>
-        </div>
-        </article>
+        </aside>
       </div>
-
-      {
-        (prevProject || nextProject) && (
-          <nav
-            aria-label="Adjacent case studies"
-            class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
-            data-reveal
-            style="--reveal-delay: 150ms"
-          >
-            {prevProject ? (
-              <a
-                href={`/work/${prevProject.slug}`}
-                class="aero-panel aero-panel-interactive group flex flex-col gap-1.5 p-5"
-                data-tilt-card
-              >
-                <span class="font-mono text-[11px] tracking-[0.06em] text-ink-muted transition-colors group-hover:text-cobalt">
-                  &lt;- PREV_LOG {prevProject.circledIndex}
-                </span>
-                <span class="font-sans text-sm font-semibold text-ink-primary sm:text-[15px]">
-                  {prevProject.title}
-                </span>
-              </a>
-            ) : (
-              <div class="hidden sm:block" aria-hidden="true"></div>
-            )}
-
-            {nextProject && (
-              <a
-                href={`/work/${nextProject.slug}`}
-                class="aero-panel aero-panel-interactive group flex flex-col gap-1.5 p-5 sm:items-end sm:text-right"
-                data-tilt-card
-              >
-                <span class="font-mono text-[11px] tracking-[0.06em] text-ink-muted transition-colors group-hover:text-cobalt">
-                  {nextProject.circledIndex} NEXT_LOG -&gt;
-                </span>
-                <span class="font-sans text-sm font-semibold text-ink-primary sm:text-[15px]">
-                  {nextProject.title}
-                </span>
-              </a>
-            )}
-          </nav>
-        )
-      }
     </div>
   </section>
+
+  <!-- Stage 3: Adjacent Case Study Navigation -->
+  {(prevProject || nextProject) && (
+    <section
+      id="work-detail-nav"
+      aria-label="Adjacent case studies"
+      data-scroll-section
+      data-section-no-exit="true"
+      class="relative z-10 mt-6 overflow-x-clip bg-transparent md:mt-10"
+    >
+      <div class="heisei-frame relative z-10 pb-20 pt-12 md:pb-28 md:pt-16">
+        <svg
+          viewBox="0 0 1120 2"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          class="pointer-events-none absolute left-0 right-0 top-0 h-[1px] w-full"
+        >
+          <line
+            data-heisei-hairline
+            x1="0"
+            y1="1"
+            x2="1120"
+            y2="1"
+            stroke="rgba(43, 45, 168, 0.28)"
+            stroke-width="1"
+          ></line>
+        </svg>
+
+        <nav class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {prevProject ? (
+            <div class="folder-card-wrap" data-reveal>
+              <span class="folder-tab folder-tab-indigo" aria-hidden="true">
+                <span>&lt;- PREV_LOG // {prevProject.circledIndex}</span>
+              </span>
+              <a
+                href={`/work/${prevProject.slug}`}
+                class="aero-panel aero-panel-interactive group flex h-full flex-col justify-between gap-4 p-6"
+                data-tilt-card
+              >
+                <div>
+                  <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-ink-muted">
+                    {prevProject.badge} · {prevProject.year}
+                  </span>
+                  <p class="mt-2 font-sans text-lg font-extrabold tracking-[-0.02em] text-ink-primary transition-colors group-hover:text-[#2b2da8]">
+                    {prevProject.title}
+                  </p>
+                </div>
+                <span class="font-mono text-xs font-bold text-[#2b2da8] transition-transform duration-200 group-hover:-translate-x-1">
+                  &lt;- OPEN PREVIOUS
+                </span>
+              </a>
+            </div>
+          ) : (
+            <div class="hidden sm:block" aria-hidden="true"></div>
+          )}
+
+          {nextProject && (
+            <div class="folder-card-wrap" data-reveal>
+              <span class="folder-tab folder-tab-cyan" aria-hidden="true">
+                <span>{nextProject.circledIndex} // NEXT_LOG -&gt;</span>
+              </span>
+              <a
+                href={`/work/${nextProject.slug}`}
+                class="aero-panel aero-panel-interactive group flex h-full flex-col justify-between gap-4 p-6 sm:items-end sm:text-right"
+                data-tilt-card
+              >
+                <div>
+                  <span class="font-mono text-[11px] font-semibold tracking-[0.06em] text-ink-muted">
+                    {nextProject.badge} · {nextProject.year}
+                  </span>
+                  <p class="mt-2 font-sans text-lg font-extrabold tracking-[-0.02em] text-ink-primary transition-colors group-hover:text-[#2b2da8]">
+                    {nextProject.title}
+                  </p>
+                </div>
+                <span class="font-mono text-xs font-bold text-[#2b2da8] transition-transform duration-200 group-hover:translate-x-1">
+                  OPEN NEXT -&gt;
+                </span>
+              </a>
+            </div>
+          )}
+        </nav>
+      </div>
+    </section>
+  )}
 </BaseLayout>

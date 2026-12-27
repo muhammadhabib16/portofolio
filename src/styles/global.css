@@ -187,6 +187,124 @@
     will-change: transform, opacity;
   }
 
+  .work-detail-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid #0c1033;
+    background: #ffffff;
+    color: #2b2da8;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    box-shadow: 3px 3px 0 #2b2da8;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .work-detail-back-btn:hover {
+    transform: translate(-1px, -1px);
+    background: #facc15;
+    color: #0c1033;
+    box-shadow: 4px 4px 0 #0c1033;
+  }
+
+  .work-detail-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.65rem;
+    border: 1.5px solid #0c1033;
+    background: #ffffff;
+    color: #2b2da8;
+    box-shadow: 2px 2px 0 #2b2da8;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .work-detail-pager-btn:hover {
+    background: #28c4ff;
+    color: #0c1033;
+    transform: translate(-1px, -1px);
+  }
+
+  .work-detail-visual-stage {
+    border: 1.5px solid rgba(12, 16, 51, 0.24);
+    background: #eef2ff;
+  }
+
+  .work-detail-blueprint-stage {
+    border: 1.5px solid rgba(43, 45, 168, 0.35);
+    background-color: #f4f7ff;
+    background-image:
+      linear-gradient(to right, rgba(43, 45, 168, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(43, 45, 168, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .work-detail-bp-node {
+    display: flex;
+    flex-direction: column;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid #0c1033;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0c1033;
+    box-shadow: 2px 2px 0 #2b2da8;
+  }
+
+  .work-detail-caption-bar {
+    border-top: 1.5px solid rgba(12, 16, 51, 0.16);
+    background: #f5f7ff;
+  }
+
+  .work-detail-highlight-row {
+    border: 1.5px solid rgba(43, 45, 168, 0.22);
+    background: rgba(244, 247, 255, 0.72);
+    box-shadow: 3px 3px 0 rgba(43, 45, 168, 0.12);
+  }
+
+  .work-detail-highlight-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    border: 1.5px solid #0c1033;
+    background: #2b2da8;
+    color: #facc15;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 2px 2px 0 #28c4ff;
+  }
+
+  .arch-diagram-frame {
+    overflow: hidden;
+    border: 1.5px solid #0c1033;
+    background: #f8faff;
+    box-shadow: 4px 4px 0 rgba(43, 45, 168, 0.18);
+  }
+
+  .arch-diagram-embedded {
+    margin-top: 0;
+  }
+
+  .arch-diagram-header {
+    border-bottom: 1.5px solid rgba(12, 16, 51, 0.18);
+    background: #eef2ff;
+  }
+
+  .arch-diagram-title {
+    color: #2b2da8;
+  }
+
+  .arch-diagram-jp {
+    color: rgba(43, 45, 168, 0.75);
+  }
+
+  .arch-diagram-canvas {
+    background: #f8faff;
+  }
+
   .font-eva-display {
     font-family: var(--font-display);
     font-weight: 800;
@@ -6721,6 +6839,83 @@ html[data-theme='dark'] .retro-window-bar {
 
 html[data-theme='dark'] .window-dot {
   border-color: #0c1033;
+}
+
+html[data-theme='dark'] .work-detail-back-btn,
+html[data-theme='dark'] .work-detail-pager-btn {
+  border-color: rgba(96, 213, 255, 0.72);
+  background: #141d4a;
+  color: #e2eaff;
+  box-shadow: 3px 3px 0 #28c4ff;
+}
+
+html[data-theme='dark'] .work-detail-back-btn:hover,
+html[data-theme='dark'] .work-detail-pager-btn:hover {
+  background: #facc15;
+  border-color: #0c1033;
+  color: #0c1033;
+  box-shadow: 4px 4px 0 #28c4ff;
+}
+
+html[data-theme='dark'] .work-detail-visual-stage {
+  border-color: rgba(96, 213, 255, 0.5);
+  background: #0d1433;
+}
+
+html[data-theme='dark'] .work-detail-blueprint-stage {
+  border-color: rgba(96, 213, 255, 0.55);
+  background-color: #0d1433;
+  background-image:
+    linear-gradient(to right, rgba(96, 213, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 213, 255, 0.1) 1px, transparent 1px);
+}
+
+html[data-theme='dark'] .work-detail-bp-node {
+  border-color: rgba(96, 213, 255, 0.55);
+  background: rgba(20, 29, 74, 0.92);
+  color: #f0f5ff;
+  box-shadow: 2px 2px 0 #28c4ff;
+}
+
+html[data-theme='dark'] .work-detail-caption-bar {
+  border-top-color: rgba(96, 213, 255, 0.35);
+  background: #111944;
+}
+
+html[data-theme='dark'] .work-detail-highlight-row {
+  border-color: rgba(96, 213, 255, 0.35);
+  background: rgba(18, 26, 66, 0.72);
+  box-shadow: 3px 3px 0 rgba(40, 196, 255, 0.18);
+}
+
+html[data-theme='dark'] .work-detail-highlight-num {
+  border-color: rgba(96, 213, 255, 0.75);
+  background: #28c4ff;
+  color: #0c1033;
+  box-shadow: 2px 2px 0 #facc15;
+}
+
+html[data-theme='dark'] .arch-diagram-frame {
+  border-color: rgba(96, 213, 255, 0.65);
+  background: rgba(15, 22, 46, 0.92);
+  box-shadow: 4px 4px 0 rgba(40, 196, 255, 0.3);
+}
+
+html[data-theme='dark'] .arch-diagram-header {
+  border-bottom-color: rgba(96, 213, 255, 0.4);
+  background: #151e4f;
+}
+
+html[data-theme='dark'] .arch-diagram-title {
+  color: #28c4ff;
+}
+
+html[data-theme='dark'] .arch-diagram-jp {
+  color: rgba(250, 204, 21, 0.9);
+}
+
+html[data-theme='dark'] .arch-diagram-canvas {
+  background: rgba(232, 239, 255, 0.95);
 }
 
 html[data-theme='dark'] .persona-exp-row:hover {

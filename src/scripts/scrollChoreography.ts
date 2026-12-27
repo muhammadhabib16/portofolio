@@ -5772,7 +5772,7 @@ export function initScrollChoreography(): () => void {
       return !parentSection || !managedSectionSet.has(parentSection);
     });
     for (const heading of personaHeadings) {
-      if (heading.closest("#hero") !== null) {
+      if (heading.closest("#hero, [data-detail-hero]") !== null) {
         gsap.fromTo(
           heading,
           { y: 22, x: -12, opacity: 0 },
@@ -5978,7 +5978,7 @@ export function initScrollChoreography(): () => void {
     const revealBlocks = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]"),
     ).filter((block) => {
-      if (block.closest("#hero") !== null) {
+      if (block.closest("#hero, [data-detail-hero]") !== null) {
         return true;
       }
       const parentSection = block.closest<HTMLElement>("[data-scroll-section]");
@@ -5989,7 +5989,7 @@ export function initScrollChoreography(): () => void {
       const delaySec = rawDelay.endsWith("ms")
         ? Number.parseFloat(rawDelay) / 1000
         : 0;
-      const inHero = block.closest("#hero") !== null;
+      const inHero = block.closest("#hero, [data-detail-hero]") !== null;
 
       if (inHero) {
         gsap.fromTo(

@@ -1,22 +1,23 @@
 ---
 interface Props {
   slug: string;
+  embedded?: boolean;
 }
 
-const { slug } = Astro.props;
+const { slug, embedded = false } = Astro.props;
 ---
 
-<figure class="mt-5 overflow-hidden rounded-xl border-[1.5px] border-[#2b2da8]/24 bg-[#f6f8ff]">
-  <div class="flex items-center justify-between border-b border-[#2b2da8]/16 bg-[#eef2ff] px-3.5 py-2">
-    <span class="font-mono text-[10px] font-semibold tracking-[0.08em] text-[#2b2da8]">
+<figure class={embedded ? 'arch-diagram-frame arch-diagram-embedded' : 'arch-diagram-frame mt-6'}>
+  <div class="arch-diagram-header flex items-center justify-between gap-3 px-4 py-2.5">
+    <span class="arch-diagram-title font-mono text-[10.5px] font-semibold tracking-[0.08em]">
       ARCHITECTURE_FLOW // {slug.toUpperCase().replace(/-/g, '_')}
     </span>
-    <span class="font-display text-[10px] font-bold tracking-[0.12em] text-[#2b2da8]/75">
+    <span class="arch-diagram-jp font-display text-[10px] font-bold tracking-[0.12em]">
       構成図
     </span>
   </div>
 
-  <div class="p-4 sm:p-5">
+  <div class="arch-diagram-canvas p-4 sm:p-5">
     {slug === 'siagapadang' && (
       <svg
         viewBox="0 0 680 180"
