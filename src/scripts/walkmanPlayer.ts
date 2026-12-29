@@ -4,6 +4,10 @@ interface WindowWithWebkitAudio extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
+interface AstroBeforeSwapEvent extends Event {
+  newDocument?: Document;
+}
+
 interface YTPlayerVars {
   autoplay?: 0 | 1;
   controls?: 0 | 1;
@@ -526,6 +530,7 @@ function loadYouTubeApi(): Promise<YTNamespace | null> {
       script.id = YT_SCRIPT_ID;
       script.src = YT_API_URL;
       script.async = true;
+      script.setAttribute('data-astro-transition-persist', 'youtube-iframe-api');
       script.onerror = () => finish(null);
       document.head.appendChild(script);
     }
@@ -748,14 +753,42 @@ function destroyAudioResources(): void {
   }
 }
 
+function mountPersistentYouTubeDrawer(): HTMLElement | null {
+  const existingPortal = document.documentElement.querySelector<HTMLElement>(
+    ':scope > #walkman-yt-drawer[data-yt-portal="true"]'
+  );
+  if (existingPortal) {
+    document.body
+      ?.querySelectorAll('#walkman-yt-drawer')
+      .forEach((node) => {
+        if (node !== existingPortal) {
+          node.remove();
+        }
+      });
+    return existingPortal;
+  }
+
+  const drawer = document.getElementById('walkman-yt-drawer');
+  if (!drawer) {
+    return null;
+  }
+  drawer.dataset.ytPortal = 'true';
+  if (drawer.parentElement !== document.documentElement) {
+    document.documentElement.appendChild(drawer);
+  }
+  return drawer;
+}
+
 export function initWalkmanPlayer(): void {
   if (initialized) {
+    mountPersistentYouTubeDrawer();
     syncWalkmanUI();
     return;
   }
   initialized = true;
   currentTrackIndex = readSavedTrackIndex();
   drawerMinimized = true;
+  mountPersistentYouTubeDrawer();
 
   const toggleDrawerMinimized = (): void => {
     drawerMinimized = !drawerMinimized;
@@ -793,8 +826,23 @@ export function initWalkmanPlayer(): void {
   }
 
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  document.addEventListener('astro:page-load', () => {
+  document.addEventListener('astro:before-swap', (event: Event) => {
+    const swapEvent = event as AstroBeforeSwapEvent;
+    swapEvent.newDocument?.getElementById('walkman-yt-drawer')?.remove();
+  });
+  document.addEventListener('astro:after-swap', () => {
+    mountPersistentYouTubeDrawer();
     syncWalkmanUI();
+    if (isPlaying && !document.hidden) {
+      startAudioMeter();
+    }
+  });
+  document.addEventListener('astro:page-load', () => {
+    mountPersistentYouTubeDrawer();
+    syncWalkmanUI();
+    if (isPlaying && !document.hidden) {
+      startAudioMeter();
+    }
   });
 
   window.addEventListener('beforeunload', destroyAudioResources);

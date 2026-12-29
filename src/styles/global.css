@@ -4664,11 +4664,11 @@ html[data-theme='dark'] .hero-deck-next-btn {
 
   html[data-perf='aero'][data-tv-nav-hidden='true'] body[data-route-mode='home'] [data-site-navbar] .aero-navbar,
   html[data-perf='aero'][data-tv-nav-hidden='true'] body[data-route-mode='home'] #walkman-player button,
-  html[data-perf='aero'][data-tv-nav-hidden='true'] body[data-route-mode='home'] #walkman-yt-drawer {
+  html[data-perf='aero'][data-tv-nav-hidden='true'] #walkman-yt-drawer {
     pointer-events: none;
   }
 
-  html[data-perf='aero'][data-tv-nav-hidden='true'] body[data-route-mode='home'] #walkman-yt-drawer {
+  html[data-perf='aero'][data-tv-nav-hidden='true'] #walkman-yt-drawer {
     opacity: 0;
     transform: translate3d(0, 120%, 0);
   }
